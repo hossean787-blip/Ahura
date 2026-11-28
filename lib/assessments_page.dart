@@ -597,6 +597,10 @@ class _ScaleFlowState extends State<_ScaleFlow> {
         final next = answers.indexWhere((answer) => answer == null);
         index = next < 0 ? answers.length - 1 : next;
         finished = saved.isCompleted;
+      } else if (saved != null && saved.answers.length != answers.length) {
+        // The assessment was expanded in a new content version. Old partial
+        // answers cannot be mapped safely to the revised item order.
+        await _sessionStore.delete(widget.scale.id);
       }
     } catch (_) {
       // Keep the current session usable if secure storage is unavailable.
