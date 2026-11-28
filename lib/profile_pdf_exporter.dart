@@ -95,10 +95,10 @@ class ProfilePdfExporter {
               children: [
                 _summaryRow('تکمیل اطلاعات پایه', profile.completionPercentWithAvatar(hasAvatar: true).toString() + ' درصد', shapedRegular, shapedBold, shapedLatin),
                 _summaryRow('فیلدهای تکمیل‌شده', profile.filledFieldCount.toString(), shapedRegular, shapedBold, shapedLatin),
-                _summaryRow('ارزیابی‌های ثبت‌شده', orderedSessions.length.toString(), shapedRegular, shapedBold),
-                _summaryRow('ارزیابی‌های تکمیل‌شده', completedCount.toString(), shapedRegular, shapedBold),
-                _summaryRow('ثبت‌های حال روزانه', profile.moodEntries.length.toString(), shapedRegular, shapedBold),
-                _summaryRow('آخرین به‌روزرسانی پرونده', _date(profile.updatedAt), shapedRegular, shapedBold),
+                _summaryRow('ارزیابی‌های ثبت‌شده', orderedSessions.length.toString(), shapedRegular, shapedBold, shapedLatin),
+                _summaryRow('ارزیابی‌های تکمیل‌شده', completedCount.toString(), shapedRegular, shapedBold, shapedLatin),
+                _summaryRow('ثبت‌های حال روزانه', profile.moodEntries.length.toString(), shapedRegular, shapedBold, shapedLatin),
+                _summaryRow('آخرین به‌روزرسانی پرونده', _date(profile.updatedAt), shapedRegular, shapedBold, shapedLatin),
               ],
             ),
           ),
@@ -113,11 +113,11 @@ class ProfilePdfExporter {
             shapedLatin,
           ),
           if (profile.value('concerns').isNotEmpty)
-            _detailCard('دغدغه‌های بیان‌شده', profile.value('concerns'), shapedRegular, shapedBold),
+            _detailCard('دغدغه‌های بیان‌شده', profile.value('concerns'), shapedRegular, shapedBold, shapedLatin),
           if (profile.value('goals').isNotEmpty)
-            _detailCard('اهداف شخصی', profile.value('goals'), shapedRegular, shapedBold),
+            _detailCard('اهداف شخصی', profile.value('goals'), shapedRegular, shapedBold, shapedLatin),
           if (profile.value('strengths').isNotEmpty)
-            _detailCard('توانمندی‌های خوداظهاری', profile.value('strengths'), shapedRegular, shapedBold),
+            _detailCard('توانمندی‌های خوداظهاری', profile.value('strengths'), shapedRegular, shapedBold, shapedLatin),
           pw.SizedBox(height: 12),
           _sectionTitle('فهرست بخش‌های پرونده', shapedBold, shapedLatin),
           _paragraph('۱. مشخصات و اطلاعات شخصی\n۲. خانواده و شرایط زندگی\n۳. شناخت فردی و سوابق خوداظهاری\n۴. اهداف و مسیر رشد\n۵. ثبت‌های حال روزانه\n۶. سوابق ارزیابی‌ها و پاسخ‌های ذخیره‌شده', shapedRegular, shapedLatin),
@@ -129,7 +129,7 @@ class ProfilePdfExporter {
               _sectionTitle(section.title, shapedBold, shapedLatin),
               for (final field in section.fields)
                 if (profile.value(field.key).isNotEmpty)
-                  _detailCard(field.label, profile.value(field.key), shapedRegular, shapedBold),
+                  _detailCard(field.label, profile.value(field.key), shapedRegular, shapedBold, shapedLatin),
             ],
           pw.SizedBox(height: 14),
           _sectionTitle('ثبت‌های حال و احوال', shapedBold, shapedLatin),
