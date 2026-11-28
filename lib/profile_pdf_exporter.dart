@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -9,7 +10,7 @@ import 'assessment_session_store.dart';
 import 'profile_service.dart';
 
 class ProfilePdfExporter {
-  static Future<void> share({
+  static Future<Uint8List> build({
     required AhuraProfile profile,
     required List<AssessmentSession> sessions,
   }) async {
@@ -170,7 +171,14 @@ class ProfilePdfExporter {
       ),
     );
 
-    final bytes = await document.save();
+    return await document.save();
+  }
+
+  static Future<void> share({
+    required AhuraProfile profile,
+    required List<AssessmentSession> sessions,
+  }) async {
+    final bytes = await build(profile: profile, sessions: sessions);
     await Printing.sharePdf(
       bytes: bytes,
       filename: 'ahura-psychological-record.pdf',
