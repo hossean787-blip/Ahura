@@ -49,8 +49,8 @@ class AssessmentSession {
       throw ArgumentError('A session must contain between 1 and 1000 items.');
     }
     if (this.answers.any((answer) =>
-        answer != null && (answer < 0 || answer > 3))) {
-      throw ArgumentError('Answer values must be between 0 and 3.');
+        answer != null && (answer < 0 || answer > 4))) {
+      throw ArgumentError('Answer values must be between 0 and 4.');
     }
     if (startedAt.isAfter(updatedAt)) {
       throw ArgumentError('Session update cannot predate its start.');
