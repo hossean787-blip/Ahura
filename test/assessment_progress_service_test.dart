@@ -21,7 +21,7 @@ class _MemoryStore implements SecureKeyValueStore {
 
 AssessmentSession _session(String id, {bool complete = false, int minute = 0}) {
   final start = DateTime.utc(2026, 11, 28, 10);
-  final answers = List<int?>.filled(18, complete ? 0 : null);
+  final answers = List<int?>.filled(33, complete ? 0 : null);
   if (!complete) {
     answers[0] = 0;
     answers[2] = 1;
