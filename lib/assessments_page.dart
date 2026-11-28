@@ -6,6 +6,7 @@ import 'assessment_session_store.dart';
 import 'assessment_catalog.dart';
 import 'assessment_progress_service.dart';
 import 'assessment_exploratory_bank.dart';
+import 'assessment_resources_page.dart';
 
 const _ink = Color(0xFF173B4B), _deep = Color(0xFF174E59), _teal = Color(0xFF55B7A9), _mint = Color(0xFFE5F4F0), _paper = Color(0xFFF7F9F8), _muted = Color(0xFF82949A), _line = Color(0xFFE8EEEC);
 
@@ -373,6 +374,23 @@ class AssessmentsPage extends StatelessWidget {
                 style: TextStyle(fontSize: 10, height: 1.8, color: _deep),
               )),
             ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AssessmentResourcesPage()),
+            ),
+            icon: const Icon(Icons.menu_book_rounded, size: 17),
+            label: const Text('منابع علمی و وضعیت مجوزها'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _deep,
+              side: const BorderSide(color: _line),
+              textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+            ),
           ),
         ),
         const SizedBox(height: 16),
