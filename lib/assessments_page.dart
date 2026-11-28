@@ -1,3 +1,5 @@
+// The app remains on Flutter's Material widgets until the framework migration is planned.
+// ignore_for_file: deprecated_member_use, prefer_interpolation_to_compose_strings
 import 'package:flutter/material.dart';
 
 const _ink = Color(0xFF173B4B), _deep = Color(0xFF174E59), _teal = Color(0xFF55B7A9), _mint = Color(0xFFE5F4F0), _paper = Color(0xFFF7F9F8), _muted = Color(0xFF82949A), _line = Color(0xFFE8EEEC);
