@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'assessment_session_store.dart';
 import 'assessment_progress_service.dart';
+import 'assessment_exploratory_bank.dart';
 
 const _ink = Color(0xFF173B4B), _deep = Color(0xFF174E59), _teal = Color(0xFF55B7A9), _mint = Color(0xFFE5F4F0), _paper = Color(0xFFF7F9F8), _muted = Color(0xFF82949A), _line = Color(0xFFE8EEEC);
 
@@ -12,12 +13,14 @@ class _Band {
   final String title, note;
 }
 class _Scale {
-  const _Scale(this.id, this.title, this.items, this.bands, {this.safety = false});
+  const _Scale(this.id, this.title, this.items, this.bands, {this.safety = false, this.choices = _choices, this.intro});
   final String id;
   final String title;
   final List<String> items;
   final List<_Band> bands;
   final bool safety;
+  final List<String> choices;
+  final String? intro;
 }
 const _choices = ['اصلاً', 'چند روز', 'بیش از نیمی از روزها', 'تقریباً هر روز'];
 const _scales = <_Scale>[
@@ -53,6 +56,25 @@ const _scales = <_Scale>[
     _Band(20,27,'نشانه‌های شدید','میزان نشانه‌های گزارش‌شده بالاست. دریافت کمک تخصصی در اولین فرصت اهمیت دارد.'),
   ], safety: true),
 ];
+
+final _exploratoryScales = ahuraExploratoryAssessments.map((assessment) {
+  final maximum = assessment.maximumScore;
+  return _Scale(
+    assessment.id,
+    assessment.title,
+    assessment.items,
+    [
+      _Band(
+        0,
+        maximum,
+        'مرور پاسخ‌ها',
+        'این پرسش‌ها اکتشافی و اختصاصی اهورا هستند. امتیاز، سطح شدت یا تشخیص بالینی محسوب نمی‌شود. پاسخ‌ها فقط برای گفت‌وگوی دقیق‌تر درباره تجربه‌های اخیر شما به کار می‌روند.',
+      ),
+    ],
+    choices: exploratoryResponseLabels,
+    intro: assessment.intro,
+  );
+}).toList(growable: false);
 
 class _AssessmentCategory {
   const _AssessmentCategory(this.title, this.subtitle, this.axes, this.icon);
@@ -263,6 +285,36 @@ class AssessmentsPage extends StatelessWidget {
       ]))),
       const SizedBox(height:9),
     ],
+    const Text('۱۲ ارزیابی اکتشافی اهورا',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:_ink)),
+    const SizedBox(height:5),
+    const Text('پرسش‌های اختصاصی اهورا؛ برای خودشناسی و گفت‌وگوی بهتر، نه تشخیص یا سنجش استاندارد.',style:TextStyle(fontSize:10,height:1.8,color:_muted)),
+    const SizedBox(height:10),
+    for(final scale in _exploratoryScales) ...[
+      Card(color:Colors.white,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17)),child:ListTile(
+        contentPadding:const EdgeInsets.symmetric(horizontal:13,vertical:5),
+        leading:const CircleAvatar(backgroundColor:_mint,child:Icon(Icons.psychology_alt_rounded,color:_deep)),
+        title:Text(scale.title,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w800,color:_ink)),
+        subtitle:Text('${scale.items.length} سؤال • پرسش‌نامه اکتشافی',style:const TextStyle(fontSize:9,color:_muted)),
+        trailing:const Icon(Icons.arrow_back_ios_new,size:13,color:_muted),
+        onTap:() async {
+          final adult = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('مناسب بزرگسالان'),
+              content: Text('این ارزیابی فعلاً برای افراد ۱۸ سال به بالا طراحی شده است. ${scale.intro ?? ''} آیا ۱۸ سال یا بیشتر داری؟'),
+              actions: [
+                TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('زیر ۱۸ سال')),
+                FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('۱۸ سال یا بیشتر')),
+              ],
+            ),
+          );
+          if (adult == true && context.mounted) {
+            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _ScaleFlow(scale: scale)));
+          }
+        },
+      )),
+      const SizedBox(height:7),
+    ],
     const Text('ابزارهای مقدماتی موجود',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:_ink)),
     const SizedBox(height:12),
     for(final scale in _scales) ...[
@@ -391,7 +443,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
         const SizedBox(height:9),
         ClipRRect(borderRadius:BorderRadius.circular(20),child:LinearProgressIndicator(value:progress,minHeight:6,backgroundColor:_line,color:_teal)),
         const SizedBox(height:17),
-        const Text('در دو هفتهٔ گذشته',style:TextStyle(fontSize:11,color:_muted)),
+        Text(widget.scale.intro ?? 'در دو هفتهٔ گذشته',style:const TextStyle(fontSize:11,color:_muted)),
       ])),
       Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(20,4,20,20),children:[
         Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(23)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -399,14 +451,14 @@ class _ScaleFlowState extends State<_ScaleFlow> {
           const SizedBox(height:8),
           const Text('این وضعیت چند وقت برایتان پیش آمده است؟',style:TextStyle(fontSize:10,color:_muted,height:1.8)),
           const SizedBox(height:17),
-          for(var option=0;option<4;option++)
+          for(var option=0;option<widget.scale.choices.length;option++)
             Padding(padding:const EdgeInsets.only(bottom:9),child:InkWell(
               onTap:(){_hasInteracted=true;setState(()=>answers[index]=option);_saveSession();},
               borderRadius:BorderRadius.circular(15),
               child:Container(padding:const EdgeInsets.symmetric(horizontal:13,vertical:14),decoration:BoxDecoration(color:answers[index]==option?_mint:_paper,borderRadius:BorderRadius.circular(15),border:Border.all(color:answers[index]==option?_teal:_line,width:answers[index]==option?1.5:1)),child:Row(children:[
                 Icon(answers[index]==option?Icons.radio_button_checked:Icons.radio_button_off,color:answers[index]==option?_deep:_muted,size:19),
                 const SizedBox(width:10),
-                Text(_choices[option],style:TextStyle(fontSize:11,fontWeight:answers[index]==option?FontWeight.w800:FontWeight.w500,color:_ink)),
+                Text(widget.scale.choices[option],style:TextStyle(fontSize:11,fontWeight:answers[index]==option?FontWeight.w800:FontWeight.w500,color:_ink)),
               ])),
             )),
         ])),
