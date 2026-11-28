@@ -417,15 +417,17 @@ class _ScaleFlowState extends State<_ScaleFlow> {
         FilledButton(
           onPressed: answers[index] == null
             ? null
-            : () async {
+            : () {
                 if (index < widget.scale.items.length - 1) {
                   setState(() => index++);
                 } else {
                   _hasInteracted = true;
                   setState(() => finished = true);
-                  await _saveSession(complete: true);
-                  if (widget.scale.safety && (answers.last ?? 0) > 0 && mounted) {
-                    await _showSafety();
+                  // The last answer was already queued on selection; enqueue the
+                  // completion marker and show safety guidance without waiting.
+                  _saveSession(complete: true);
+                  if (widget.scale.safety && (answers.last ?? 0) > 0) {
+                    _showSafety();
                   }
                 }
               },
