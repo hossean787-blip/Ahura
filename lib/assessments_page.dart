@@ -2,6 +2,7 @@
 // ignore_for_file: deprecated_member_use, prefer_interpolation_to_compose_strings
 import 'package:flutter/material.dart';
 import 'assessment_session_store.dart';
+import 'assessment_progress_service.dart';
 
 const _ink = Color(0xFF173B4B), _deep = Color(0xFF174E59), _teal = Color(0xFF55B7A9), _mint = Color(0xFFE5F4F0), _paper = Color(0xFFF7F9F8), _muted = Color(0xFF82949A), _line = Color(0xFFE8EEEC);
 
@@ -83,6 +84,90 @@ const _assessmentCategories = <_AssessmentCategory>[
   ], Icons.favorite_border_rounded),
 ];
 
+
+class AssessmentProgressOverview extends StatefulWidget {
+  const AssessmentProgressOverview({super.key});
+
+  @override
+  State<AssessmentProgressOverview> createState() =>
+      _AssessmentProgressOverviewState();
+}
+
+class _AssessmentProgressOverviewState
+    extends State<AssessmentProgressOverview> {
+  late final Future<List<AssessmentProgressSnapshot>> _progressFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    final store = AssessmentSessionStore(storage: FlutterSecureKeyValueStore());
+    _progressFuture = AssessmentProgressService(store: store).load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<AssessmentProgressSnapshot>>(
+      future: _progressFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text(
+            'وضعیت پیشرفت فعلاً در دسترس نیست.',
+            style: TextStyle(fontSize: 10, color: _muted),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const LinearProgressIndicator(
+            minHeight: 3,
+            backgroundColor: _line,
+            color: _teal,
+          );
+        }
+        return Column(
+          children: [
+            for (final item in snapshot.data!) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: _line),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.category.title,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: _ink,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${item.progress.completedCount} از ۳ تکمیل',
+                      style: const TextStyle(fontSize: 9, color: _muted),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      item.reportAvailable
+                          ? Icons.lock_open_rounded
+                          : Icons.lock_outline_rounded,
+                      size: 15,
+                      color: item.reportAvailable ? _deep : _muted,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
 class AssessmentsPage extends StatelessWidget {
   const AssessmentsPage({super.key});
   @override
@@ -97,6 +182,8 @@ class AssessmentsPage extends StatelessWidget {
     const SizedBox(height:5),
     const Text('هر حوزه شامل سه سنجش مکمل است؛ نه سه آزمون تکراری.',style:TextStyle(fontSize:10,color:_muted)),
     const SizedBox(height:12),
+    const AssessmentProgressOverview(),
+    const SizedBox(height:8),
     for(final category in _assessmentCategories) ...[
       Card(color:Colors.white,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(19)),child:Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[
