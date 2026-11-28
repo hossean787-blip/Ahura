@@ -45,7 +45,7 @@ class ProfilePdfExporter {
           child: pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
-              pw.Text('اهورا | شناخت، آگاهی، رشد', style: pw.TextStyle(font: bold, fontSize: 9, color: const PdfColor.fromInt(0xFF174E59))),
+              pw.Text('اهورا', style: pw.TextStyle(font: bold, fontSize: 9, color: const PdfColor.fromInt(0xFF174E59))),
               pw.Text('پرونده محرمانه صاحب پرونده', style: pw.TextStyle(font: regular, fontSize: 8, color: const PdfColor.fromInt(0xFF82949A))),
             ],
           ),
