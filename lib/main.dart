@@ -172,9 +172,9 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 19),
         _HeroCard(onTap: () => _notice(context, 'اتصال گفت‌وگوی هوشمند در مرحله توسعه است.')),
         const SizedBox(height: 25),
-        Row(
+        const Row(
           children: [
-            const Expanded(child: Text('امروز چه حالی داری؟', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AhuraColors.ink))),
+            Expanded(child: Text('امروز چه حالی داری؟', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AhuraColors.ink))),
             Text('فقط برای خودته', style: TextStyle(fontSize: 10, color: AhuraColors.muted)),
           ],
         ),
@@ -217,7 +217,7 @@ class _HomePageState extends State<HomePage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
             decoration: BoxDecoration(color: AhuraColors.mint, borderRadius: BorderRadius.circular(13)),
-            child: Text('ممنون که حالت رو با اهورا به اشتراک گذاشتی 💚', style: const TextStyle(fontSize: 11, color: AhuraColors.deep)),
+            child: const Text('ممنون که حالت رو با اهورا به اشتراک گذاشتی 💚', style: TextStyle(fontSize: 11, color: AhuraColors.deep)),
           ),
         ],
         const SizedBox(height: 25),
