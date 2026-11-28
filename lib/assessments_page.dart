@@ -116,10 +116,12 @@ class _AssessmentProgressOverviewState
           );
         }
         if (!snapshot.hasData) {
-          return const LinearProgressIndicator(
-            minHeight: 3,
-            backgroundColor: _line,
-            color: _teal,
+          return Container(
+            height: 3,
+            decoration: BoxDecoration(
+              color: _line,
+              borderRadius: BorderRadius.circular(8),
+            ),
           );
         }
         return Column(
