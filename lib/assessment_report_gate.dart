@@ -19,16 +19,23 @@ class AssessmentCategoryReport {
     required List<AssessmentSession> sessions,
     DateTime? now,
   }) {
-    final byId = <String, AssessmentSession>{};
+    final requiredIds = category.assessments.map((item) => item.id).toList();
+    if (requiredIds.length != 3 || requiredIds.toSet().length != 3) {
+      return null;
+    }
+
+    // Only the latest attempt for each assessment determines its current state.
+    // A restarted/in-progress attempt must invalidate an older completion.
+    final latestById = <String, AssessmentSession>{};
     for (final session in sessions) {
-      if (session.isCompleted) {
-        byId[session.assessmentId] = session;
+      if (!requiredIds.contains(session.assessmentId)) continue;
+      final previous = latestById[session.assessmentId];
+      if (previous == null || session.updatedAt.isAfter(previous.updatedAt)) {
+        latestById[session.assessmentId] = session;
       }
     }
 
-    final requiredIds = category.assessments.map((item) => item.id).toList();
-    if (requiredIds.length != 3 ||
-        requiredIds.any((id) => !byId.containsKey(id))) {
+    if (requiredIds.any((id) => latestById[id]?.isCompleted != true)) {
       return null;
     }
 
