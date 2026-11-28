@@ -415,15 +415,20 @@ class _ScaleFlowState extends State<_ScaleFlow> {
         if(index>0)OutlinedButton(onPressed:()=>setState(()=>index--),child:const Text('قبلی'))else const SizedBox(width:72),
         const Spacer(),
         FilledButton(
-          onPressed:answers[index]==null?null:(){
-            if(index<widget.scale.items.length-1){setState(()=>index++);}
-            else{
-              _hasInteracted=true;
-              setState(()=>finished=true);
-              _saveSession(complete:true);
-              if(widget.scale.safety&&(answers.last??0)>0){WidgetsBinding.instance.addPostFrameCallback((_)=>_showSafety());}
-            }
-          },
+          onPressed: answers[index] == null
+            ? null
+            : () async {
+                if (index < widget.scale.items.length - 1) {
+                  setState(() => index++);
+                } else {
+                  _hasInteracted = true;
+                  setState(() => finished = true);
+                  await _saveSession(complete: true);
+                  if (widget.scale.safety && (answers.last ?? 0) > 0 && mounted) {
+                    await _showSafety();
+                  }
+                }
+              },
           style:FilledButton.styleFrom(backgroundColor:_deep,foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(horizontal:24,vertical:13)),
           child:Text(index==widget.scale.items.length-1?'مشاهده نتیجه':'سؤال بعد'),
         ),
