@@ -48,6 +48,18 @@ void main() {
       expect(restored.isCompleted, isFalse);
     });
 
+    test('persists five-point exploratory responses', () async {
+      final session = AssessmentSession(
+        assessmentId: 'stress_coping',
+        startedAt: DateTime.utc(2026, 11, 28, 10),
+        updatedAt: DateTime.utc(2026, 11, 28, 10, 5),
+        answers: [0, 1, 2, 3, 4, null],
+      );
+      await store.save(session);
+      final restored = await store.load('stress_coping');
+      expect(restored!.answers, [0, 1, 2, 3, 4, null]);
+    });
+
     test('rejects out-of-range answers and unsafe identifiers', () async {
       expect(
         () => AssessmentSession(
