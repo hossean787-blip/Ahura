@@ -1,0 +1,99 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ahura/assessment_catalog.dart';
+import 'package:ahura/assessment_progress_service.dart';
+import 'package:ahura/assessment_session_store.dart';
+
+class _MemoryStore implements SecureKeyValueStore {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<Map<String, String>> readAll() async => Map.of(values);
+}
+
+AssessmentSession _session(String id, {bool complete = false, int minute = 0}) {
+  final start = DateTime.utc(2026, 11, 28, 10);
+  return AssessmentSession(
+    assessmentId: id,
+    startedAt: start,
+    updatedAt: start.add(Duration(minutes: minute)),
+    completedAt: complete ? start.add(Duration(minutes: minute)) : null,
+    answers: complete ? const [0, 1, 0] : const [0, null, 1],
+  );
+}
+
+void main() {
+  group('AssessmentProgressService', () {
+    late _MemoryStore storage;
+    late AssessmentSessionStore sessions;
+    late AssessmentProgressService service;
+
+    setUp(() {
+      storage = _MemoryStore();
+      sessions = AssessmentSessionStore(storage: storage);
+      service = AssessmentProgressService(store: sessions);
+    });
+
+    test('joins stored sessions to the four categories and twelve tracks', () async {
+      final first = ahuraAssessmentCatalog.first;
+      await sessions.save(_session(first.assessments[0].id, complete: true));
+      await sessions.save(_session(first.assessments[1].id));
+
+      final result = await service.load();
+
+      expect(result, hasLength(4));
+      expect(result.first.progress.totalCount, 3);
+      expect(result.first.progress.completedCount, 1);
+      expect(result.first.progress.statusOf(first.assessments[1].id),
+          AssessmentStatus.inProgress);
+      expect(result.first.reportAvailable, isFalse);
+      expect(result.skip(1).every((item) => !item.progress.hasStarted), isTrue);
+    });
+
+    test('only three completed distinct sessions unlock a category report', () async {
+      final category = ahuraAssessmentCatalog.first;
+      for (final assessment in category.assessments) {
+        await sessions.save(_session(assessment.id, complete: true));
+      }
+
+      final result = await service.load();
+
+      expect(result.first.progress.completedCount, 3);
+      expect(result.first.reportAvailable, isTrue);
+      expect(result.first.report!.completedAssessmentIds.toSet(),
+          category.assessments.map((item) => item.id).toSet());
+    });
+
+    test('deletes one session and securely purges only assessment-prefixed keys', () async {
+      await sessions.save(_session('anxiety_worry'));
+      await storage.write('unrelated.preference', 'keep');
+
+      await service.deleteSession('anxiety_worry');
+      await sessions.save(_session('anxiety_social'));
+      await service.deleteAllSessions();
+
+      expect(await sessions.loadAll(), isEmpty);
+      expect(storage.values, {'unrelated.preference': 'keep'});
+    });
+
+    test('rejects a response outside the four-point scale', () {
+      expect(
+        () => AssessmentSession(
+          assessmentId: 'invalid',
+          startedAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+          answers: const [4],
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+}
