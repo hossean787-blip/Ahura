@@ -6,6 +6,7 @@ import 'assessment_session_store.dart';
 import 'assessment_catalog.dart';
 import 'assessment_progress_service.dart';
 import 'assessment_exploratory_bank.dart';
+import 'assessment_bank.dart';
 import 'assessment_resources_page.dart';
 
 const _ink = Color(0xFF173B4B), _deep = Color(0xFF174E59), _teal = Color(0xFF55B7A9), _mint = Color(0xFFE5F4F0), _paper = Color(0xFFF7F9F8), _muted = Color(0xFF82949A), _line = Color(0xFFE8EEEC);
@@ -62,7 +63,7 @@ const _scales = <_Scale>[
   ], safety: true),
 ];
 
-final _exploratoryScales = ahuraExploratoryAssessments.map((assessment) {
+final _exploratoryScales = allAhuraExploratoryAssessments.map((assessment) {
   final maximum = assessment.maximumScore;
   return _Scale(
     assessment.id,
@@ -110,7 +111,7 @@ class _AssessmentProgressOverviewState
       final sessions = await _store.loadAll();
       final entries = <_AssessmentReportEntry>[];
       for (final definition in category.assessments) {
-        final bank = ahuraExploratoryAssessments
+        final bank = allAhuraExploratoryAssessments
             .firstWhere((item) => item.id == definition.id);
         final matching = sessions
             .where((session) => session.assessmentId == definition.id)
