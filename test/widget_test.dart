@@ -19,6 +19,10 @@ void main() {
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('ارزیابی اضطراب (GAD-7)'), 450,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('ارزیابی اضطراب (GAD-7)'), findsOneWidget);
     await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
     await tester.pumpAndSettle();
@@ -39,6 +43,10 @@ void main() {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('ارزیابی خلق (PHQ-9)'), 450,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('ارزیابی خلق (PHQ-9)'));
     await tester.pumpAndSettle();
 
