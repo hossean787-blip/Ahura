@@ -3,18 +3,18 @@ import 'package:ahura/assessment_catalog.dart';
 
 void main() {
   group('Ahura comprehensive assessment catalog', () {
-    test('contains four categories with exactly three complementary tracks', () {
-      expect(ahuraAssessmentCatalog, hasLength(4));
-      for (final category in ahuraAssessmentCatalog) {
+    test('contains twelve categories with exactly three complementary tracks', () {
+      expect(completeAssessmentCatalog, hasLength(12));
+      for (final category in completeAssessmentCatalog) {
         expect(category.assessments, hasLength(3));
         expect(category.assessments.map((item) => item.id).toSet(),
             hasLength(3));
       }
-      final allIds = ahuraAssessmentCatalog
+      final allIds = completeAssessmentCatalog
           .expand((category) => category.assessments)
           .map((item) => item.id)
           .toList();
-      expect(allIds.toSet(), hasLength(12));
+      expect(allIds.toSet(), hasLength(36));
     });
 
     test('category report stays locked until all three tracks are completed', () {
