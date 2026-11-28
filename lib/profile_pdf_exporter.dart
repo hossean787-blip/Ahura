@@ -17,10 +17,12 @@ class ProfilePdfExporter {
   }) async {
     final regularData = await rootBundle.load('assets/fonts/NotoKufiArabic-Regular.ttf');
     final boldData = await rootBundle.load('assets/fonts/NotoKufiArabic-Bold.ttf');
+    final latinData = await rootBundle.load('assets/fonts/DejaVuSans.ttf');
     final regular = pw.Font.ttf(regularData);
     final bold = pw.Font.ttf(boldData);
     final shapedRegular = ShapedFont.fromBytes(regularData.buffer.asUint8List(regularData.offsetInBytes, regularData.lengthInBytes), name: 'NotoKufiArabic Regular');
     final shapedBold = ShapedFont.fromBytes(boldData.buffer.asUint8List(boldData.offsetInBytes, boldData.lengthInBytes), name: 'NotoKufiArabic Bold');
+    final shapedLatin = ShapedFont.fromBytes(latinData.buffer.asUint8List(latinData.offsetInBytes, latinData.lengthInBytes), name: 'DejaVu Sans fallback');
     try {
     final theme = pw.ThemeData.withFont(base: regular, bold: bold);
     final document = pw.Document(
@@ -49,8 +51,8 @@ class ProfilePdfExporter {
           child: pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
-              PersianText('اهورا', font: shapedBold, fontSize: 9, color: const PdfColor.fromInt(0xFF174E59)),
-              PersianText('پرونده محرمانه صاحب پرونده', font: shapedRegular, fontSize: 8, color: const PdfColor.fromInt(0xFF82949A)),
+              PersianText('اهورا', font: shapedBold, fallbackFonts: [shapedLatin], fontSize: 9, color: const PdfColor.fromInt(0xFF174E59)),
+              PersianText('پرونده محرمانه صاحب پرونده', font: shapedRegular, fallbackFonts: [shapedLatin], fontSize: 8, color: const PdfColor.fromInt(0xFF82949A)),
             ],
           ),
         ),
@@ -180,6 +182,7 @@ class ProfilePdfExporter {
     } finally {
       shapedRegular.dispose();
       shapedBold.dispose();
+      shapedLatin.dispose();
     }
   }
 
