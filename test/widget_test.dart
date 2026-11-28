@@ -27,6 +27,8 @@ void main() {
     expect(find.text('ارزیابی اضطراب (GAD-7)'), findsOneWidget);
     await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('۱۸ سال یا بیشتر'));
+    await tester.pumpAndSettle();
 
     for (var i = 0; i < 7; i++) {
       await tester.tap(find.text('اصلاً').last);
@@ -50,6 +52,8 @@ void main() {
     );
     await tester.tap(find.text('ارزیابی خلق (PHQ-9)'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('۱۸ سال یا بیشتر'));
+    await tester.pumpAndSettle();
 
     for (var i = 0; i < 9; i++) {
       await tester.tap(find.text(i == 8 ? 'چند روز' : 'اصلاً').last);
@@ -60,6 +64,10 @@ void main() {
 
     expect(find.text('مهم: پاسخ تو نیازمند توجه و حمایت است'), findsOneWidget);
     expect(find.text('می‌خواهیم مطمئن شویم تنها نمانده‌ای'), findsOneWidget);
+    await tester.tap(find.text('بله / مطمئن نیستم'));
+    await tester.pumpAndSettle();
+    expect(find.text('لطفاً همین حالا کمک فوری بگیر'), findsOneWidget);
+    expect(find.textContaining('خدمات فوریت‌های محل زندگی‌ات'), findsOneWidget);
   });
 
   testWidgets('assessment page shows category progress and privacy deletion action',
