@@ -2,12 +2,15 @@
 // ignore_for_file: deprecated_member_use, prefer_interpolation_to_compose_strings
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'assessment_session_store.dart';
 import 'assessment_catalog.dart';
 import 'assessment_progress_service.dart';
 import 'assessment_exploratory_bank.dart';
 import 'assessment_bank.dart';
 import 'assessment_resources_page.dart';
+
+const MethodChannel _assessmentAudioChannel = MethodChannel('ir.ahura.app/assessment_audio');
 
 const _ink = Color(0xFF173B4B), _deep = Color(0xFF174E59), _teal = Color(0xFF55B7A9), _mint = Color(0xFFE5F4F0), _paper = Color(0xFFF7F9F8), _muted = Color(0xFF82949A), _line = Color(0xFFE8EEEC);
 
@@ -764,7 +767,7 @@ class _ScaleFlow extends StatefulWidget {
   @override
   State<_ScaleFlow> createState()=>_ScaleFlowState();
 }
-class _ScaleFlowState extends State<_ScaleFlow> {
+class _ScaleFlowState extends State<_ScaleFlow> with WidgetsBindingObserver {
   late final List<int?> answers=List<int?>.filled(widget.scale.items.length,null);
   final _sessionStore = AssessmentSessionStore(storage: FlutterSecureKeyValueStore());
   late DateTime _startedAt;
@@ -776,10 +779,13 @@ class _ScaleFlowState extends State<_ScaleFlow> {
   bool finished=false;
   Timer? _advanceTimer;
   bool _isAdvancing = false;
+  bool _audioEnabled = false;
+  double _audioVolume = 0.12;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _startedAt = DateTime.now();
     _restoreSession();
   }
@@ -851,14 +857,120 @@ class _ScaleFlowState extends State<_ScaleFlow> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _advanceTimer?.cancel();
+    unawaited(_assessmentAudioChannel.invokeMethod<void>('stop').catchError((_) {}));
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed && _audioEnabled) {
+      unawaited(_stopAmbientAudio());
+    }
+  }
+
+  Future<void> _toggleAmbientAudio() async {
+    if (_audioEnabled) {
+      await _stopAmbientAudio();
+      return;
+    }
+    try {
+      await _assessmentAudioChannel.invokeMethod<void>('start', {'volume': _audioVolume});
+      if (!mounted) {
+        await _assessmentAudioChannel.invokeMethod<void>('stop');
+        return;
+      }
+      setState(() => _audioEnabled = true);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('پخش صدای زمینه در این دستگاه در دسترس نیست.')),
+      );
+    }
+  }
+
+  Future<void> _stopAmbientAudio() async {
+    try {
+      await _assessmentAudioChannel.invokeMethod<void>('stop');
+    } catch (_) {
+      // Audio is optional; the assessment remains usable if the audio channel fails.
+    }
+    if (mounted && _audioEnabled) setState(() => _audioEnabled = false);
+  }
+
+  Future<void> _setAmbientVolume(double value) async {
+    _audioVolume = value;
+    if (_audioEnabled) {
+      try {
+        await _assessmentAudioChannel.invokeMethod<void>('setVolume', {'volume': value});
+      } catch (_) {
+        if (mounted) setState(() => _audioEnabled = false);
+      }
+    }
+  }
+
+  Future<void> _showAudioControls() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('صدای زمینه آرام', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _deep)),
+            const SizedBox(height: 7),
+            const Text('این صدای اختصاصی و ملایم کاملاً اختیاری است و در نمره آزمون نقشی ندارد.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 10, height: 1.8, color: _muted)),
+            const SizedBox(height: 14),
+            Row(children: [
+              const Icon(Icons.volume_down_rounded, color: _muted),
+              Expanded(child: Slider(
+                value: _audioVolume,
+                min: 0.02,
+                max: 0.22,
+                divisions: 10,
+                activeColor: _teal,
+                onChanged: (value) {
+                  setSheetState(() => _audioVolume = value);
+                  setState(() => _audioVolume = value);
+                  unawaited(_setAmbientVolume(value));
+                },
+              )),
+              const Icon(Icons.volume_up_rounded, color: _muted),
+            ]),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: () {
+                Navigator.pop(sheetContext);
+                unawaited(_toggleAmbientAudio());
+              },
+              style: FilledButton.styleFrom(backgroundColor: _deep, foregroundColor: Colors.white),
+              icon: Icon(_audioEnabled ? Icons.volume_off_rounded : Icons.graphic_eq_rounded),
+              label: Text(_audioEnabled ? 'خاموش‌کردن صدا' : 'پخش صدای آرام'),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context)=>Scaffold(
     backgroundColor:_paper,
-    appBar:AppBar(title:Text(widget.scale.title,style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800)),backgroundColor:_paper),
+    appBar: AppBar(
+      title: Text(widget.scale.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+      backgroundColor: _paper,
+      actions: finished ? const [] : [
+        IconButton(
+          tooltip: _audioEnabled ? 'خاموش‌کردن صدای آرام' : 'پخش صدای آرام',
+          onPressed: _toggleAmbientAudio,
+          icon: Icon(_audioEnabled ? Icons.graphic_eq_rounded : Icons.volume_off_rounded, color: _audioEnabled ? _teal : _muted),
+        ),
+        IconButton(tooltip: 'تنظیم صدای زمینه', onPressed: _showAudioControls, icon: const Icon(Icons.tune_rounded, color: _muted)),
+      ],
+    ),
     body:finished?_result():_question(),
   );
 
@@ -877,6 +989,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
       _isAdvancing = false;
     });
     _saveSession(complete: true);
+    unawaited(_stopAmbientAudio());
     if (widget.scale.safety && (answers.last ?? 0) > 0) {
       _showSafety();
     }
