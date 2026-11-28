@@ -35,7 +35,13 @@ class AssessmentCategoryReport {
       }
     }
 
-    if (requiredIds.any((id) => latestById[id]?.isCompleted != true)) {
+    if (requiredIds.any((id) {
+      final session = latestById[id];
+      if (session?.isCompleted != true) return true;
+      final total = session!.answers.length;
+      final answered = session.answers.whereType<int>().length;
+      return total == 0 || answered < (total * 0.8).ceil();
+    })) {
       return null;
     }
 
