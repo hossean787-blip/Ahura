@@ -13,7 +13,7 @@ class _Band {
   final String title, note;
 }
 class _Scale {
-  const _Scale(this.id, this.title, this.items, this.bands, {this.safety = false, this.choices = _choices, this.intro});
+  const _Scale(this.id, this.title, this.items, this.bands, {this.safety = false, this.choices = _choices, this.intro, this.reverseScoredItemIndexes = const <int>{}});
   final String id;
   final String title;
   final List<String> items;
@@ -21,6 +21,7 @@ class _Scale {
   final bool safety;
   final List<String> choices;
   final String? intro;
+  final Set<int> reverseScoredItemIndexes;
 }
 const _choices = ['اصلاً', 'چند روز', 'بیش از نیمی از روزها', 'تقریباً هر روز'];
 const _scales = <_Scale>[
@@ -73,6 +74,7 @@ final _exploratoryScales = ahuraExploratoryAssessments.map((assessment) {
     ],
     choices: exploratoryResponseLabels,
     intro: assessment.intro,
+    reverseScoredItemIndexes: assessment.reverseScoredItemIndexes,
   );
 }).toList(growable: false);
 
@@ -425,7 +427,14 @@ class _ScaleFlowState extends State<_ScaleFlow> {
     });
     return _saveQueue;
   }
-  int get score=>answers.fold<int>(0,(sum,v)=>sum+(v??0));
+  int get score => answers.asMap().entries.fold<int>(
+    0,
+    (sum, entry) => sum + (entry.value == null
+        ? 0
+        : widget.scale.reverseScoredItemIndexes.contains(entry.key)
+            ? 4 - entry.value!
+            : entry.value!),
+  );
   _Band get band=>widget.scale.bands.firstWhere((b)=>score>=b.min&&score<=b.max);
 
   @override
