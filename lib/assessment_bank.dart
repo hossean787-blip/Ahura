@@ -12,6 +12,23 @@ const _itemExpansions = <String, List<String>>{
   ...ahuraExpansionPart2,
 };
 
+ExploratoryAssessment _mapActiveCategory(ExploratoryAssessment source) {
+  final categoryId = source.id == 'mental_health_support' ||
+          source.id == 'mental_health_resilience'
+      ? 'resilience'
+      : source.categoryId;
+  if (categoryId == source.categoryId) return source;
+  return ExploratoryAssessment(
+    id: source.id,
+    title: source.title,
+    categoryId: categoryId,
+    intro: source.intro,
+    contextGate: source.contextGate,
+    items: source.items,
+    reverseScoredItemIndexes: source.reverseScoredItemIndexes,
+  );
+}
+
 ExploratoryAssessment _expandAssessment(ExploratoryAssessment source) {
   final additional = _itemExpansions[source.id];
   if (additional == null || additional.length != 15) {
@@ -33,6 +50,7 @@ ExploratoryAssessment _expandAssessment(ExploratoryAssessment source) {
 final allAhuraExploratoryAssessments = List<ExploratoryAssessment>.unmodifiable([
   ...ahuraExploratoryAssessments
       .where((item) => item.id != 'mental_health_function')
+      .map(_mapActiveCategory)
       .map(_expandAssessment),
   ...ahuraAdditionalAssessmentsPart1.map(_expandAssessment),
   ...ahuraAdditionalAssessmentsPart2.map(_expandAssessment),
