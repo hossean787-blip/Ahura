@@ -93,7 +93,7 @@ class ProfilePdfExporter {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                _summaryRow('تکمیل اطلاعات پایه', profile.completionPercent.toString() + ' درصد'),
+                _summaryRow('تکمیل اطلاعات پایه', profile.completionPercentWithAvatar(hasAvatar: true).toString() + ' درصد'),
                 _summaryRow('فیلدهای تکمیل‌شده', profile.filledFieldCount.toString()),
                 _summaryRow('ارزیابی‌های ثبت‌شده', orderedSessions.length.toString()),
                 _summaryRow('ارزیابی‌های تکمیل‌شده', completedCount.toString()),
