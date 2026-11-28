@@ -26,8 +26,8 @@ void main() {
   test('reverse-keyed positive constructs produce consistent descriptive scores', () {
     final coping = ahuraExploratoryAssessments
         .singleWhere((item) => item.id == 'stress_coping');
-    expect(coping.scoreForResponses(List<int>.filled(6, 4)), 0);
-    expect(coping.scoreForResponses(List<int>.filled(6, 0)), 24);
+    expect(coping.scoreForResponses(List<int>.filled(18, 4)), 0);
+    expect(coping.scoreForResponses(List<int>.filled(18, 0)), 72);
 
     final worry = ahuraExploratoryAssessments
         .singleWhere((item) => item.id == 'anxiety_worry');
@@ -37,7 +37,7 @@ void main() {
   test('invalid response values and lengths are rejected', () {
     final item = ahuraExploratoryAssessments.first;
     expect(() => item.scoreForResponses([0, 1]), throwsArgumentError);
-    expect(() => item.scoreForResponses([0, 1, 2, 3, 4, 5]), throwsArgumentError);
+    expect(() => item.scoreForResponses(List<int>.filled(18, 5)), throwsArgumentError);
   });
 
   test('burnout pathway clearly declares its context limitation', () {
