@@ -40,6 +40,7 @@ jobs:
           cp "$RUNNER_TEMP/ahura-wrapper/android/gradlew" android/gradlew
           cp "$RUNNER_TEMP/ahura-wrapper/android/gradlew.bat" android/gradlew.bat
           cp "$RUNNER_TEMP/ahura-wrapper/android/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/gradle-wrapper.jar
+          cp "$RUNNER_TEMP/ahura-wrapper/android/gradle/wrapper/gradle-wrapper.properties" android/gradle/wrapper/gradle-wrapper.properties
           chmod +x android/gradlew
 
       - name: Install dependencies
