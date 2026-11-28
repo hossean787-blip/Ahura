@@ -95,77 +95,131 @@ class AssessmentProgressOverview extends StatefulWidget {
 
 class _AssessmentProgressOverviewState
     extends State<AssessmentProgressOverview> {
-  late final Future<List<AssessmentProgressSnapshot>> _progressFuture;
+  late final AssessmentProgressService _service;
+  late Future<List<AssessmentProgressSnapshot>> _progressFuture;
 
   @override
   void initState() {
     super.initState();
     final store = AssessmentSessionStore(storage: FlutterSecureKeyValueStore());
-    _progressFuture = AssessmentProgressService(store: store).load();
+    _service = AssessmentProgressService(store: store);
+    _progressFuture = _service.load();
+  }
+
+  Future<void> _confirmClear() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('پاک‌کردن سوابق آزمون‌ها'),
+        content: const Text(
+          'تمام پاسخ‌ها و پیشرفت آزمون‌های ذخیره‌شده روی این دستگاه حذف می‌شوند. این کار قابل بازگشت نیست.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('پاک‌کردن'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await _service.deleteAllSessions();
+      if (!mounted) return;
+      setState(() => _progressFuture = _service.load());
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سوابق آزمون‌ها از این دستگاه پاک شد.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('پاک‌کردن سوابق انجام نشد؛ دوباره تلاش کنید.')),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<AssessmentProgressSnapshot>>(
-      future: _progressFuture,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return const Text(
-            'وضعیت پیشرفت فعلاً در دسترس نیست.',
-            style: TextStyle(fontSize: 10, color: _muted),
-          );
-        }
-        if (!snapshot.hasData) {
-          return Container(
-            height: 3,
-            decoration: BoxDecoration(
-              color: _line,
-              borderRadius: BorderRadius.circular(8),
-            ),
-          );
-        }
-        return Column(
-          children: [
-            for (final item in snapshot.data!) ...[
-              Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    return Column(
+      children: [
+        FutureBuilder<List<AssessmentProgressSnapshot>>(
+          future: _progressFuture,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return const Text(
+                'وضعیت پیشرفت فعلاً در دسترس نیست.',
+                style: TextStyle(fontSize: 10, color: _muted),
+              );
+            }
+            if (!snapshot.hasData) {
+              return Container(
+                height: 3,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: _line),
+                  color: _line,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        item.category.title,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: _ink,
+              );
+            }
+            return Column(
+              children: [
+                for (final item in snapshot.data!) ...[
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(color: _line),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.category.title,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: _ink,
+                            ),
+                          ),
                         ),
-                      ),
+                        Text(
+                          '${item.progress.completedCount} از ۳ تکمیل',
+                          style: const TextStyle(fontSize: 9, color: _muted),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          item.reportAvailable
+                              ? Icons.lock_open_rounded
+                              : Icons.lock_outline_rounded,
+                          size: 15,
+                          color: item.reportAvailable ? _deep : _muted,
+                        ),
+                      ],
                     ),
-                    Text(
-                      '${item.progress.completedCount} از ۳ تکمیل',
-                      style: const TextStyle(fontSize: 9, color: _muted),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      item.reportAvailable
-                          ? Icons.lock_open_rounded
-                          : Icons.lock_outline_rounded,
-                      size: 15,
-                      color: item.reportAvailable ? _deep : _muted,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        );
-      },
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: _confirmClear,
+            icon: const Icon(Icons.delete_outline_rounded, size: 16),
+            label: const Text('پاک‌کردن سوابق آزمون‌ها'),
+            style: TextButton.styleFrom(
+              foregroundColor: _muted,
+              textStyle: const TextStyle(fontSize: 9),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
