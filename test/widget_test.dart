@@ -90,4 +90,21 @@ void main() {
     );
     expect(find.text('پاک‌کردن سوابق آزمون‌ها'), findsOneWidget);
   });
+
+  testWidgets('under-18 users cannot open adult screening tools', (tester) async {
+    await tester.pumpWidget(const AhuraApp());
+    await tester.tap(find.text('آزمون‌ها'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('ارزیابی اضطراب (GAD-7)'),
+      450,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
+    await tester.pumpAndSettle();
+    expect(find.text('مناسب بزرگسالان'), findsOneWidget);
+    await tester.tap(find.text('زیر ۱۸ سال'));
+    await tester.pumpAndSettle();
+    expect(find.text('سؤال ۱ از ۷'), findsNothing);
+  });
 }
