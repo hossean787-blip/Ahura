@@ -25,10 +25,12 @@ class MemorySecureStore implements SecureKeyValueStore {
 void main() {
   late MemorySecureStore storage;
   late ProfileRepository repository;
+  late AssessmentSessionStore assessmentStore;
 
   setUp(() {
     storage = MemorySecureStore();
     repository = ProfileRepository(storage: storage);
+    assessmentStore = AssessmentSessionStore(storage: storage);
   });
 
   test('profile fields survive a secure-store round trip', () async {
@@ -48,7 +50,22 @@ void main() {
     expect(loaded.completionPercent, 50);
   });
 
-  test('empty values clear fields and unknown keys are rejected', () async {
+  test('editing one section preserves fields saved in other sections', () async {
+    await repository.saveFields({
+      'fullName': 'نام آزمایشی',
+      'familyStructure': 'خانواده سه نفره',
+      'goals': 'بهبود نظم روزانه',
+    });
+    await repository.saveFields({'city': 'شیراز'});
+
+    final loaded = await repository.load();
+    expect(loaded.value('fullName'), 'نام آزمایشی');
+    expect(loaded.value('familyStructure'), 'خانواده سه نفره');
+    expect(loaded.value('goals'), 'بهبود نظم روزانه');
+    expect(loaded.value('city'), 'شیراز');
+  });
+
+  test('empty values clear fields and unknown keys or oversized values are rejected', () async {
     await repository.saveFields({'fullName': 'نام آزمایشی'});
     await repository.saveFields({'fullName': '  '});
     expect((await repository.load()).value('fullName'), '');
@@ -57,7 +74,7 @@ void main() {
     await expectLater(repository.saveFields({'personalNotes': 'x' * 3001}), throwsArgumentError);
   });
 
-  test('mood journal entries are persisted with their notes', () async {
+  test('mood journal entries are persisted newest first with exact timestamps and notes', () async {
     final firstTime = DateTime.utc(2026, 11, 27, 8);
     final secondTime = DateTime.utc(2026, 11, 28, 8);
 
@@ -68,16 +85,64 @@ void main() {
     expect(loaded.moodEntries, hasLength(2));
     expect(loaded.moodEntries.first.mood, 'خوب');
     expect(loaded.moodEntries.first.note, 'کمی انرژی بیشتر داشتم');
+    expect(loaded.moodEntries.first.createdAt, secondTime);
     expect(loaded.moodEntries.last.createdAt, firstTime);
   });
 
-  test('deleting the profile does not delete assessment history', () async {
+  test('invalid mood labels and oversized notes are rejected', () async {
+    await expectLater(
+      repository.addMood(mood: 'نامعتبر'),
+      throwsArgumentError,
+    );
+    await expectLater(
+      repository.addMood(mood: 'خوب', note: 'x' * 1001),
+      throwsArgumentError,
+    );
+    expect((await repository.load()).moodEntries, isEmpty);
+  });
+
+  test('deleting the profile does not delete real assessment history', () async {
+    final started = DateTime.utc(2026, 11, 27, 10);
     await repository.saveFields({'fullName': 'نام آزمایشی'});
-    await storage.write('ahura.assessment.v1.gad7', '{"assessmentId":"gad7"}');
+    await repository.addMood(mood: 'خوب', createdAt: started);
+    await assessmentStore.save(AssessmentSession(
+      assessmentId: 'gad7',
+      startedAt: started,
+      updatedAt: started,
+      completedAt: started,
+      answers: List<int?>.filled(7, 1),
+    ));
 
     await repository.deleteProfile();
 
     expect(await storage.read(ProfileRepository.storageKey), isNull);
-    expect(await storage.read('ahura.assessment.v1.gad7'), isNotNull);
+    final history = await assessmentStore.loadAll();
+    expect(history, hasLength(1));
+    expect(history.single.assessmentId, 'gad7');
+    expect(history.single.answers, List<int?>.filled(7, 1));
+  });
+
+  test('profile serialization rejects unsupported schema and unknown fields', () {
+    final now = DateTime.utc(2026, 11, 28);
+    expect(
+      () => AhuraProfile.fromJson({
+        'schemaVersion': 99,
+        'values': <String, String>{},
+        'createdAt': now.toIso8601String(),
+        'updatedAt': now.toIso8601String(),
+        'moodEntries': <Object>[],
+      }),
+      throwsFormatException,
+    );
+    expect(
+      () => AhuraProfile.fromJson({
+        'schemaVersion': 1,
+        'values': <String, String>{'unknownField': 'value'},
+        'createdAt': now.toIso8601String(),
+        'updatedAt': now.toIso8601String(),
+        'moodEntries': <Object>[],
+      }),
+      throwsFormatException,
+    );
   });
 }
