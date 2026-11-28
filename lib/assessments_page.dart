@@ -13,7 +13,7 @@ class _Band {
   final String title, note;
 }
 class _Scale {
-  const _Scale(this.id, this.title, this.items, this.bands, {this.safety = false, this.choices = _choices, this.intro, this.reverseScoredItemIndexes = const <int>{}});
+  const _Scale(this.id, this.title, this.items, this.bands, {this.safety = false, this.choices = _choices, this.intro, this.reverseScoredItemIndexes = const <int>{}, this.contextGate});
   final String id;
   final String title;
   final List<String> items;
@@ -22,6 +22,7 @@ class _Scale {
   final List<String> choices;
   final String? intro;
   final Set<int> reverseScoredItemIndexes;
+  final String? contextGate;
 }
 const _choices = ['اصلاً', 'چند روز', 'بیش از نیمی از روزها', 'تقریباً هر روز'];
 const _scales = <_Scale>[
@@ -75,6 +76,7 @@ final _exploratoryScales = ahuraExploratoryAssessments.map((assessment) {
     choices: exploratoryResponseLabels,
     intro: assessment.intro,
     reverseScoredItemIndexes: assessment.reverseScoredItemIndexes,
+    contextGate: assessment.contextGate,
   );
 }).toList(growable: false);
 
@@ -299,6 +301,20 @@ class AssessmentsPage extends StatelessWidget {
         subtitle:Text('${scale.items.length} سؤال • پرسش‌نامه اکتشافی',style:const TextStyle(fontSize:9,color:_muted)),
         trailing:const Icon(Icons.arrow_back_ios_new,size:13,color:_muted),
         onTap:() async {
+          if (scale.contextGate != null) {
+            final contextConfirmed = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('بررسی تناسب ارزیابی'),
+                content: Text('${scale.contextGate} آیا در حال حاضر چنین مسئولیتی داری؟'),
+                actions: [
+                  TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('خیر')),
+                  FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('بله')),
+                ],
+              ),
+            );
+            if (contextConfirmed != true || !context.mounted) return;
+          }
           final adult = await showDialog<bool>(
             context: context,
             builder: (dialogContext) => AlertDialog(
