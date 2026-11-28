@@ -13,6 +13,7 @@ class ExploratoryAssessment {
     required this.intro,
     required this.items,
     this.contextGate,
+    this.reverseScoredItemIndexes = const <int>{},
   });
 
   final String id;
@@ -21,8 +22,25 @@ class ExploratoryAssessment {
   final String intro;
   final List<String> items;
   final String? contextGate;
+  /// Zero-based items that are positively phrased and need reverse scoring
+  /// when calculating a difficulty-oriented descriptive index.
+  final Set<int> reverseScoredItemIndexes;
 
   int get maximumScore => items.length * 4;
+
+  int scoreForResponses(List<int> responses) {
+    if (responses.length != items.length ||
+        responses.any((value) => value < 0 || value > 4) ||
+        reverseScoredItemIndexes.any((index) => index < 0 || index >= items.length)) {
+      throw ArgumentError('Invalid response set for $id');
+    }
+    return responses.asMap().entries.fold<int>(
+      0,
+      (total, entry) => total + (reverseScoredItemIndexes.contains(entry.key)
+          ? 4 - entry.value
+          : entry.value),
+    );
+  }
 }
 
 const exploratoryResponseLabels = <String>[
@@ -152,6 +170,7 @@ const ahuraExploratoryAssessments = <ExploratoryAssessment>[
     title: 'مقابله و تنظیم هیجان',
     categoryId: 'stress',
     intro: 'در دو هفته گذشته، شیوه مواجهه با هیجان‌های دشوار و موقعیت‌های فشارزا را در نظر بگیر.',
+    reverseScoredItemIndexes: {0, 1, 2, 3, 4, 5},
     items: [
       'وقتی هیجان شدیدی دارم، پیش از واکنش‌ نشان‌دادن مکث می‌کنم.',
       'می‌توانم احساس خود را نام‌گذاری کنم و بفهمم چه چیزی آن را برانگیخته است.',
@@ -166,6 +185,7 @@ const ahuraExploratoryAssessments = <ExploratoryAssessment>[
     title: 'عملکرد و تعادل روان‌شناختی',
     categoryId: 'general_mental_health',
     intro: 'در دو هفته گذشته، کیفیت عملکرد روزانه، روابط و مراقبت از خود را در نظر بگیر.',
+    reverseScoredItemIndexes: {0, 1, 2, 3, 4},
     items: [
       'توانسته‌ام مسئولیت‌های اصلی روزانه‌ام را در حد انتظار انجام دهم.',
       'در بیشتر روزها میان کار، استراحت و نیازهای شخصی تعادل داشته‌ام.',
@@ -180,6 +200,7 @@ const ahuraExploratoryAssessments = <ExploratoryAssessment>[
     title: 'دسترسی به حمایت اجتماعی',
     categoryId: 'general_mental_health',
     intro: 'در دو هفته گذشته، تجربه دریافت حمایت عاطفی و عملی از اطرافیان را در نظر بگیر.',
+    reverseScoredItemIndexes: {0, 1, 2, 3, 4},
     items: [
       'فردی را دارم که بتوانم بدون ترس از قضاوت با او صحبت کنم.',
       'وقتی به کمک عملی نیاز دارم، می‌دانم از چه کسی درخواست کنم.',
@@ -194,6 +215,7 @@ const ahuraExploratoryAssessments = <ExploratoryAssessment>[
     title: 'بازیابی و سازگاری',
     categoryId: 'general_mental_health',
     intro: 'در دو هفته گذشته و با توجه به دشواری‌های اخیر، توانایی سازگاری و بازیابی خود را در نظر بگیر.',
+    reverseScoredItemIndexes: {0, 1, 2, 3, 4, 5},
     items: [
       'پس از یک روز دشوار، معمولاً می‌توانم به‌تدریج تعادل خود را بازیابم.',
       'وقتی برنامه‌ها تغییر می‌کنند، می‌توانم راه دیگری برای ادامه پیدا کنم.',
