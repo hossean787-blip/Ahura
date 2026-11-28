@@ -58,6 +58,7 @@ jobs:
           cp /usr/share/fonts/truetype/noto/NotoKufiArabic-Regular.ttf assets/fonts/
           cp /usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf assets/fonts/
           cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf assets/fonts/
+          cp /usr/share/doc/fonts-dejavu-core/copyright assets/fonts/DEJAVU-LICENSE.txt
           cp /usr/share/doc/fonts-noto-core/copyright assets/fonts/OFL.txt
 
       - name: Install dependencies
