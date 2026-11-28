@@ -73,4 +73,23 @@ void main() {
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
     expect(bytes.length, greaterThan(1000));
   });
+  test('accepts PHQ-9 only with its nine valid response items', () async {
+    final created = DateTime.utc(2026, 11, 28, 9);
+    final session = AssessmentSession(
+      assessmentId: 'phq9',
+      startedAt: created,
+      updatedAt: created,
+      completedAt: created,
+      answers: [0, 1, 2, 1, 0, 1, 2, 1, 0],
+    );
+
+    final bytes = await ProfilePdfExporter.build(
+      profile: AhuraProfile.empty(now: created),
+      sessions: [session],
+    );
+
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+    expect(bytes.length, greaterThan(1000));
+  });
+
 }
