@@ -1,4 +1,5 @@
 import 'assessment_catalog.dart';
+import 'assessment_exploratory_bank.dart';
 import 'assessment_report_gate.dart';
 import 'assessment_session_store.dart';
 
@@ -25,8 +26,17 @@ class AssessmentProgressService {
 
   Future<List<AssessmentProgressSnapshot>> load() async {
     final sessions = await _store.loadAll();
+    final validSessions = sessions.where((session) {
+      for (final definition in ahuraAssessmentCatalog.expand((item) => item.assessments)) {
+        if (definition.id == session.assessmentId) {
+          final bank = ahuraExploratoryAssessments.firstWhere((item) => item.id == definition.id);
+          return session.answers.length == bank.items.length;
+        }
+      }
+      return true;
+    }).toList(growable: false);
     final byId = <String, AssessmentSession>{};
-    for (final session in sessions) {
+    for (final session in validSessions) {
       final existing = byId[session.assessmentId];
       if (existing == null || session.updatedAt.isAfter(existing.updatedAt)) {
         byId[session.assessmentId] = session;
@@ -52,7 +62,7 @@ class AssessmentProgressService {
         progress: progress,
         report: AssessmentCategoryReport.tryBuild(
           category: category,
-          sessions: sessions,
+          sessions: validSessions,
         ),
       );
     }).toList(growable: false);
