@@ -239,10 +239,12 @@ class ProfilePdfExporter {
     if (session.isCompleted && bank != null && answers.every((answer) => answer != null)) {
       score = bank.scoreForResponses(answers.cast<int>()).toString() + ' از ' + bank.maximumScore.toString();
     } else if (session.isCompleted &&
-        (session.assessmentId == 'gad7' || session.assessmentId == 'phq9') &&
+        ((session.assessmentId == 'gad7' && answers.length == 7) ||
+            (session.assessmentId == 'phq9' && answers.length == 9)) &&
         answers.every((answer) => answer != null && answer >= 0 && answer <= 3)) {
       final total = answers.fold<int>(0, (sum, answer) => sum + (answer ?? 0));
-      score = total.toString() + ' از ' + (answers.length * 3).toString();
+      score = total.toString() + ' از ' +
+          ((session.assessmentId == 'gad7' ? 7 : 9) * 3).toString();
     }
     final responseLabels = session.assessmentId == 'gad7' || session.assessmentId == 'phq9'
         ? const ['اصلاً', 'چند روز', 'بیش از نیمی از روزها', 'تقریباً هر روز']
