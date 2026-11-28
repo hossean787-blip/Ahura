@@ -149,6 +149,20 @@ class AhuraProfile {
     return ((completed / requiredKeys.length) * 100).round();
   }
 
+  bool isPersonalComplete({required bool hasAvatar}) {
+    const requiredKeys = ['fullName', 'birthDate', 'maritalStatus', 'education', 'occupation', 'city'];
+    return hasAvatar && requiredKeys.every((key) => value(key).trim().isNotEmpty);
+  }
+  bool isReadyForPdf({required bool hasAvatar}) {
+    if (!isPersonalComplete(hasAvatar: hasAvatar)) return false;
+    for (final section in profileSections) {
+      for (final field in section.fields) {
+        if (section.id == 'personal' && field.key == 'gender') continue;
+        if (value(field.key).trim().isEmpty) return false;
+      }
+    }
+    return true;
+  }
   int get filledFieldCount =>
       profileSections.expand((section) => section.fields)
           .where((field) => value(field.key).trim().isNotEmpty).length;
@@ -230,6 +244,7 @@ class ProfileRepository {
   ProfileRepository({required SecureKeyValueStore storage}) : _storage = storage;
 
   static const storageKey = 'ahura.profile.v1.record';
+  static const avatarStorageKey = 'ahura.profile.avatar.path';
   final SecureKeyValueStore _storage;
 
   Future<AhuraProfile> load() async {
@@ -242,6 +257,8 @@ class ProfileRepository {
     return AhuraProfile.fromJson(decoded);
   }
 
+  Future<String?> loadAvatarPath() => _storage.read(avatarStorageKey);
+  Future<void> saveAvatarPath(String path) => _storage.write(avatarStorageKey, path);
   Future<AhuraProfile> saveFields(Map<String, String> changes) async {
     final current = await load();
     final allowedKeys = profileSections
@@ -289,7 +306,10 @@ class ProfileRepository {
     return updated;
   }
 
-  Future<void> deleteProfile() => _storage.delete(storageKey);
+  Future<void> deleteProfile() async {
+    await _storage.delete(storageKey);
+    await _storage.delete(avatarStorageKey);
+  }
 
   Future<void> _write(AhuraProfile profile) =>
       _storage.write(storageKey, jsonEncode(profile.toJson()));
