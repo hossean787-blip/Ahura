@@ -23,6 +23,23 @@ void main() {
     }
   });
 
+  test('reverse-keyed positive constructs produce consistent descriptive scores', () {
+    final coping = ahuraExploratoryAssessments
+        .singleWhere((item) => item.id == 'stress_coping');
+    expect(coping.scoreForResponses(List<int>.filled(6, 4)), 0);
+    expect(coping.scoreForResponses(List<int>.filled(6, 0)), 24);
+
+    final worry = ahuraExploratoryAssessments
+        .singleWhere((item) => item.id == 'anxiety_worry');
+    expect(worry.scoreForResponses(List<int>.filled(6, 4)), 24);
+  });
+
+  test('invalid response values and lengths are rejected', () {
+    final item = ahuraExploratoryAssessments.first;
+    expect(() => item.scoreForResponses([0, 1]), throwsArgumentError);
+    expect(() => item.scoreForResponses([0, 1, 2, 3, 4, 5]), throwsArgumentError);
+  });
+
   test('burnout pathway clearly declares its context limitation', () {
     final burnout = ahuraExploratoryAssessments
         .singleWhere((item) => item.id == 'stress_burnout');
