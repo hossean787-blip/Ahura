@@ -43,11 +43,11 @@ void main() {
     expect(find.text('سؤال 2 از 7'), findsOneWidget);
     await tester.tap(find.text('بازگشت'));
     await tester.pumpAndSettle();
-    expect(find.text('سؤال ۱ از ۷'), findsOneWidget);
+    expect(find.text('سؤال 1 از 7'), findsOneWidget);
     await tester.tap(find.text('چند روز').last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(find.text('سؤال ۲ از ۷'), findsOneWidget);
+    expect(find.text('سؤال 2 از 7'), findsOneWidget);
 
     for (var i = 1; i < 7; i++) {
       await tester.tap(find.text('اصلاً').last);
@@ -100,7 +100,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('حوزه‌های ارزیابی'), findsOneWidget);
-    expect(find.text('۱۲ حوزه'), findsOneWidget);
+    expect(find.text('۱۲'), findsOneWidget);
+    expect(find.text('حوزه اصلی'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('افسردگی و خلق'),
       300,
@@ -140,7 +141,7 @@ void main() {
 
     expect(find.text('منابع علمی اهورا'), findsOneWidget);
     expect(find.text('پشتوانه علمی، با ارجاع روشن'), findsOneWidget);
-    expect(find.text('اعتبارسنجی فارسی مقیاس عزت‌نفس روزنبرگ'), findsOneWidget);
+    expect(find.text('اعتبارسنجی فارسی GAD-7'), findsOneWidget);
   });
 
 }
