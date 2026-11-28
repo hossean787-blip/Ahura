@@ -2,6 +2,7 @@
 // ignore_for_file: deprecated_member_use, prefer_interpolation_to_compose_strings
 import 'package:flutter/material.dart';
 import 'assessment_session_store.dart';
+import 'assessment_catalog.dart';
 import 'assessment_progress_service.dart';
 import 'assessment_exploratory_bank.dart';
 
