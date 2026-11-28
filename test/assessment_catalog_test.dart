@@ -18,7 +18,7 @@ void main() {
     });
 
     test('category report stays locked until all three tracks are completed', () {
-      final category = ahuraAssessmentCatalog.first;
+      const category = ahuraAssessmentCatalog.first;
       final progress = AssessmentCategoryProgress(
         category: category,
         statusByAssessmentId: {
