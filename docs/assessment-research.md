@@ -62,19 +62,22 @@
 ## منابع پژوهشی اولیه
 - Persian GAD-7 (Iranian community sample, n=488, 2025): https://doi.org/10.46469/mq.2025.65.3.5
 - Persian PSWQ (Iranian students): https://doi.org/10.1016/S0924-9338(12)75227-6
-- Persian ASI-3 (clinical sample, n=364; 2026): https://doi.org/10.34172/mj.026.35168
+- Persian ASI-3 (Iranian student sample, n=220): https://pubmed.ncbi.nlm.nih.gov/31644692/
 - Persian PDSS-SR (2026): https://doi.org/10.1002/brb3.71524
 - Persian SPIN / SAQ-A30: https://pmc.ncbi.nlm.nih.gov/articles/PMC7325092/
 - Persian PHQ-9 public-domain note: https://www.apa.org/depression-guideline/assessment
 - Persian CES-D (n=600): https://doi.org/10.3389/fpubh.2021.728904
 - Persian RTQ-31/RTQ-10: https://pubmed.ncbi.nlm.nih.gov/33760430/
-- Persian PSS-14 in military personnel: https://doi.org/10.1080/21635781.2023.2291149
+- Persian PSS-14 in military personnel (n=406): https://doi.org/10.1080/21635781.2023.2291149
+- Persian PSS-10 in postoperative patients (n=400): https://doi.org/10.3389/fpsyt.2024.1402122
 - Persian BAT (2024): https://doi.org/10.1186/s12889-024-19314-y
 - Persian CERQ-P-short (n=1,825): https://doi.org/10.1016/j.jpsychires.2023.11.011
 - DASS official FAQ / public domain: https://dass.psy.unsw.edu.au/DASSFAQ.htm
 - Persian DASS-21 in nurses (n=1,135): https://doi.org/10.1186/s12913-022-07514-4
 - Persian K10 (n=818): https://pmc.ncbi.nlm.nih.gov/articles/PMC6877187/
-- Persian MSPSS: https://pmc.ncbi.nlm.nih.gov/articles/PMC3883252/
+- Persian MSPSS (12 items; Iranian MI and healthy samples): https://pmc.ncbi.nlm.nih.gov/articles/PMC3883252/
+- Persian Brief Resilience Scale (6 items; older Iranian adults): https://pmc.ncbi.nlm.nih.gov/articles/PMC12947419/
+- Persian Resilience Evaluation Scale (9 items): https://pmc.ncbi.nlm.nih.gov/articles/PMC11410265/
 - Persian RSA (33 items): https://pubmed.ncbi.nlm.nih.gov/20149146/ ; item count and license information: https://agingcenter.duke.edu/psychosocial-resilience
 
 ## موانع پیش از پیاده‌سازی نهایی
