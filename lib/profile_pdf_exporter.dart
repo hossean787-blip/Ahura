@@ -107,6 +107,7 @@ class ProfilePdfExporter {
           _paragraph(
             'این خلاصه فقط بازتاب اطلاعاتی است که صاحب پرونده وارد کرده یا در اپلیکیشن ثبت شده‌اند. '
             'این سند تشخیص بالینی، نظر درمانگر یا جایگزین مصاحبه و ارزیابی تخصصی نیست.',
+            shapedRegular,
           ),
           if (profile.value('concerns').isNotEmpty)
             _detailCard('دغدغه‌های بیان‌شده', profile.value('concerns'), shapedRegular, shapedBold),
