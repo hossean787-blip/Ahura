@@ -110,7 +110,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
         const Text('بارگذاری پرونده انجام نشد.', style: TextStyle(color: _ink, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10), FilledButton(onPressed: _refresh, child: const Text('تلاش دوباره')),
       ])));
-      if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: _teal));
+      if (!snapshot.hasData) return const Center(child: Text('در حال آماده‌سازی پرونده...', style: TextStyle(fontSize: 10, color: _muted)));
       final data = snapshot.data!;
       final profile = data.profile;
       final hasAvatar = data.avatarPath != null && File(data.avatarPath!).existsSync();
