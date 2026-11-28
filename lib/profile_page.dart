@@ -195,6 +195,7 @@ class _ProfileHero extends StatelessWidget {
   }
 }
 
+// A static painter keeps the offstage profile tab animation-free for tests and navigation.
 class _CompletionRingPainter extends CustomPainter {
   const _CompletionRingPainter({required this.progress});
   final double progress;
