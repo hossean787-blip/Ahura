@@ -10,7 +10,7 @@ class AssessmentDefinition {
 }
 
 class AssessmentCategoryDefinition {
-  const AssessmentCategoryDefinition({required this.id, required this.title, required this.description, required this.assessments, required this.iconKey});
+  const AssessmentCategoryDefinition({required this.id, required this.title, required this.description, this.assessments = const <AssessmentDefinition>[], required this.iconKey});
   final String id;
   final String title;
   final String description;
