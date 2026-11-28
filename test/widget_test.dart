@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ahura/main.dart';
 
@@ -142,6 +143,53 @@ void main() {
     expect(find.text('منابع علمی اهورا'), findsOneWidget);
     expect(find.text('پشتوانه علمی، با ارجاع روشن'), findsOneWidget);
     expect(find.text('اعتبارسنجی فارسی GAD-7'), findsOneWidget);
+  });
+
+  testWidgets('exploratory assessment can skip a sensitive question and auto-advance', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    await tester.pumpWidget(const AhuraApp());
+    await tester.tap(find.text('آزمون‌ها'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('نگرانی پایدار'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('۱۸ سال یا بیشتر'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('سؤال 1 از 33'), findsOneWidget);
+    expect(find.text('بدون پاسخ'), findsOneWidget);
+    expect(find.byType(ListView), findsNothing);
+    await tester.tap(find.text('بدون پاسخ'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('سؤال 2 از 33'), findsOneWidget);
+
+    await tester.binding.setSurfaceSize(null);
+  });
+
+  testWidgets('ambient sound is off by default and can be toggled by the user', (tester) async {
+    const channel = MethodChannel('ir.ahura.app/assessment_audio');
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+
+    await tester.pumpWidget(const AhuraApp());
+    await tester.tap(find.text('آزمون‌ها'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('نگرانی پایدار'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('۱۸ سال یا بیشتر'));
+    await tester.pumpAndSettle();
+
+    expect(calls, isEmpty);
+    await tester.tap(find.byTooltip('پخش صدای آرام'));
+    await tester.pumpAndSettle();
+    expect(calls, contains('start'));
+    await tester.tap(find.byTooltip('خاموش‌کردن صدای آرام'));
+    await tester.pumpAndSettle();
+    expect(calls, contains('stop'));
   });
 
 }
