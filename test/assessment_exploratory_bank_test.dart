@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ahura/assessment_exploratory_bank.dart';
+import 'package:ahura/assessment_bank.dart';
+import 'package:ahura/assessment_catalog.dart';
 
 void main() {
   test('the exploratory bank contains 12 unique assessments across four groups', () {
@@ -9,6 +11,18 @@ void main() {
       ahuraExploratoryAssessments.map((item) => item.id).toSet(),
       hasLength(12),
     );
+  });
+
+  test('the active bank covers all twelve categories and thirty-six tracks', () {
+    expect(isAhuraExpandedAssessmentCatalogValid(), isTrue);
+    expect(allAhuraExploratoryAssessments, hasLength(36));
+    for (final category in completeAssessmentCatalog) {
+      final scales = allAhuraExploratoryAssessments
+          .where((item) => item.categoryId == category.id);
+      expect(scales, hasLength(3), reason: category.id);
+      expect(scales.fold<int>(0, (sum, scale) => sum + scale.items.length),
+          54, reason: category.id);
+    }
   });
 
   test('each assessment has eighteen non-empty original prompts', () {
