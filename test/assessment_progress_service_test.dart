@@ -26,7 +26,9 @@ AssessmentSession _session(String id, {bool complete = false, int minute = 0}) {
     startedAt: start,
     updatedAt: start.add(Duration(minutes: minute)),
     completedAt: complete ? start.add(Duration(minutes: minute)) : null,
-    answers: complete ? const [0, 1, 0] : const [0, null, 1],
+    answers: complete
+        ? List<int?>.filled(18, 0)
+        : (List<int?>.filled(18, null)..[0] = 0..[2] = 1),
   );
 }
 
@@ -72,6 +74,24 @@ void main() {
           category.assessments.map((item) => item.id).toSet());
     });
 
+    test('does not count completed sessions from the superseded six-item version', () async {
+      final id = ahuraAssessmentCatalog.first.assessments.first.id;
+      final start = DateTime.utc(2026, 11, 28, 10);
+      await sessions.save(AssessmentSession(
+        assessmentId: id,
+        startedAt: start,
+        updatedAt: start,
+        completedAt: start,
+        answers: List<int?>.filled(6, 0),
+      ));
+
+      final result = await service.load();
+
+      expect(result.first.progress.completedCount, 0);
+      expect(result.first.progress.statusOf(id), AssessmentStatus.notStarted);
+      expect(result.first.reportAvailable, isFalse);
+    });
+
     test('deletes one session and securely purges only assessment-prefixed keys', () async {
       await sessions.save(_session('anxiety_worry'));
       await storage.write('unrelated.preference', 'keep');
@@ -84,13 +104,13 @@ void main() {
       expect(storage.values, {'unrelated.preference': 'keep'});
     });
 
-    test('rejects a response outside the four-point scale', () {
+    test('rejects a response outside the five-point scale', () {
       expect(
         () => AssessmentSession(
           assessmentId: 'invalid',
           startedAt: DateTime.utc(2026),
           updatedAt: DateTime.utc(2026),
-          answers: const [4],
+          answers: const [5],
         ),
         throwsArgumentError,
       );
