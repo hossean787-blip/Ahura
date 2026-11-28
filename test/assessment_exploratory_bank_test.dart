@@ -11,15 +11,15 @@ void main() {
     );
   });
 
-  test('each assessment has six non-empty original prompts', () {
+  test('each assessment has eighteen non-empty original prompts', () {
     for (final assessment in ahuraExploratoryAssessments) {
-      expect(assessment.items, hasLength(6), reason: assessment.id);
+      expect(assessment.items, hasLength(18), reason: assessment.id);
       expect(
         assessment.items.every((item) => item.trim().isNotEmpty),
         isTrue,
         reason: assessment.id,
       );
-      expect(assessment.maximumScore, 24);
+      expect(assessment.maximumScore, 72);
     }
   });
 
