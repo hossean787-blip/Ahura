@@ -31,7 +31,18 @@ void main() {
 
     final worry = ahuraExploratoryAssessments
         .singleWhere((item) => item.id == 'anxiety_worry');
-    expect(worry.scoreForResponses(List<int>.filled(6, 4)), 24);
+    expect(worry.scoreForResponses(List<int>.filled(18, 4)), 72);
+    final functioning = ahuraExploratoryAssessments
+        .singleWhere((item) => item.id == 'mental_health_function');
+    expect(functioning.scoreForResponses(List<int>.filled(18, 4)), 4);
+
+    final support = ahuraExploratoryAssessments
+        .singleWhere((item) => item.id == 'mental_health_support');
+    expect(support.scoreForResponses(List<int>.filled(18, 4)), 4);
+
+    final resilience = ahuraExploratoryAssessments
+        .singleWhere((item) => item.id == 'mental_health_resilience');
+    expect(resilience.scoreForResponses(List<int>.filled(18, 4)), 0);
   });
 
   test('invalid response values and lengths are rejected', () {
