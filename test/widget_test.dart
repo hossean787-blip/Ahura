@@ -24,7 +24,7 @@ void main() {
 
     await tester.scrollUntilVisible(
       find.text('ارزیابی اضطراب (GAD-7)'), 450,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
     );
     expect(find.text('ارزیابی اضطراب (GAD-7)'), findsOneWidget);
     await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
@@ -68,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('ارزیابی خلق (PHQ-9)'), 450,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
     );
     await tester.tap(find.text('ارزیابی خلق (PHQ-9)'));
     await tester.pumpAndSettle();
@@ -106,13 +106,13 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('افسردگی و خلق'),
       300,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
     );
     expect(find.text('افسردگی و خلق'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('پاک‌کردن سوابق آزمون‌ها'),
       350,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
     );
     expect(find.text('پاک‌کردن سوابق آزمون‌ها'), findsOneWidget);
   });
@@ -124,7 +124,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('ارزیابی اضطراب (GAD-7)'),
       450,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
     );
     await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
     await tester.pumpAndSettle();
@@ -149,7 +149,7 @@ void main() {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('نگرانی پایدار'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('نگرانی پایدار'), 300, scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first);
     await tester.tap(find.text('نگرانی پایدار'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('۱۸ سال یا بیشتر'));
@@ -183,7 +183,7 @@ void main() {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('نگرانی پایدار'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('نگرانی پایدار'), 300, scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first);
     await tester.tap(find.text('نگرانی پایدار'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('۱۸ سال یا بیشتر'));
