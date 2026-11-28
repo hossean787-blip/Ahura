@@ -1,5 +1,4 @@
 import 'assessment_catalog.dart';
-import 'assessment_exploratory_bank.dart';
 import 'assessment_bank.dart';
 import 'assessment_report_gate.dart';
 import 'assessment_session_store.dart';
