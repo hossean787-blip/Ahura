@@ -1,5 +1,6 @@
 // The app remains on Flutter's Material widgets until the framework migration is planned.
 // ignore_for_file: deprecated_member_use, prefer_interpolation_to_compose_strings
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'assessment_session_store.dart';
 import 'assessment_catalog.dart';
@@ -577,6 +578,8 @@ class _ScaleFlowState extends State<_ScaleFlow> {
   Future<void> _saveQueue = Future<void>.value();
   int index=0;
   bool finished=false;
+  Timer? _advanceTimer;
+  bool _isAdvancing = false;
 
   @override
   void initState() {
@@ -643,65 +646,214 @@ class _ScaleFlowState extends State<_ScaleFlow> {
   _Band get band=>widget.scale.bands.firstWhere((b)=>score>=b.min&&score<=b.max);
 
   @override
+  void dispose() {
+    _advanceTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context)=>Scaffold(
     backgroundColor:_paper,
     appBar:AppBar(title:Text(widget.scale.title,style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800)),backgroundColor:_paper),
     body:finished?_result():_question(),
   );
 
-  Widget _question(){
-    final progress=(index+1)/widget.scale.items.length;
-    return Column(children:[
-      Padding(padding:const EdgeInsets.fromLTRB(20,8,20,16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Row(children:[Text('سؤال '+(index+1).toString()+' از '+widget.scale.items.length.toString(),style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700,color:_deep)),const Spacer(),Text((progress*100).round().toString()+'٪',style:const TextStyle(fontSize:10,color:_muted))]),
-        const SizedBox(height:9),
-        ClipRRect(borderRadius:BorderRadius.circular(20),child:LinearProgressIndicator(value:progress,minHeight:6,backgroundColor:_line,color:_teal)),
-        const SizedBox(height:17),
-        Text(widget.scale.intro ?? 'در دو هفتهٔ گذشته',style:const TextStyle(fontSize:11,color:_muted)),
-      ])),
-      Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(20,4,20,20),children:[
-        Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(23)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(widget.scale.items[index],style:const TextStyle(fontSize:16,height:1.9,fontWeight:FontWeight.w800,color:_ink)),
-          const SizedBox(height:8),
-          const Text('این وضعیت چند وقت برایتان پیش آمده است؟',style:TextStyle(fontSize:10,color:_muted,height:1.8)),
-          const SizedBox(height:17),
-          for(var option=0;option<widget.scale.choices.length;option++)
-            Padding(padding:const EdgeInsets.only(bottom:9),child:InkWell(
-              onTap:(){_hasInteracted=true;setState(()=>answers[index]=option);_saveSession();},
-              borderRadius:BorderRadius.circular(15),
-              child:Container(padding:const EdgeInsets.symmetric(horizontal:13,vertical:14),decoration:BoxDecoration(color:answers[index]==option?_mint:_paper,borderRadius:BorderRadius.circular(15),border:Border.all(color:answers[index]==option?_teal:_line,width:answers[index]==option?1.5:1)),child:Row(children:[
-                Icon(answers[index]==option?Icons.radio_button_checked:Icons.radio_button_off,color:answers[index]==option?_deep:_muted,size:19),
-                const SizedBox(width:10),
-                Text(widget.scale.choices[option],style:TextStyle(fontSize:11,fontWeight:answers[index]==option?FontWeight.w800:FontWeight.w500,color:_ink)),
-              ])),
-            )),
-        ])),
-      ])),
-      Container(padding:const EdgeInsets.fromLTRB(20,12,20,20),decoration:const BoxDecoration(color:Colors.white,border:Border(top:BorderSide(color:_line))),child:Row(children:[
-        if(index>0)OutlinedButton(onPressed:()=>setState(()=>index--),child:const Text('قبلی'))else const SizedBox(width:72),
-        const Spacer(),
-        FilledButton(
-          onPressed: answers[index] == null
-            ? null
-            : () {
-                if (index < widget.scale.items.length - 1) {
-                  setState(() => index++);
-                } else {
-                  _hasInteracted = true;
-                  setState(() => finished = true);
-                  // The last answer was already queued on selection; enqueue the
-                  // completion marker and show safety guidance without waiting.
-                  _saveSession(complete: true);
-                  if (widget.scale.safety && (answers.last ?? 0) > 0) {
-                    _showSafety();
-                  }
-                }
-              },
-          style:FilledButton.styleFrom(backgroundColor:_deep,foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(horizontal:24,vertical:13)),
-          child:Text(index==widget.scale.items.length-1?'مشاهده نتیجه':'سؤال بعد'),
-        ),
-      ])),
-    ]);
+  void _completeOrAdvance(int answeredIndex) {
+    if (!mounted || index != answeredIndex || answers[answeredIndex] == null) return;
+    if (answeredIndex < widget.scale.items.length - 1) {
+      setState(() {
+        index = answeredIndex + 1;
+        _isAdvancing = false;
+      });
+      return;
+    }
+    _hasInteracted = true;
+    setState(() {
+      finished = true;
+      _isAdvancing = false;
+    });
+    _saveSession(complete: true);
+    if (widget.scale.safety && (answers.last ?? 0) > 0) {
+      _showSafety();
+    }
+  }
+
+  void _selectAnswer(int option) {
+    if (_isAdvancing) return;
+    final answeredIndex = index;
+    _advanceTimer?.cancel();
+    _hasInteracted = true;
+    setState(() {
+      answers[answeredIndex] = option;
+      _isAdvancing = true;
+    });
+    _saveSession();
+    _advanceTimer = Timer(const Duration(milliseconds: 260), () {
+      _completeOrAdvance(answeredIndex);
+    });
+  }
+
+  Widget _question() {
+    return SafeArea(
+      top: false,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxHeight < 650;
+          final horizontal = compact ? 14.0 : 20.0;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(horizontal, 7, horizontal, 8),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Text('سؤال ${index + 1} از ${widget.scale.items.length}',
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _deep)),
+                    const Spacer(),
+                    Text('${((index + 1) / widget.scale.items.length * 100).round()}٪',
+                      style: const TextStyle(fontSize: 10, color: _muted)),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: LinearProgressIndicator(
+                    value: (index + 1) / widget.scale.items.length,
+                    minHeight: 5, backgroundColor: _line, color: _teal,
+                  ),
+                ),
+                SizedBox(height: compact ? 8 : 13),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(widget.scale.intro ?? 'در دو هفتهٔ گذشته',
+                    maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 10, color: _muted)),
+                ),
+                SizedBox(height: compact ? 7 : 12),
+                Expanded(
+                  flex: 5,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 230),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: Container(
+                      key: ValueKey(index),
+                      width: double.infinity,
+                      padding: EdgeInsets.all(compact ? 14 : 19),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: _line),
+                        boxShadow: const [BoxShadow(color: Color(0x0B173B4B), blurRadius: 18, offset: Offset(0, 7))],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 34, height: 4,
+                            decoration: BoxDecoration(color: _teal, borderRadius: BorderRadius.circular(8)),
+                          ),
+                          SizedBox(height: compact ? 9 : 15),
+                          Expanded(
+                            child: Center(
+                              child: SingleChildScrollView(
+                                physics: const NeverScrollableScrollPhysics(),
+                                child: Text(widget.scale.items[index],
+                                  textAlign: TextAlign.right,
+                                  style: TextStyle(
+                                    fontSize: compact ? 14 : 17,
+                                    height: 1.65,
+                                    fontWeight: FontWeight.w800,
+                                    color: _ink,
+                                  )),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: compact ? 5 : 9),
+                          const Text('کدام گزینه به تجربه تو نزدیک‌تر است؟',
+                            style: TextStyle(fontSize: 10, color: _muted)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: compact ? 8 : 12),
+                Expanded(
+                  flex: 6,
+                  child: Column(
+                    children: [
+                      for (var option = 0; option < widget.scale.choices.length; option++)
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(bottom: option == widget.scale.choices.length - 1 ? 0 : (compact ? 5 : 7)),
+                            child: Material(
+                              color: answers[index] == option ? _mint : Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              child: InkWell(
+                                onTap: _isAdvancing ? null : () => _selectAnswer(option),
+                                borderRadius: BorderRadius.circular(14),
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 4 : 7),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: answers[index] == option ? _teal : _line,
+                                      width: answers[index] == option ? 1.5 : 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(answers[index] == option ? Icons.radio_button_checked : Icons.radio_button_off,
+                                        color: answers[index] == option ? _deep : _muted, size: 18),
+                                      const SizedBox(width: 10),
+                                      Expanded(child: Text(widget.scale.choices[option],
+                                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: _ink))),
+                                      if (answers[index] == option)
+                                        const Icon(Icons.check_circle_rounded, color: _teal, size: 17),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: compact ? 6 : 10),
+                Row(
+                  children: [
+                    if (index > 0)
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          _advanceTimer?.cancel();
+                          setState(() { index--; _isAdvancing = false; });
+                        },
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                        label: const Text('بازگشت'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: _deep,
+                          side: const BorderSide(color: _line),
+                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                        ),
+                      )
+                    else
+                      const Text('با انتخاب پاسخ، سؤال بعدی نمایش داده می‌شود.',
+                        style: TextStyle(fontSize: 9, color: _muted)),
+                    const Spacer(),
+                    if (_isAdvancing)
+                      const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: _teal)),
+                    const SizedBox(width: 7),
+                    Text('ذخیره خودکار', style: TextStyle(fontSize: 9, color: _muted)),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget _result(){
