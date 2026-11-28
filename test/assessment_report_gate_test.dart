@@ -10,7 +10,7 @@ AssessmentSession _completed(String id) {
     startedAt: time,
     updatedAt: time,
     completedAt: time,
-    answers: const [0, 1, 0],
+    answers: List<int?>.filled(10, 0),
   );
 }
 
@@ -66,6 +66,22 @@ void main() {
       AssessmentCategoryReport.tryBuild(category: category, sessions: sessions),
       isNull,
     );
+  });
+
+  test('a completed session with too many skipped items does not unlock a report', () {
+    final category = ahuraAssessmentCatalog.first;
+    final sessions = [
+      _completed(category.assessments[0].id),
+      _completed(category.assessments[1].id),
+      AssessmentSession(
+        assessmentId: category.assessments[2].id,
+        startedAt: DateTime.utc(2026, 11, 28),
+        updatedAt: DateTime.utc(2026, 11, 28),
+        completedAt: DateTime.utc(2026, 11, 28),
+        answers: const [0, 1, null, null, null, null, null, null, null, null],
+      ),
+    ];
+    expect(AssessmentCategoryReport.tryBuild(category: category, sessions: sessions), isNull);
   });
 
   test('a newer in-progress retry invalidates an older completed attempt', () {
