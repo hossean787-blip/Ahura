@@ -48,7 +48,7 @@ void main() {
       expect(restored.isCompleted, isFalse);
     });
 
-    test('rejects out-of-range answers and unsafe identifiers', () {
+    test('rejects out-of-range answers and unsafe identifiers', () async {
       expect(
         () => AssessmentSession(
           assessmentId: 'valid_id',
