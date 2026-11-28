@@ -318,7 +318,7 @@ const ahuraExploratoryAssessments = <ExploratoryAssessment>[
   ExploratoryAssessment(
     id: 'mental_health_support',
     title: 'دسترسی به حمایت اجتماعی',
-    categoryId: 'general_mental_health',
+    categoryId: 'resilience',
     intro: 'در دو هفته گذشته، تجربه دریافت حمایت عاطفی و عملی از اطرافیان را در نظر بگیر.',
     reverseScoredItemIndexes: {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17},
     items: [
