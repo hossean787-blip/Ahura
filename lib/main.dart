@@ -286,7 +286,7 @@ class _HeroCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(27),
         child: Ink(
-          height: 204,
+          height: 212,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               begin: Alignment.topRight,
