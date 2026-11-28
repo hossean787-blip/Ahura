@@ -354,7 +354,7 @@ class AssessmentsPage extends StatelessWidget {
               Row(children: [
                 _heroMetric('۱۲', 'حوزه اصلی'),
                 const SizedBox(width: 20),
-                _heroMetric('۳۶', 'محور ارزیابی'),
+                _heroMetric('۹۹', 'پرسش در هر حوزه'),
                 const SizedBox(width: 20),
                 _heroMetric('۱۸+', 'نسخه بزرگسال'),
               ]),
@@ -506,7 +506,7 @@ class AssessmentsPage extends StatelessWidget {
                   }),
                 ],
                 const SizedBox(height: 2),
-                const Text('گزارش ترکیبی با تکمیل هر سه محور فعال می‌شود.',
+                const Text('هر حوزه ۹۹ پرسش در سه محور دارد؛ گزارش ترکیبی با تکمیل هر سه محور فعال می‌شود.',
                   style: TextStyle(fontSize: 9, color: _muted)),
               ]),
             );
