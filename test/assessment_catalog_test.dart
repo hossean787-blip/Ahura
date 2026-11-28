@@ -18,7 +18,7 @@ void main() {
     });
 
     test('category report stays locked until all three tracks are completed', () {
-      final category = ahuraAssessmentCatalog.first;
+      final category = _firstCategory();
       final progress = AssessmentCategoryProgress(
         category: category,
         statusByAssessmentId: {
@@ -34,7 +34,7 @@ void main() {
     });
 
     test('category report unlocks only after the third completion', () {
-      final category = ahuraAssessmentCatalog.first;
+      final category = _firstCategory();
       final progress = AssessmentCategoryProgress(
         category: category,
         statusByAssessmentId: {
@@ -48,7 +48,7 @@ void main() {
     });
 
     test('missing progress defaults to not started', () {
-      final category = ahuraAssessmentCatalog.first;
+      final category = _firstCategory();
       final progress = AssessmentCategoryProgress(
         category: category,
         statusByAssessmentId: const {},
@@ -61,3 +61,5 @@ void main() {
     });
   });
 }
+
+AssessmentCategoryDefinition _firstCategory() => ahuraAssessmentCatalog.first;
