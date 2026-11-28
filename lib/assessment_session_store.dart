@@ -46,8 +46,8 @@ class AssessmentSession {
       throw ArgumentError.value(schemaVersion, 'schemaVersion');
     }
     if (this.answers.any((answer) =>
-        answer != null && (answer < 0 || answer > 4))) {
-      throw ArgumentError('Answer values must be between 0 and 4.');
+        answer != null && (answer < 0 || answer > 3))) {
+      throw ArgumentError('Answer values must be between 0 and 3.');
     }
     if (completedAt != null && this.answers.any((answer) => answer == null)) {
       throw ArgumentError('A completed session cannot contain unanswered items.');
@@ -122,6 +122,13 @@ class AssessmentSessionStore {
 
   Future<void> delete(String assessmentId) =>
       _storage.delete(_key(assessmentId));
+
+  Future<void> deleteAll() async {
+    final values = await _storage.readAll();
+    for (final key in values.keys.where((key) => key.startsWith(_prefix))) {
+      await _storage.delete(key);
+    }
+  }
 
   Future<List<AssessmentSession>> loadAll() async {
     final values = await _storage.readAll();
