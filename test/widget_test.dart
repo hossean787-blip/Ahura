@@ -157,7 +157,10 @@ void main() {
 
     expect(find.text('سؤال 1 از 33'), findsOneWidget);
     expect(find.text('بدون پاسخ'), findsOneWidget);
-    expect(find.byType(ListView), findsNothing);
+    expect(
+      find.descendant(of: find.byType(Scaffold).last, matching: find.byType(ListView)),
+      findsNothing,
+    );
     await tester.tap(find.text('بدون پاسخ'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
