@@ -90,7 +90,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
           ]),
         ));
       }
-      if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: _teal));
+      if (!snapshot.hasData) return const Center(child: Text('در حال آماده‌سازی پرونده...', style: TextStyle(fontSize: 10, color: _muted)));
 
       final data = snapshot.data!;
       final profile = data.profile;
