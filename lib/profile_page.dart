@@ -1,4 +1,9 @@
+import 'dart:io';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'assessment_catalog.dart';
 import 'assessment_exploratory_bank.dart';
@@ -19,13 +24,12 @@ class ProfileDashboardPage extends StatefulWidget {
   @override
   State<ProfileDashboardPage> createState() => _ProfileDashboardPageState();
 }
-
 class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
+  static const int minimumCompletedAssessmentsForReport = 1;
   late final ProfileRepository _repository;
   late final AssessmentSessionStore _assessmentStore;
   late Future<_DashboardData> _future;
   bool _exporting = false;
-
   @override
   void initState() {
     super.initState();
@@ -34,185 +38,189 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
     _assessmentStore = AssessmentSessionStore(storage: storage);
     _future = _load();
   }
-
   Future<_DashboardData> _load() async {
-    final results = await Future.wait<Object>([_repository.load(), _assessmentStore.loadAll()]);
-    return _DashboardData(profile: results[0] as AhuraProfile, sessions: results[1] as List<AssessmentSession>);
+    final results = await Future.wait<Object?>([_repository.load(), _assessmentStore.loadAll(), _repository.loadAvatarPath()]);
+    return _DashboardData(profile: results[0] as AhuraProfile, sessions: results[1] as List<AssessmentSession>, avatarPath: results[2] as String?);
   }
-
   void _refresh() => setState(() => _future = _load());
-
   Future<void> _openEditor(ProfileSectionDefinition section, AhuraProfile profile) async {
-    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => ProfileSectionEditorPage(section: section, profile: profile, repository: _repository),
-    ));
+    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => ProfileSectionEditorPage(section: section, profile: profile, repository: _repository)));
     if (saved == true && mounted) _refresh();
   }
-
   Future<void> _openMoodJournal() async {
-    await Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (_) => ProfileMoodJournalPage(repository: _repository),
-    ));
+    await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ProfileMoodJournalPage(repository: _repository)));
     if (mounted) _refresh();
   }
-
-  Future<void> _export(AhuraProfile profile) async {
+  Future<void> _chooseAvatar() async {
+    final source = await showModalBottomSheet<ImageSource>(context: context, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      ListTile(leading: const Icon(Icons.photo_library_outlined), title: const Text('انتخاب از گالری'), onTap: () => Navigator.pop(context, ImageSource.gallery)),
+      ListTile(leading: const Icon(Icons.photo_camera_outlined), title: const Text('گرفتن عکس'), onTap: () => Navigator.pop(context, ImageSource.camera)),
+    ])));
+    if (source == null) return;
+    try {
+      final picked = await ImagePicker().pickImage(source: source, imageQuality: 88, maxWidth: 1200, maxHeight: 1200);
+      if (picked == null) return;
+      final directory = await getApplicationDocumentsDirectory();
+      final target = File(directory.path + '/ahura-profile-avatar.jpg');
+      await File(picked.path).copy(target.path);
+      await _repository.saveAvatarPath(target.path);
+      if (mounted) _refresh();
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('انتخاب یا ذخیره تصویر انجام نشد. دوباره تلاش کن.')));
+    }
+  }
+  Future<void> _export(_DashboardData data) async {
     if (_exporting) return;
+    final hasAvatar = data.avatarPath != null && File(data.avatarPath!).existsSync();
+    if (!data.profile.isReadyForPdf(hasAvatar: hasAvatar)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('برای دریافت PDF، همه بخش‌های پرونده و تصویر پروفایل را تکمیل کن.')));
+      return;
+    }
     setState(() => _exporting = true);
     try {
       final sessions = await _assessmentStore.loadAll();
-      await ProfilePdfExporter.share(profile: profile, sessions: sessions);
+      final completed = sessions.where((item) => item.isCompleted).toList(growable: false);
+      await ProfilePdfExporter.share(profile: data.profile, sessions: completed.length >= minimumCompletedAssessmentsForReport ? completed : const <AssessmentSession>[]);
     } catch (error) {
       if (mounted) {
         final missingFont = error.toString().contains('NotoKufiArabic');
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(missingFont ? 'فونت فارسی گزارش در نسخه فعلی آماده نیست.' : 'ساخت یا اشتراک‌گذاری PDF انجام نشد. دوباره تلاش کن.'),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(missingFont ? 'فونت فارسی گزارش در نسخه فعلی آماده نیست.' : 'ساخت یا اشتراک‌گذاری PDF انجام نشد. دوباره تلاش کن.')));
       }
-    } finally {
-      if (mounted) setState(() => _exporting = false);
-    }
+    } finally { if (mounted) setState(() => _exporting = false); }
   }
-
   @override
-  Widget build(BuildContext context) => FutureBuilder<_DashboardData>(
-    future: _future,
-    builder: (context, snapshot) {
-      if (snapshot.hasError) {
-        return Center(child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_rounded, color: _muted, size: 34),
-            const SizedBox(height: 10),
-            const Text('بارگذاری پرونده انجام نشد.', style: TextStyle(color: _ink, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            FilledButton(onPressed: _refresh, child: const Text('تلاش دوباره')),
-          ]),
-        ));
-      }
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: _paper,
+    appBar: AppBar(backgroundColor: _paper, elevation: 0, scrolledUnderElevation: 0, automaticallyImplyLeading: true, title: const SizedBox.shrink(), actions: [IconButton(tooltip: 'به‌روزرسانی پرونده', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded, color: _ink)), const SizedBox(width: 8)]),
+    drawer: Drawer(backgroundColor: Colors.white, child: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Container(padding: const EdgeInsets.fromLTRB(22, 24, 22, 22), decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [_deep, Color(0xFF287C79)])), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.spa_rounded, color: Colors.white, size: 31), SizedBox(height: 12),
+        Text('فضای شخصی اهورا', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+        SizedBox(height: 4), Text('مدیریت پرونده و تنظیمات شخصی', style: TextStyle(color: Color(0xFFDCEEEA), fontSize: 10)),
+      ])),
+      const SizedBox(height: 12),
+      ListTile(leading: const Icon(Icons.shield_outlined, color: _deep), title: const Text('حریم خصوصی و مدیریت اطلاعات', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _ink)), subtitle: const Text('مدیریت و پاک‌سازی اطلاعات پرونده', style: TextStyle(fontSize: 10, color: _muted)), onTap: () {
+        Navigator.pop(context);
+        Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ProfilePrivacyPage(repository: _repository))).then((_) { if (mounted) _refresh(); });
+      }),
+      const Divider(color: _line, indent: 16, endIndent: 16),
+    ]))),
+    body: FutureBuilder<_DashboardData>(future: _future, builder: (context, snapshot) {
+      if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.cloud_off_rounded, color: _muted, size: 34), const SizedBox(height: 10),
+        const Text('بارگذاری پرونده انجام نشد.', style: TextStyle(color: _ink, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 10), FilledButton(onPressed: _refresh, child: const Text('تلاش دوباره')),
+      ])));
       if (!snapshot.hasData) return const Center(child: Text('در حال آماده‌سازی پرونده...', style: TextStyle(fontSize: 10, color: _muted)));
-
       final data = snapshot.data!;
       final profile = data.profile;
-      final sessions = data.sessions;
-      final completed = sessions.where((item) => item.isCompleted).length;
+      final hasAvatar = data.avatarPath != null && File(data.avatarPath!).existsSync();
+      final personalReady = profile.isPersonalComplete(hasAvatar: hasAvatar);
       final cards = <_ProfileCardData>[
-        _ProfileCardData('اطلاعات شخصی', profile.value('fullName').isEmpty ? 'مشخصات و اطلاعات پایه' : profile.value('fullName'), Icons.person_rounded, const Color(0xFFE5F0FA), const Color(0xFF315D85), () => _openEditor(profileSections[0], profile)),
-        _ProfileCardData('خانواده و زندگی', 'روابط و شرایط زندگی', Icons.diversity_3_rounded, const Color(0xFFEDEBFA), const Color(0xFF665A9B), () => _openEditor(profileSections[1], profile)),
-        _ProfileCardData('شناخت فردی', 'علایق، توانمندی‌ها و دغدغه‌ها', Icons.psychology_alt_rounded, const Color(0xFFFFE9DE), const Color(0xFFB9785C), () => _openEditor(profileSections[2], profile)),
-        _ProfileCardData('آزمون‌ها و ارزیابی', sessions.isEmpty ? 'هنوز ارزیابی ثبت نشده' : '${completed} ارزیابی تکمیل‌شده', Icons.fact_check_rounded, const Color(0xFFE1F2EF), _deep, () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ProfileAssessmentHistoryPage(store: _assessmentStore)))),
-        _ProfileCardData('حال و احوال', profile.moodEntries.isEmpty ? 'ثبت احساسات روزانه' : '${profile.moodEntries.length} ثبت روزانه', Icons.favorite_rounded, const Color(0xFFFCE9EF), const Color(0xFFB75D78), _openMoodJournal),
-        _ProfileCardData('اهداف و مسیر رشد', 'برنامه‌ها و تغییرهای دلخواه', Icons.trending_up_rounded, const Color(0xFFE8F0E7), const Color(0xFF527A55), () => _openEditor(profileSections[3], profile)),
+        _ProfileCardData('اطلاعات شخصی', profile.value('fullName').isEmpty ? 'مشخصات و اطلاعات پایه' : profile.value('fullName'), Icons.person_rounded, const Color(0xFFE5F0FA), const Color(0xFF315D85), () => _openEditor(profileSections[0], profile), false),
+        _ProfileCardData('خانواده و زندگی', 'روابط و شرایط زندگی', Icons.diversity_3_rounded, const Color(0xFFEDEBFA), const Color(0xFF665A9B), () => _openEditor(profileSections[1], profile), !personalReady),
+        _ProfileCardData('شناخت فردی', 'علایق، توانمندی‌ها و دغدغه‌ها', Icons.psychology_alt_rounded, const Color(0xFFFFE9DE), const Color(0xFFB9785C), () => _openEditor(profileSections[2], profile), !personalReady),
+        _ProfileCardData('آزمون‌ها و ارزیابی', '${data.sessions.where((item) => item.isCompleted).length} ارزیابی تکمیل‌شده', Icons.fact_check_rounded, const Color(0xFFE1F2EF), _deep, () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ProfileAssessmentHistoryPage(store: _assessmentStore))), !personalReady),
+        _ProfileCardData('حال و احوال', profile.moodEntries.isEmpty ? 'ثبت احساسات روزانه' : '${profile.moodEntries.length} ثبت روزانه', Icons.favorite_rounded, const Color(0xFFFCE9EF), const Color(0xFFB75D78), _openMoodJournal, !personalReady),
+        _ProfileCardData('اهداف و مسیر رشد', 'برنامه‌ها و تغییرهای دلخواه', Icons.trending_up_rounded, const Color(0xFFE8F0E7), const Color(0xFF527A55), () => _openEditor(profileSections[3], profile), !personalReady),
       ];
-
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-        children: [
-          const Text('پرونده من', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: _ink)),
-          const SizedBox(height: 4),
-          const Text('فضای اختصاصی تو برای شناخت و رشد', style: TextStyle(fontSize: 11, color: _muted)),
-          const SizedBox(height: 17),
-          _ProfileHero(profile: profile, onEdit: () => _openEditor(profileSections[0], profile)),
-          const SizedBox(height: 21),
-          Row(children: [
-            const Expanded(child: Text('بخش‌های پرونده', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _ink))),
-            Text('${profile.filledFieldCount} فیلد تکمیل‌شده', style: const TextStyle(fontSize: 9, color: _muted)),
-          ]),
-          const SizedBox(height: 12),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: cards.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisExtent: 142, crossAxisSpacing: 11, mainAxisSpacing: 11),
-            itemBuilder: (context, index) => _ProfileSectionCard(data: cards[index]),
-          ),
-          const SizedBox(height: 15),
-          _PdfExportCard(loading: _exporting, onTap: () => _export(profile)),
-          const SizedBox(height: 11),
-          Material(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ProfilePrivacyPage(repository: _repository))).then((_) => _refresh()),
-              child: const Padding(
-                padding: EdgeInsets.all(14),
-                child: Row(children: [
-                  Icon(Icons.shield_outlined, color: _deep, size: 21),
-                  SizedBox(width: 10),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('حریم خصوصی و مدیریت اطلاعات', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _ink)),
-                    SizedBox(height: 3),
-                    Text('مشاهده شیوه نگهداری و مدیریت پرونده', style: TextStyle(fontSize: 9, color: _muted)),
-                  ])),
-                  Icon(Icons.chevron_left_rounded, color: _muted),
-                ]),
-              ),
-            ),
-          ),
-          const SizedBox(height: 17),
-          const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(Icons.lock_outline_rounded, size: 13, color: _muted),
-            SizedBox(width: 5),
-            Text('اطلاعات پرونده روی همین دستگاه و در فضای امن ذخیره می‌شود.', style: TextStyle(fontSize: 9, color: _muted)),
-          ]),
-          const SizedBox(height: 10),
-          const Center(child: Text('اهورا • شناخت، آگاهی، رشد', style: TextStyle(fontSize: 10, color: _muted))),
-        ],
-      );
-    },
+      return ListView(padding: const EdgeInsets.fromLTRB(17, 2, 17, 24), children: [
+        _ProfileHero(profile: profile, avatarPath: data.avatarPath, onEdit: () => _openEditor(profileSections[0], profile), onAvatar: _chooseAvatar),
+        const SizedBox(height: 18),
+        Row(children: [const Expanded(child: Text('بخش‌های پرونده', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _ink))), Text('${profile.filledFieldCount} فیلد تکمیل‌شده', style: const TextStyle(fontSize: 9, color: _muted))]),
+        const SizedBox(height: 11),
+        if (!personalReady) Container(margin: const EdgeInsets.only(bottom: 11), padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: const Color(0xFFFFF4E8), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFF1D9B8))), child: const Row(children: [
+          Icon(Icons.lock_outline_rounded, color: Color(0xFFAA6B2D), size: 19), SizedBox(width: 9),
+          Expanded(child: Text('برای باز کردن سایر بخش‌ها، ابتدا اطلاعات شخصی و تصویر پروفایل را تکمیل کن.', style: TextStyle(fontSize: 10, height: 1.7, color: Color(0xFF815322)))),
+        ])),
+        GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: cards.length, gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisExtent: 132, crossAxisSpacing: 10, mainAxisSpacing: 10), itemBuilder: (context, index) => _ProfileSectionCard(data: cards[index])),
+        const SizedBox(height: 14),
+        _PdfExportCard(loading: _exporting, enabled: profile.isReadyForPdf(hasAvatar: hasAvatar), onTap: () => _export(data)),
+      ]);
+    }),
   );
 }
-
 class _DashboardData {
-  const _DashboardData({required this.profile, required this.sessions});
+  const _DashboardData({required this.profile, required this.sessions, required this.avatarPath});
   final AhuraProfile profile;
   final List<AssessmentSession> sessions;
+  final String? avatarPath;
 }
 
 class _ProfileCardData {
-  const _ProfileCardData(this.title, this.subtitle, this.icon, this.color, this.iconColor, this.onTap);
+  const _ProfileCardData(this.title, this.subtitle, this.icon, this.color, this.iconColor, this.onTap, this.locked);
   final String title;
   final String subtitle;
   final IconData icon;
   final Color color;
   final Color iconColor;
   final VoidCallback onTap;
+  final bool locked;
 }
 
 class _ProfileHero extends StatelessWidget {
-  const _ProfileHero({required this.profile, required this.onEdit});
+  const _ProfileHero({required this.profile, required this.avatarPath, required this.onEdit, required this.onAvatar});
   final AhuraProfile profile;
+  final String? avatarPath;
   final VoidCallback onEdit;
+  final VoidCallback onAvatar;
+  @override
+  Widget build(BuildContext context) {
+    final hasAvatar = avatarPath != null && File(avatarPath!).existsSync();
+    return Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF182F49), Color(0xFF245B68), Color(0xFF318C83)]),
+      borderRadius: BorderRadius.circular(25), boxShadow: [BoxShadow(color: _deep.withOpacity(.18), blurRadius: 24, offset: const Offset(0, 10))],
+    ), child: Row(children: [
+      GestureDetector(onTap: onAvatar, child: Stack(alignment: Alignment.bottomRight, children: [
+        Container(width: 74, height: 74, padding: const EdgeInsets.all(3), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withOpacity(.7), width: 1.5)),
+          child: ClipOval(child: hasAvatar ? Image.file(File(avatarPath!), fit: BoxFit.cover) : Container(color: Colors.white.withOpacity(.14), child: const Icon(Icons.person_rounded, color: Colors.white, size: 39)))),
+        Container(width: 25, height: 25, decoration: BoxDecoration(color: const Color(0xFFD7B77A), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)), child: const Icon(Icons.camera_alt_rounded, size: 12, color: Color(0xFF263D59))),
+      ])),
+      const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('پرونده شخصی', style: TextStyle(fontSize: 9, color: Color(0xFFC8E1DE), fontWeight: FontWeight.w700)),
+        const SizedBox(height: 5),
+        Text(profile.value('fullName').isEmpty ? 'نام و نام خانوادگی' : profile.value('fullName'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w900, color: Colors.white)),
+        const SizedBox(height: 5),
+        Text(hasAvatar ? 'ویرایش مشخصات شخصی' : 'افزودن عکس برای فعال‌سازی پرونده', style: const TextStyle(fontSize: 9, color: Color(0xFFDCEEEA))),
+        const SizedBox(height: 6),
+        InkWell(onTap: onEdit, child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.edit_rounded, size: 12, color: Color(0xFFE7D2A8)), SizedBox(width: 4), Text('ویرایش مشخصات', style: TextStyle(fontSize: 9, color: Color(0xFFE7D2A8), fontWeight: FontWeight.w800))])),
+      ])),
+      const SizedBox(width: 8),
+      SizedBox(width: 66, height: 66, child: Stack(alignment: Alignment.center, children: [
+        CustomPaint(painter: _CompletionRingPainter(progress: profile.completionPercentWithAvatar(hasAvatar: hasAvatar) / 100)),
+        Column(mainAxisSize: MainAxisSize.min, children: [Text('${profile.completionPercentWithAvatar(hasAvatar: hasAvatar)}٪', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)), const Text('تکمیل', style: TextStyle(fontSize: 8, color: Color(0xFFDCEEEA)))]),
+      ])),
+    ]));
+  }
+}
+
+// A static painter keeps the offstage profile tab animation-free for tests and navigation.
+class _CompletionRingPainter extends CustomPainter {
+  const _CompletionRingPainter({required this.progress});
+  final double progress;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [_deep, Color(0xFF287C79), _teal]),
-      borderRadius: BorderRadius.circular(25),
-      boxShadow: [BoxShadow(color: _deep.withOpacity(.16), blurRadius: 22, offset: const Offset(0, 9))],
-    ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Container(width: 53, height: 53, decoration: BoxDecoration(color: Colors.white.withOpacity(.15), borderRadius: BorderRadius.circular(18)), child: const Icon(Icons.person_rounded, color: Colors.white, size: 30)),
-        const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(profile.value('fullName').isEmpty ? 'پرونده شخصی تو' : profile.value('fullName'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)),
-          const SizedBox(height: 3),
-          Text(profile.completionPercent == 100 ? 'پرونده پایه تکمیل شده' : 'پرونده‌ات را به‌مرور کامل کن', style: const TextStyle(fontSize: 10, color: Color(0xFFDCEEEA))),
-        ])),
-        IconButton(tooltip: 'ویرایش مشخصات', onPressed: onEdit, icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 19)),
-      ]),
-      const SizedBox(height: 17),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        const Text('میزان تکمیل اطلاعات پایه', style: TextStyle(fontSize: 10, color: Colors.white)),
-        Text('${profile.completionPercent}٪', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
-      ]),
-      const SizedBox(height: 8),
-      ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: profile.completionPercent / 100, minHeight: 7, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation<Color>(Colors.white))),
-    ]),
-  );
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.shortestSide - 6) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final track = Paint()
+      ..color = Colors.white24
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6;
+    final value = progress.clamp(0.0, 1.0).toDouble();
+    final arc = Paint()
+      ..color = const Color(0xFFE6C98E)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 6;
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2, false, track);
+    if (value > 0) canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * value, false, arc);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CompletionRingPainter oldDelegate) => oldDelegate.progress != progress;
 }
 
 class _ProfileSectionCard extends StatelessWidget {
@@ -224,7 +232,7 @@ class _ProfileSectionCard extends StatelessWidget {
     color: Colors.white,
     borderRadius: BorderRadius.circular(21),
     child: InkWell(
-      onTap: data.onTap,
+      onTap: data.locked ? () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ابتدا اطلاعات شخصی و عکس پروفایل را تکمیل کن.'))) : data.onTap,
       borderRadius: BorderRadius.circular(21),
       child: Container(
         padding: const EdgeInsets.all(13),
@@ -233,7 +241,7 @@ class _ProfileSectionCard extends StatelessWidget {
           Row(children: [
             Container(width: 42, height: 42, decoration: BoxDecoration(color: data.color, borderRadius: BorderRadius.circular(14)), child: Icon(data.icon, color: data.iconColor, size: 22)),
             const Spacer(),
-            Icon(Icons.arrow_outward_rounded, size: 15, color: _muted.withOpacity(.75)),
+            Icon(data.locked ? Icons.lock_rounded : Icons.arrow_outward_rounded, size: 15, color: data.locked ? const Color(0xFFB38A52) : _muted.withOpacity(.75)),
           ]),
           const Spacer(),
           Text(data.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: _ink)),
@@ -246,8 +254,9 @@ class _ProfileSectionCard extends StatelessWidget {
 }
 
 class _PdfExportCard extends StatelessWidget {
-  const _PdfExportCard({required this.loading, required this.onTap});
+  const _PdfExportCard({required this.loading, required this.enabled, required this.onTap});
   final bool loading;
+  final bool enabled;
   final VoidCallback onTap;
 
   @override
@@ -255,12 +264,12 @@ class _PdfExportCard extends StatelessWidget {
     color: Colors.transparent,
     borderRadius: BorderRadius.circular(22),
     child: InkWell(
-      onTap: loading ? null : onTap,
+      onTap: loading || !enabled ? null : onTap,
       borderRadius: BorderRadius.circular(22),
       child: Ink(
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFF263D59), Color(0xFF3944BC)]),
+          gradient: LinearGradient(colors: enabled ? const [Color(0xFF263D59), Color(0xFF3944BC)] : const [Color(0xFF87929C), Color(0xFF687580)]),
           borderRadius: BorderRadius.circular(22),
           boxShadow: [BoxShadow(color: const Color(0xFF3944BC).withOpacity(.16), blurRadius: 18, offset: const Offset(0, 8))],
         ),
@@ -272,10 +281,10 @@ class _PdfExportCard extends StatelessWidget {
             child: loading ? const Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 25),
           ),
           const SizedBox(width: 13),
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('ساخت پرونده جامع PDF', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(enabled ? 'ساخت پرونده جامع PDF' : 'تکمیل پرونده برای دریافت PDF', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
             SizedBox(height: 4),
-            Text('خلاصه تخصصی و جزئیات در یک فایل یکپارچه', style: TextStyle(fontSize: 9, color: Color(0xFFE3E7FF))),
+            Text(enabled ? 'خلاصه اطلاعات و نتایج ارزیابی‌های مجاز' : 'پس از تکمیل همه بخش‌ها فعال می‌شود', style: TextStyle(fontSize: 9, color: Color(0xFFE3E7FF))),
           ])),
           const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 19),
         ]),
@@ -329,9 +338,19 @@ class _ProfileSectionEditorPageState extends State<ProfileSectionEditorPage> {
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: _line)),
                 focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: _teal, width: 1.4)),
               ),
+              validator: (value) {
+                if (widget.section.id == 'personal' && field.key != 'gender' && (value == null || value.trim().isEmpty)) return 'تکمیل این مورد ضروری است.';
+                return null;
+              },
               onSaved: (value) => _values[field.key] = value ?? '',
             ),
             const SizedBox(height: 13),
+          ],
+          if (widget.section.id == 'personal') ...[
+            const Text('تصویر پروفایل', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _ink)),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(onPressed: _chooseEditorAvatar, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('انتخاب یا تغییر عکس پروفایل')),
+            const SizedBox(height: 12),
           ],
           const SizedBox(height: 5),
           FilledButton.icon(
@@ -345,7 +364,22 @@ class _ProfileSectionEditorPageState extends State<ProfileSectionEditorPage> {
     ),
   );
 
+  Future<void> _chooseEditorAvatar() async {
+    final source = await showModalBottomSheet<ImageSource>(context: context, builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      ListTile(leading: const Icon(Icons.photo_library_outlined), title: const Text('گالری'), onTap: () => Navigator.pop(context, ImageSource.gallery)),
+      ListTile(leading: const Icon(Icons.photo_camera_outlined), title: const Text('دوربین'), onTap: () => Navigator.pop(context, ImageSource.camera)),
+    ])));
+    if (source == null) return;
+    final picked = await ImagePicker().pickImage(source: source, imageQuality: 88, maxWidth: 1200, maxHeight: 1200);
+    if (picked == null) return;
+    final directory = await getApplicationDocumentsDirectory();
+    final target = File(directory.path + '/ahura-profile-avatar.jpg');
+    await File(picked.path).copy(target.path);
+    await widget.repository.saveAvatarPath(target.path);
+  }
+
   Future<void> _save() async {
+    if (_formKey.currentState?.validate() != true) return;
     _formKey.currentState?.save();
     setState(() => _saving = true);
     try {
@@ -591,7 +625,7 @@ class ProfilePrivacyPage extends StatelessWidget {
         child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.lock_rounded, color: _deep),
           SizedBox(width: 10),
-          Expanded(child: Text('اطلاعات پرونده شخصی و ثبت‌های روزانه با فضای ذخیره‌سازی امن اندروید روی همین دستگاه نگهداری می‌شوند. در نسخه فعلی، همگام‌سازی ابری یا دسترسی روان‌شناس فعال نیست.', style: TextStyle(fontSize: 10, height: 1.8, color: _deep))),
+          Expanded(child: Text('در نسخه فعلی، همگام‌سازی ابری یا دسترسی روان‌شناس فعال نیست. کنترل و حذف اطلاعات پرونده از همین بخش در اختیار توست.', style: TextStyle(fontSize: 10, height: 1.8, color: _deep))),
         ]),
       ),
       const SizedBox(height: 17),

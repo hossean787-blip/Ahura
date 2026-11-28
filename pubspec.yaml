@@ -12,6 +12,9 @@ dependencies:
   flutter_secure_storage: ^9.2.4
   pdf: ^3.11.3
   printing: ^5.14.2
+  persian_pdf_fixer: ^1.0.0
+  image_picker: ^1.1.2
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:
@@ -26,6 +29,8 @@ flutter:
     - ahura_sticker_thin_outline_transparent.png
     - assets/fonts/NotoKufiArabic-Regular.ttf
     - assets/fonts/NotoKufiArabic-Bold.ttf
+    - assets/fonts/DejaVuSans.ttf
+    - assets/fonts/DEJAVU-LICENSE.txt
 
 flutter_launcher_icons:
   android: true
