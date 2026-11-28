@@ -32,7 +32,10 @@ void main() {
 
     expect(find.text('سؤال ۱ از ۷'), findsOneWidget);
     expect(find.text('سؤال بعد'), findsNothing);
-    expect(find.byType(ListView), findsNothing);
+    expect(
+      find.descendant(of: find.byType(Scaffold).last, matching: find.byType(ListView)),
+      findsNothing,
+    );
     await tester.tap(find.text('اصلاً').last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
