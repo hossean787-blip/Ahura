@@ -55,8 +55,10 @@ class AssessmentSession {
     if (startedAt.isAfter(updatedAt)) {
       throw ArgumentError('Session update cannot predate its start.');
     }
-    if (completedAt != null &&
-        (completedAt!.isBefore(startedAt) || completedAt!.isBefore(updatedAt))) {
+    final completionTime = this.completedAt;
+    if (completionTime != null &&
+        (completionTime.isBefore(startedAt) ||
+            completionTime.isBefore(updatedAt))) {
       throw ArgumentError('Completion cannot predate the latest session update.');
     }
     if (completedAt != null && this.answers.any((answer) => answer == null)) {
