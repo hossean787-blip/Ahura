@@ -30,7 +30,22 @@ void main() {
     await tester.tap(find.text('۱۸ سال یا بیشتر'));
     await tester.pumpAndSettle();
 
-    for (var i = 0; i < 7; i++) {
+    expect(find.text('سؤال ۱ از ۷'), findsOneWidget);
+    expect(find.text('سؤال بعد'), findsNothing);
+    expect(find.byType(ListView), findsNothing);
+    await tester.tap(find.text('اصلاً').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('سؤال ۲ از ۷'), findsOneWidget);
+    await tester.tap(find.text('بازگشت'));
+    await tester.pumpAndSettle();
+    expect(find.text('سؤال ۱ از ۷'), findsOneWidget);
+    await tester.tap(find.text('چند روز').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('سؤال ۲ از ۷'), findsOneWidget);
+
+    for (var i = 1; i < 7; i++) {
       await tester.tap(find.text('اصلاً').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
