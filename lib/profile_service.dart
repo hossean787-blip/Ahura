@@ -153,7 +153,8 @@ class AhuraProfile {
   int completionPercentWithAvatar({required bool hasAvatar}) {
     final requiredFields = profileSections.expand((section) => section.fields).where((field) => !(sectionIsPersonal(field.key) && field.key == 'gender')).toList(growable: false);
     final completedFields = requiredFields.where((field) => value(field.key).trim().isNotEmpty).length;
-    return (((completedFields + (hasAvatar ? 1 : 0)) / (requiredFields.length + 1)) * 100).round();
+    final completedSections = moodEntries.isNotEmpty ? 1 : 0;
+    return (((completedFields + (hasAvatar ? 1 : 0) + completedSections) / (requiredFields.length + 2)) * 100).round();
   }
 
   bool isPersonalComplete({required bool hasAvatar}) {
@@ -163,7 +164,7 @@ class AhuraProfile {
   bool sectionIsPersonal(String key) => profileSections.firstWhere((section) => section.fields.any((field) => field.key == key)).id == 'personal';
 
   bool isReadyForPdf({required bool hasAvatar}) {
-    if (!isPersonalComplete(hasAvatar: hasAvatar)) return false;
+    if (!isPersonalComplete(hasAvatar: hasAvatar) || moodEntries.isEmpty) return false;
     for (final section in profileSections) {
       for (final field in section.fields) {
         if (section.id == 'personal' && field.key == 'gender') continue;
