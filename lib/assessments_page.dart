@@ -1021,7 +1021,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
                     if (_isAdvancing)
                       const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: _teal)),
                     const SizedBox(width: 7),
-                    Text('ذخیره خودکار', style: TextStyle(fontSize: 9, color: _muted)),
+                    const Text('ذخیره خودکار', style: TextStyle(fontSize: 9, color: _muted)),
                   ],
                 ),
               ],
