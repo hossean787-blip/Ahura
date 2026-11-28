@@ -51,17 +51,74 @@ const _scales = <_Scale>[
   ], safety: true),
 ];
 
+class _AssessmentCategory {
+  const _AssessmentCategory(this.title, this.subtitle, this.axes, this.icon);
+  final String title, subtitle;
+  final List<String> axes;
+  final IconData icon;
+}
+
+const _assessmentCategories = <_AssessmentCategory>[
+  _AssessmentCategory('اضطراب', 'شناخت الگوهای نگرانی، ترس و واکنش‌های اضطرابی', [
+    'نگرانی پایدار و کنترل‌ناپذیر',
+    'اضطراب اجتماعی و الگوهای اجتناب',
+    'حساسیت به نشانه‌های اضطراب و هراس',
+  ], Icons.psychology_alt_rounded),
+  _AssessmentCategory('افسردگی', 'بررسی خلق، شناخت و اثر نشانه‌ها بر زندگی', [
+    'خلق پایین و نشانه‌های افسردگی',
+    'نشخوار فکری و الگوهای شناختی',
+    'انگیزه، لذت و اختلال در عملکرد روزانه',
+  ], Icons.cloud_outlined),
+  _AssessmentCategory('استرس و فرسودگی', 'بررسی فشارهای زندگی و شیوه مواجهه با آن‌ها', [
+    'استرس ادراک‌شده و منابع فشار',
+    'فرسودگی و خستگی روانی در زمینه شغلی/تحصیلی',
+    'تنظیم هیجان و راهبردهای مقابله‌ای',
+  ], Icons.spa_outlined),
+  _AssessmentCategory('سلامت عمومی روان', 'شناخت عملکرد روانی و منابع محافظتی فرد', [
+    'نشانه‌ها و عملکرد عمومی روان‌شناختی',
+    'حمایت اجتماعی و کیفیت روابط حمایتی',
+    'تاب‌آوری و ظرفیت بازیابی پس از دشواری',
+  ], Icons.favorite_border_rounded),
+];
+
 class AssessmentsPage extends StatelessWidget {
   const AssessmentsPage({super.key});
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(20,22,20,28), children: [
     const Text('خودشناسی، قدم‌به‌قدم',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:_ink)),
     const SizedBox(height:5),
-    const Text('ارزیابی‌های کوتاه برای شناخت بهتر حال روانی',style:TextStyle(fontSize:11,color:_muted)),
+    const Text('ارزیابی چندبُعدی برای شناخت دقیق‌تر وضعیت روان‌شناختی',style:TextStyle(fontSize:11,color:_muted)),
     const SizedBox(height:18),
-    Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:_mint,borderRadius:BorderRadius.circular(20)),child:const Text('این ابزارها غربالگری‌اند، نه تشخیص پزشکی. پاسخ‌ها را بر اساس تجربهٔ واقعی خود انتخاب کنید. در این نسخه، نتیجه فقط روی همین صفحه نمایش داده می‌شود و ذخیره نمی‌شود.',style:TextStyle(fontSize:10,height:1.9,color:_deep))),
+    Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:_mint,borderRadius:BorderRadius.circular(20)),child:const Text('اهورا در حال آماده‌سازی ۱۲ ارزیابی جامع در چهار حوزه است. هر حوزه سه سنجش مکمل خواهد داشت و گزارش یکپارچه پس از تکمیل هر سه ارائه می‌شود. ابزارهای استاندارد بدون مجوز و بازبینی علمی وارد نسخه عمومی نمی‌شوند. ارزیابی‌ها جایگزین تشخیص متخصص نیستند.',style:TextStyle(fontSize:10,height:1.9,color:_deep))),
     const SizedBox(height:20),
-    const Text('آزمون‌های قابل اجرا',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:_ink)),
+    const Text('چهار حوزه ارزیابی جامع',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:_ink)),
+    const SizedBox(height:5),
+    const Text('هر حوزه شامل سه سنجش مکمل است؛ نه سه آزمون تکراری.',style:TextStyle(fontSize:10,color:_muted)),
+    const SizedBox(height:12),
+    for(final category in _assessmentCategories) ...[
+      Card(color:Colors.white,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(19)),child:Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Row(children:[
+          CircleAvatar(backgroundColor:_mint,child:Icon(category.icon,color:_deep)),
+          const SizedBox(width:10),
+          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(category.title,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w900,color:_ink)),
+            Text(category.subtitle,style:const TextStyle(fontSize:9,height:1.6,color:_muted)),
+          ])),
+          Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:5),decoration:BoxDecoration(color:const Color(0xFFFFF3E3),borderRadius:BorderRadius.circular(20)),child:const Text('در بررسی علمی',style:TextStyle(fontSize:8,fontWeight:FontWeight.w700,color:Color(0xFF94601E)))),
+        ]),
+        const SizedBox(height:12),
+        for(var i=0;i<category.axes.length;i++)
+          Padding(padding:const EdgeInsets.only(bottom:7),child:Row(children:[
+            Container(width:21,height:21,alignment:Alignment.center,decoration:BoxDecoration(color:_paper,borderRadius:BorderRadius.circular(7)),child:Text((i+1).toString(),style:const TextStyle(fontSize:9,fontWeight:FontWeight.w800,color:_deep))),
+            const SizedBox(width:8),
+            Expanded(child:Text(category.axes[i],style:const TextStyle(fontSize:10,color:_ink))),
+          ])),
+        const Divider(height:12,color:_line),
+        const Text('گزارش جامع پس از تکمیل هر سه ارزیابی فعال می‌شود.',style:TextStyle(fontSize:9,color:_muted)),
+      ]))),
+      const SizedBox(height:9),
+    ],
+    const Text('ابزارهای مقدماتی موجود',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:_ink)),
     const SizedBox(height:12),
     for(final scale in _scales) ...[
       Card(color:Colors.white,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(19)),child:ListTile(
@@ -75,7 +132,7 @@ class AssessmentsPage extends StatelessWidget {
       const SizedBox(height:9),
     ],
     const Text('مناسب بزرگسالان ۱۸ سال به بالا. نسخهٔ فارسی و شیوهٔ ارائهٔ دیجیتال پیش از انتشار عمومی باید به تأیید متخصص روان‌سنجی برسد.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
-    const Text('آزمون‌های شخصیت، روابط، خانواده و استرس پس از بررسی اعتبار علمی و مجوز استفاده اضافه می‌شوند.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
+    const Text('دو ابزار زیر فعلاً غربالگری مقدماتی‌اند و جزو سه ارزیابی جامع هر دسته محسوب نمی‌شوند. نتیجه آن‌ها نیز تشخیص قطعی نیست.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
   ]);
 }
 
