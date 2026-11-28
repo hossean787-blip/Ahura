@@ -33,10 +33,6 @@ class AssessmentProgressService {
           if (matches.isEmpty) return false;
           final bank = matches.first;
           if (session.answers.length != bank.items.length) return false;
-          if (session.isCompleted &&
-              session.answers.whereType<int>().length < (bank.items.length * 0.8).ceil()) {
-            return false;
-          }
           return true;
         }
       }
@@ -56,7 +52,8 @@ class AssessmentProgressService {
         final session = byId[assessment.id];
         statuses[assessment.id] = session == null
             ? AssessmentStatus.notStarted
-            : session.isCompleted
+            : session.isCompleted &&
+                    session.answers.whereType<int>().length >= (session.answers.length * 0.8).ceil()
                 ? AssessmentStatus.completed
                 : AssessmentStatus.inProgress;
       }
