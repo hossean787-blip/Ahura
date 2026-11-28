@@ -138,6 +138,7 @@ void main() {
     expect(profile.isReadyForPdf(hasAvatar: true), isFalse);
     expect(profile.completionPercentWithAvatar(hasAvatar: true), lessThan(100));
 
+    await repository.addMood(mood: 'خوب');
     await repository.saveFields({
       'familyStructure': 'خانواده سه نفره',
       'livingSituation': 'با خانواده',
