@@ -17,3 +17,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - ahura_profile_square.png
+    - ahura_sticker_thin_outline_transparent.png
