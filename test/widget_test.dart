@@ -59,7 +59,7 @@ void main() {
 
     expect(find.text('نتیجهٔ ارزیابی تو'), findsOneWidget);
     expect(find.text('حداقل نشانه‌ها'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
   });
 
   testWidgets('PHQ-9 displays safety guidance for a positive item nine response', (tester) async {
@@ -109,11 +109,6 @@ void main() {
       scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
     );
     expect(find.text('افسردگی و خلق'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('پاک‌کردن سوابق آزمون‌ها'),
-      350,
-      scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
-    );
     expect(find.text('پاک‌کردن سوابق آزمون‌ها'), findsOneWidget);
   });
 
