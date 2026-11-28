@@ -98,17 +98,19 @@ void main() {
       expect(await store.loadAll(), hasLength(1));
     });
 
-    test('does not allow a completed session with unanswered items', () {
-      expect(
-        () => AssessmentSession(
-          assessmentId: 'complete',
-          startedAt: DateTime.utc(2026),
-          updatedAt: DateTime.utc(2026),
-          completedAt: DateTime.utc(2026),
-          answers: [0, null],
-        ),
-        throwsArgumentError,
+    test('preserves skipped items in a completed exploratory session', () async {
+      final session = AssessmentSession(
+        assessmentId: 'worry',
+        startedAt: DateTime.utc(2026, 11, 28, 10),
+        updatedAt: DateTime.utc(2026, 11, 28, 10, 5),
+        completedAt: DateTime.utc(2026, 11, 28, 10, 5),
+        answers: [0, null, 2],
       );
+      await store.save(session);
+      final restored = await store.load('worry');
+      expect(restored, isNotNull);
+      expect(restored!.isCompleted, isTrue);
+      expect(restored.answers, [0, null, 2]);
     });
 
     test('rejects inconsistent session timestamps', () {
