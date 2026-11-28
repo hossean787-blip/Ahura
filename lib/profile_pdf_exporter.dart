@@ -103,6 +103,8 @@ class ProfilePdfExporter {
             ),
           ),
           pw.SizedBox(height: 12),
+          _sectionTitle('جمع‌بندی قابل فهم برای صاحب پرونده'),
+          _paragraph(_personalSummary(profile, orderedSessions)),
           _sectionTitle('مرور سریع برای متخصص'),
           _paragraph(
             'این خلاصه فقط بازتاب اطلاعاتی است که صاحب پرونده وارد کرده یا در اپلیکیشن ثبت شده‌اند. '
@@ -185,6 +187,38 @@ class ProfilePdfExporter {
       subject: 'پرونده جامع روان‌شناختی',
       body: 'پرونده جامع تهیه‌شده از اطلاعات ثبت‌شده در اهورا',
     );
+  }
+
+  static String _personalSummary(
+    AhuraProfile profile,
+    List<AssessmentSession> sessions,
+  ) {
+    final totalFields = profileSections
+        .fold<int>(0, (count, section) => count + section.fields.length);
+    final completedSessions = sessions.where((item) => item.isCompleted).length;
+    final parts = <String>[
+      'این گزارش بر اساس اطلاعاتی تهیه شده که خودت در اهورا ثبت کرده‌ای. '
+          'مطالب آن بازتاب تجربه‌ها و پاسخ‌های ثبت‌شده است و تشخیص روان‌شناختی محسوب نمی‌شود.',
+      'تا زمان تهیه گزارش، \${profile.filledFieldCount} مورد از $totalFields فیلد پرونده تکمیل شده، '
+          '\${profile.moodEntries.length} ثبت حال روزانه و \${sessions.length} سابقه ارزیابی در دستگاه وجود دارد؛ '
+          '$completedSessions ارزیابی تکمیل شده است.',
+    ];
+    final concerns = profile.value('concerns').trim();
+    if (concerns.isNotEmpty) {
+      parts.add('دغدغه‌ای که خودت در پرونده نوشته‌ای: $concerns');
+    }
+    final goals = profile.value('goals').trim();
+    if (goals.isNotEmpty) {
+      parts.add('هدفی که برای خودت ثبت کرده‌ای: $goals');
+    }
+    if (profile.moodEntries.isNotEmpty) {
+      final latest = List<ProfileMoodEntry>.from(profile.moodEntries)
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      parts.add(
+        'آخرین حال ثبت‌شده «\${latest.first.mood}» در تاریخ \${_date(latest.first.createdAt)} است.',
+      );
+    }
+    return parts.join('\n\n');
   }
 
   static pw.Widget _sectionTitle(String title) => pw.Container(
