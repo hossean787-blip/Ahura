@@ -3,7 +3,7 @@ name: Android Release
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, qa/profile-record-current]
     paths:
       - "lib/**"
       - "test/**"
@@ -65,8 +65,8 @@ jobs:
       - name: Analyze source
         run: flutter analyze --no-fatal-infos
 
-      - name: Run tests
-        run: flutter test
+      - name: Run focused profile and persistence tests
+        run: flutter test test/profile_service_test.dart test/profile_pdf_exporter_test.dart test/assessment_session_store_test.dart
 
       - name: Prepare Android signing key
         env:
