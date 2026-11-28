@@ -272,7 +272,32 @@ class AssessmentsPage extends StatelessWidget {
         title:Text(scale.title,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:_ink)),
         subtitle:Text(scale.items.length.toString()+' سؤال • حدود '+(scale.items.length==7?'۳':'۴')+' دقیقه',style:const TextStyle(fontSize:10,color:_muted)),
         trailing:const Icon(Icons.arrow_back_ios_new,size:14,color:_muted),
-        onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>_ScaleFlow(scale:scale))),
+        onTap:() async {
+          final adult = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('مناسب بزرگسالان'),
+              content: const Text(
+                'این ابزار مقدماتی برای افراد ۱۸ سال به بالا طراحی شده است. آیا ۱۸ سال یا بیشتر داری؟ برای افراد زیر ۱۸ سال، این آزمون مناسب نیست.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: const Text('زیر ۱۸ سال'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: const Text('۱۸ سال یا بیشتر'),
+                ),
+              ],
+            ),
+          );
+          if (adult == true && context.mounted) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => _ScaleFlow(scale: scale)),
+            );
+          }
+        },
       )),
       const SizedBox(height:9),
     ],
@@ -293,6 +318,8 @@ class _ScaleFlowState extends State<_ScaleFlow> {
   late DateTime _startedAt;
   bool _restoreFinished = false;
   bool _hasInteracted = false;
+  bool _saveWarningShown = false;
+  Future<void> _saveQueue = Future<void>.value();
   int index=0;
   bool finished=false;
 
@@ -324,24 +351,27 @@ class _ScaleFlowState extends State<_ScaleFlow> {
     if (_hasInteracted) _saveSession(complete: finished);
   }
 
-  Future<void> _saveSession({bool complete = false}) async {
-    if (!_restoreFinished) return;
-    try {
-      final now = DateTime.now();
-      await _sessionStore.save(AssessmentSession(
-        assessmentId: widget.scale.id,
-        startedAt: _startedAt,
-        updatedAt: now,
-        completedAt: complete ? now : null,
-        answers: answers,
-      ));
-    } catch (_) {
-      if (mounted) {
+  Future<void> _saveSession({bool complete = false}) {
+    if (!_restoreFinished) return Future<void>.value();
+    final now = DateTime.now();
+    final snapshot = AssessmentSession(
+      assessmentId: widget.scale.id,
+      startedAt: _startedAt,
+      updatedAt: now,
+      completedAt: complete ? now : null,
+      answers: List<int?>.of(answers),
+    );
+    // Serialize writes so a slower earlier request can never overwrite a newer answer.
+    final operation = _saveQueue.then((_) => _sessionStore.save(snapshot));
+    _saveQueue = operation.catchError((_) {
+      if (mounted && !_saveWarningShown) {
+        _saveWarningShown = true;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('ذخیره امن پاسخ‌ها انجام نشد؛ لطفاً فضای ذخیره‌سازی دستگاه را بررسی کنید.')),
         );
       }
-    }
+    });
+    return _saveQueue;
   }
   int get score=>answers.fold<int>(0,(sum,v)=>sum+(v??0));
   _Band get band=>widget.scale.bands.firstWhere((b)=>score>=b.min&&score<=b.max);
@@ -435,12 +465,48 @@ class _ScaleFlowState extends State<_ScaleFlow> {
     ]);
   }
 
-  void _showSafety(){
-    if(!mounted)return;
-    showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
-      title:const Text('می‌خواهیم مطمئن شویم تنها نمانده‌ای'),
-      content:const Text('اگر در همین لحظه احساس می‌کنی ممکن است به خودت آسیب بزنی، لطفاً فوراً با اورژانس محل زندگی‌ات تماس بگیر یا به نزدیک‌ترین مرکز درمانی برو. از یک فرد قابل اعتماد بخواه کنارت بماند. پاسخ این سؤال به‌تنهایی خطر فوری را مشخص نمی‌کند.'),
-      actions:[TextButton(onPressed:()=>Navigator.of(ctx).pop(),child:const Text('متوجه شدم'))],
-    ));
+  Future<void> _showSafety() async {
+    if (!mounted) return;
+    final urgent = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('می‌خواهیم مطمئن شویم تنها نمانده‌ای'),
+        content: const Text(
+          'آیا همین حالا احساس می‌کنی ممکن است به خودت آسیب بزنی، یا نمی‌توانی ایمنی خودت را حفظ کنی؟ اگر مطمئن نیستی، گزینه «مطمئن نیستم» را انتخاب کن.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('خیر'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('بله / مطمئن نیستم'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Text(urgent == true
+            ? 'لطفاً همین حالا کمک فوری بگیر'
+            : 'برای دریافت حمایت تنها نمان'),
+        content: Text(
+          urgent == true
+              ? 'همین حالا با خدمات فوریت‌های محل زندگی‌ات تماس بگیر یا به نزدیک‌ترین مرکز درمانی مراجعه کن. از یک فرد قابل اعتماد بخواه فوراً کنارت بماند و اگر ممکن است وسایل آسیب‌رسان را از دسترس خود دور کن. این برنامه جایگزین ارزیابی فوری متخصص نیست.'
+              : 'حتی اگر در همین لحظه خطر فوری احساس نمی‌کنی، این افکار مهم‌اند. امروز با روان‌شناس، روان‌پزشک یا مرکز درمانی تماس بگیر و موضوع را با فرد قابل اعتمادی در میان بگذار. اگر وضعیت تغییر کرد یا احساس کردی ایمنی‌ات در خطر است، فوراً از خدمات اورژانس محل زندگی‌ات کمک بگیر.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('متوجه شدم'),
+          ),
+        ],
+      ),
+    );
   }
 }
