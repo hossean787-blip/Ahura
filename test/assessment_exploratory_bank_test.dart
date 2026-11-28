@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/assessment_exploratory_bank.dart';
+import 'package:ahura/assessment_exploratory_bank.dart';
 
 void main() {
   test('the exploratory bank contains 12 unique assessments across four groups', () {
