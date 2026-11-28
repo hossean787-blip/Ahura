@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ahura/main.dart';
 
@@ -30,7 +30,7 @@ void main() {
     await tester.tap(find.text('۱۸ سال یا بیشتر'));
     await tester.pumpAndSettle();
 
-    expect(find.text('سؤال ۱ از ۷'), findsOneWidget);
+    expect(find.text('سؤال 1 از 7'), findsOneWidget);
     expect(find.text('سؤال بعد'), findsNothing);
     expect(
       find.descendant(of: find.byType(Scaffold).last, matching: find.byType(ListView)),
@@ -39,7 +39,7 @@ void main() {
     await tester.tap(find.text('اصلاً').last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(find.text('سؤال ۲ از ۷'), findsOneWidget);
+    expect(find.text('سؤال 2 از 7'), findsOneWidget);
     await tester.tap(find.text('بازگشت'));
     await tester.pumpAndSettle();
     expect(find.text('سؤال ۱ از ۷'), findsOneWidget);
