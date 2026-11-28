@@ -148,7 +148,8 @@ class _ScaleFlowState extends State<_ScaleFlow> {
   late final List<int?> answers=List<int?>.filled(widget.scale.items.length,null);
   final _sessionStore = AssessmentSessionStore(storage: FlutterSecureKeyValueStore());
   late DateTime _startedAt;
-  bool _loading = true;
+  bool _restoreFinished = false;
+  bool _hasInteracted = false;
   int index=0;
   bool finished=false;
 
@@ -163,7 +164,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
     try {
       final saved = await _sessionStore.load(widget.scale.id).timeout(const Duration(seconds: 2), onTimeout: () => null);
       if (!mounted) return;
-      if (saved != null && saved.answers.length == answers.length) {
+      if (!_hasInteracted && saved != null && saved.answers.length == answers.length) {
         for (var i = 0; i < answers.length; i++) {
           answers[i] = saved.answers[i];
         }
@@ -175,10 +176,13 @@ class _ScaleFlowState extends State<_ScaleFlow> {
     } catch (_) {
       // Keep the current session usable if secure storage is unavailable.
     }
-    if (mounted) setState(() => _loading = false);
+    _restoreFinished = true;
+    if (mounted) setState(() {});
+    if (_hasInteracted) _saveSession();
   }
 
   Future<void> _saveSession({bool complete = false}) async {
+    if (!_restoreFinished) return;
     try {
       final now = DateTime.now();
       await _sessionStore.save(AssessmentSession(
@@ -203,7 +207,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
   Widget build(BuildContext context)=>Scaffold(
     backgroundColor:_paper,
     appBar:AppBar(title:Text(widget.scale.title,style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800)),backgroundColor:_paper),
-    body:_loading?const Center(child:CircularProgressIndicator(color:_teal)):finished?_result():_question(),
+    body:finished?_result():_question(),
   );
 
   Widget _question(){
@@ -224,7 +228,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
           const SizedBox(height:17),
           for(var option=0;option<4;option++)
             Padding(padding:const EdgeInsets.only(bottom:9),child:InkWell(
-              onTap:(){setState(()=>answers[index]=option);_saveSession();},
+              onTap:(){_hasInteracted=true;setState(()=>answers[index]=option);_saveSession();},
               borderRadius:BorderRadius.circular(15),
               child:Container(padding:const EdgeInsets.symmetric(horizontal:13,vertical:14),decoration:BoxDecoration(color:answers[index]==option?_mint:_paper,borderRadius:BorderRadius.circular(15),border:Border.all(color:answers[index]==option?_teal:_line,width:answers[index]==option?1.5:1)),child:Row(children:[
                 Icon(answers[index]==option?Icons.radio_button_checked:Icons.radio_button_off,color:answers[index]==option?_deep:_muted,size:19),
@@ -241,6 +245,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
           onPressed:answers[index]==null?null:(){
             if(index<widget.scale.items.length-1){setState(()=>index++);}
             else{
+              _hasInteracted=true;
               setState(()=>finished=true);
               _saveSession(complete:true);
               if(widget.scale.safety&&(answers.last??0)>0){WidgetsBinding.instance.addPostFrameCallback((_)=>_showSafety());}
@@ -283,7 +288,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
       const SizedBox(height:20),
       FilledButton(onPressed:()=>Navigator.of(context).pop(),style:FilledButton.styleFrom(backgroundColor:_deep,foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:14)),child:const Text('بازگشت به آزمون‌ها')),
       const SizedBox(height:9),
-      OutlinedButton(onPressed:(){setState((){answers.fillRange(0,answers.length,null);index=0;finished=false;_startedAt=DateTime.now();});_saveSession();},child:const Text('انجام دوباره آزمون')),
+      OutlinedButton(onPressed:(){setState((){answers.fillRange(0,answers.length,null);index=0;finished=false;_startedAt=DateTime.now();_hasInteracted=true;});_saveSession();},child:const Text('انجام دوباره آزمون')),
     ]);
   }
 
