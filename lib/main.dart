@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'assessments_page.dart' as assessment;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -77,7 +78,7 @@ class _MainShellState extends State<MainShell> {
   static const pages = <Widget>[
     HomePage(),
     ChatPage(),
-    AssessmentsPage(),
+    assessment.AssessmentsPage(),
     ProfilePage(),
   ];
 
