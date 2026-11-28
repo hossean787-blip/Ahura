@@ -47,14 +47,14 @@ void main() {
       service = AssessmentProgressService(store: sessions);
     });
 
-    test('joins stored sessions to the four categories and twelve tracks', () async {
-      final first = ahuraAssessmentCatalog.first;
+    test('joins stored sessions to twelve categories and thirty-six tracks', () async {
+      final first = completeAssessmentCatalog.first;
       await sessions.save(_session(first.assessments[0].id, complete: true));
       await sessions.save(_session(first.assessments[1].id));
 
       final result = await service.load();
 
-      expect(result, hasLength(4));
+      expect(result, hasLength(12));
       expect(result.first.progress.totalCount, 3);
       expect(result.first.progress.completedCount, 1);
       expect(result.first.progress.statusOf(first.assessments[1].id),
