@@ -24,6 +24,7 @@ class ProfileDashboardPage extends StatefulWidget {
   State<ProfileDashboardPage> createState() => _ProfileDashboardPageState();
 }
 class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
+  static const int minimumCompletedAssessmentsForReport = 1;
   late final ProfileRepository _repository;
   late final AssessmentSessionStore _assessmentStore;
   late Future<_DashboardData> _future;
@@ -78,7 +79,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
     try {
       final sessions = await _assessmentStore.loadAll();
       final completed = sessions.where((item) => item.isCompleted).toList(growable: false);
-      await ProfilePdfExporter.share(profile: data.profile, sessions: completed.length >= 1 ? completed : const <AssessmentSession>[]);
+      await ProfilePdfExporter.share(profile: data.profile, sessions: completed.length >= minimumCompletedAssessmentsForReport ? completed : const <AssessmentSession>[]);
     } catch (error) {
       if (mounted) {
         final missingFont = error.toString().contains('NotoKufiArabic');
@@ -118,7 +119,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
         _ProfileCardData('اطلاعات شخصی', profile.value('fullName').isEmpty ? 'مشخصات و اطلاعات پایه' : profile.value('fullName'), Icons.person_rounded, const Color(0xFFE5F0FA), const Color(0xFF315D85), () => _openEditor(profileSections[0], profile), false),
         _ProfileCardData('خانواده و زندگی', 'روابط و شرایط زندگی', Icons.diversity_3_rounded, const Color(0xFFEDEBFA), const Color(0xFF665A9B), () => _openEditor(profileSections[1], profile), !personalReady),
         _ProfileCardData('شناخت فردی', 'علایق، توانمندی‌ها و دغدغه‌ها', Icons.psychology_alt_rounded, const Color(0xFFFFE9DE), const Color(0xFFB9785C), () => _openEditor(profileSections[2], profile), !personalReady),
-        _ProfileCardData('آزمون‌ها و ارزیابی', '${data.sessions.where((item) => item.isCompleted).length} ارزیابی تکمیل‌شده', Icons.fact_check_rounded, const Color(0xFFE1F2EF), _deep, () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ProfileAssessmentHistoryPage(store: _assessmentStore))), false),
+        _ProfileCardData('آزمون‌ها و ارزیابی', '${data.sessions.where((item) => item.isCompleted).length} ارزیابی تکمیل‌شده', Icons.fact_check_rounded, const Color(0xFFE1F2EF), _deep, () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ProfileAssessmentHistoryPage(store: _assessmentStore))), !personalReady),
         _ProfileCardData('حال و احوال', profile.moodEntries.isEmpty ? 'ثبت احساسات روزانه' : '${profile.moodEntries.length} ثبت روزانه', Icons.favorite_rounded, const Color(0xFFFCE9EF), const Color(0xFFB75D78), _openMoodJournal, !personalReady),
         _ProfileCardData('اهداف و مسیر رشد', 'برنامه‌ها و تغییرهای دلخواه', Icons.trending_up_rounded, const Color(0xFFE8F0E7), const Color(0xFF527A55), () => _openEditor(profileSections[3], profile), !personalReady),
       ];
