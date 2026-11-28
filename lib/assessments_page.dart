@@ -1,6 +1,7 @@
 // The app remains on Flutter's Material widgets until the framework migration is planned.
 // ignore_for_file: deprecated_member_use, prefer_interpolation_to_compose_strings
 import 'package:flutter/material.dart';
+import 'assessment_session_store.dart';
 
 const _ink = Color(0xFF173B4B), _deep = Color(0xFF174E59), _teal = Color(0xFF55B7A9), _mint = Color(0xFFE5F4F0), _paper = Color(0xFFF7F9F8), _muted = Color(0xFF82949A), _line = Color(0xFFE8EEEC);
 
@@ -10,7 +11,8 @@ class _Band {
   final String title, note;
 }
 class _Scale {
-  const _Scale(this.title, this.items, this.bands, {this.safety = false});
+  const _Scale(this.id, this.title, this.items, this.bands, {this.safety = false});
+  final String id;
   final String title;
   final List<String> items;
   final List<_Band> bands;
@@ -18,7 +20,7 @@ class _Scale {
 }
 const _choices = ['اصلاً', 'چند روز', 'بیش از نیمی از روزها', 'تقریباً هر روز'];
 const _scales = <_Scale>[
-  _Scale('ارزیابی اضطراب (GAD-7)', [
+  _Scale('gad7', 'ارزیابی اضطراب (GAD-7)', [
     'احساس عصبی بودن، اضطراب یا بی‌قراری داشته‌اید؟',
     'نتوانسته‌اید نگرانی خود را متوقف کنید یا آن را کنترل کنید؟',
     'دربارهٔ موضوعات مختلف بیش از اندازه نگران بوده‌اید؟',
@@ -32,7 +34,7 @@ const _scales = <_Scale>[
     _Band(10,14,'نشانه‌های متوسط','میزان نشانه‌های گزارش‌شده قابل توجه است؛ گفت‌وگو با روان‌شناس می‌تواند به روشن‌تر شدن شرایط کمک کند.'),
     _Band(15,21,'نشانه‌های شدید','نشانه‌های زیادی گزارش شده‌اند. برای ارزیابی دقیق‌تر با متخصص سلامت روان صحبت کنید.'),
   ]),
-  _Scale('ارزیابی خلق (PHQ-9)', [
+  _Scale('phq9', 'ارزیابی خلق (PHQ-9)', [
     'علاقه یا لذت کمی به انجام کارها داشته‌اید؟',
     'احساس ناراحتی، افسردگی یا ناامیدی داشته‌اید؟',
     'در به خواب رفتن یا خواب ماندن مشکل داشته‌اید، یا بیش از حد خوابیده‌اید؟',
@@ -144,8 +146,56 @@ class _ScaleFlow extends StatefulWidget {
 }
 class _ScaleFlowState extends State<_ScaleFlow> {
   late final List<int?> answers=List<int?>.filled(widget.scale.items.length,null);
+  final _sessionStore = AssessmentSessionStore(storage: FlutterSecureKeyValueStore());
+  late DateTime _startedAt;
+  bool _loading = true;
   int index=0;
   bool finished=false;
+
+  @override
+  void initState() {
+    super.initState();
+    _startedAt = DateTime.now();
+    _restoreSession();
+  }
+
+  Future<void> _restoreSession() async {
+    try {
+      final saved = await _sessionStore.load(widget.scale.id);
+      if (!mounted) return;
+      if (saved != null && saved.answers.length == answers.length) {
+        for (var i = 0; i < answers.length; i++) {
+          answers[i] = saved.answers[i];
+        }
+        _startedAt = saved.startedAt;
+        final next = answers.indexWhere((answer) => answer == null);
+        index = next < 0 ? answers.length - 1 : next;
+        finished = saved.isCompleted;
+      }
+    } catch (_) {
+      // Keep the current session usable if secure storage is unavailable.
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _saveSession({bool complete = false}) async {
+    try {
+      final now = DateTime.now();
+      await _sessionStore.save(AssessmentSession(
+        assessmentId: widget.scale.id,
+        startedAt: _startedAt,
+        updatedAt: now,
+        completedAt: complete ? now : null,
+        answers: answers,
+      ));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ذخیره امن پاسخ‌ها انجام نشد؛ لطفاً فضای ذخیره‌سازی دستگاه را بررسی کنید.')),
+        );
+      }
+    }
+  }
   int get score=>answers.fold<int>(0,(sum,v)=>sum+(v??0));
   _Band get band=>widget.scale.bands.firstWhere((b)=>score>=b.min&&score<=b.max);
 
@@ -153,7 +203,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
   Widget build(BuildContext context)=>Scaffold(
     backgroundColor:_paper,
     appBar:AppBar(title:Text(widget.scale.title,style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800)),backgroundColor:_paper),
-    body:finished?_result():_question(),
+    body:_loading?const Center(child:CircularProgressIndicator(color:_teal)):finished?_result():_question(),
   );
 
   Widget _question(){
@@ -174,7 +224,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
           const SizedBox(height:17),
           for(var option=0;option<4;option++)
             Padding(padding:const EdgeInsets.only(bottom:9),child:InkWell(
-              onTap:()=>setState(()=>answers[index]=option),
+              onTap:(){setState(()=>answers[index]=option);_saveSession();},
               borderRadius:BorderRadius.circular(15),
               child:Container(padding:const EdgeInsets.symmetric(horizontal:13,vertical:14),decoration:BoxDecoration(color:answers[index]==option?_mint:_paper,borderRadius:BorderRadius.circular(15),border:Border.all(color:answers[index]==option?_teal:_line,width:answers[index]==option?1.5:1)),child:Row(children:[
                 Icon(answers[index]==option?Icons.radio_button_checked:Icons.radio_button_off,color:answers[index]==option?_deep:_muted,size:19),
@@ -192,6 +242,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
             if(index<widget.scale.items.length-1){setState(()=>index++);}
             else{
               setState(()=>finished=true);
+              _saveSession(complete:true);
               if(widget.scale.safety&&(answers.last??0)>0){WidgetsBinding.instance.addPostFrameCallback((_)=>_showSafety());}
             }
           },
@@ -232,7 +283,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
       const SizedBox(height:20),
       FilledButton(onPressed:()=>Navigator.of(context).pop(),style:FilledButton.styleFrom(backgroundColor:_deep,foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:14)),child:const Text('بازگشت به آزمون‌ها')),
       const SizedBox(height:9),
-      OutlinedButton(onPressed:()=>setState((){answers.fillRange(0,answers.length,null);index=0;finished=false;}),child:const Text('انجام دوباره آزمون')),
+      OutlinedButton(onPressed:(){setState((){answers.fillRange(0,answers.length,null);index=0;finished=false;_startedAt=DateTime.now();});_saveSession();},child:const Text('انجام دوباره آزمون')),
     ]);
   }
 
