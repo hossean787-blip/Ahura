@@ -34,6 +34,14 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Generate Android Gradle wrapper
+        run: |
+          flutter create --platforms=android --org ir.ahura --project-name ahura "$RUNNER_TEMP/ahura-wrapper"
+          cp "$RUNNER_TEMP/ahura-wrapper/android/gradlew" android/gradlew
+          cp "$RUNNER_TEMP/ahura-wrapper/android/gradlew.bat" android/gradlew.bat
+          cp "$RUNNER_TEMP/ahura-wrapper/android/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/gradle-wrapper.jar
+          chmod +x android/gradlew
+
       - name: Install dependencies
         run: flutter pub get
 
