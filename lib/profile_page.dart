@@ -208,7 +208,7 @@ class _CompletionRingPainter extends CustomPainter {
       ..color = Colors.white24
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6;
-    final value = progress.clamp(0.0, 1.0);
+    final value = progress.clamp(0.0, 1.0).toDouble();
     final arc = Paint()
       ..color = const Color(0xFFE6C98E)
       ..style = PaintingStyle.stroke
