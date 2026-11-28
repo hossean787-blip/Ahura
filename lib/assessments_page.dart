@@ -524,7 +524,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
         const Text('نتیجهٔ ارزیابی تو',style:TextStyle(fontSize:17,fontWeight:FontWeight.w800,color:Colors.white)),
         const SizedBox(height:10),
         Text(score.toString(),style:const TextStyle(fontSize:42,fontWeight:FontWeight.w900,color:Colors.white)),
-        Text('از '+(widget.scale.items.length*3).toString()+' امتیاز',style:const TextStyle(fontSize:10,color:Color(0xFFDCEEEA))),
+        Text('از '+(widget.scale.items.length*(widget.scale.choices.length-1)).toString()+' امتیاز',style:const TextStyle(fontSize:10,color:Color(0xFFDCEEEA))),
       ])),
       const SizedBox(height:16),
       Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(20)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
