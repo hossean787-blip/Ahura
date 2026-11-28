@@ -3,7 +3,7 @@ import 'assessment_exploratory_bank.dart';
 import 'assessment_report_gate.dart';
 import 'assessment_session_store.dart';
 
-/// Read model joining persisted sessions to the immutable 4x3 catalog.
+/// Read model joining persisted sessions to the immutable 12x3 catalog.
 class AssessmentProgressSnapshot {
   const AssessmentProgressSnapshot({
     required this.category,
@@ -27,10 +27,11 @@ class AssessmentProgressService {
   Future<List<AssessmentProgressSnapshot>> load() async {
     final sessions = await _store.loadAll();
     final validSessions = sessions.where((session) {
-      for (final definition in ahuraAssessmentCatalog.expand((item) => item.assessments)) {
+      for (final definition in completeAssessmentCatalog.expand((item) => item.assessments)) {
         if (definition.id == session.assessmentId) {
-          final bank = ahuraExploratoryAssessments.firstWhere((item) => item.id == definition.id);
-          return session.answers.length == bank.items.length;
+          final matches = ahuraExploratoryAssessments.where((item) => item.id == definition.id);
+          if (matches.isEmpty) return false;
+          return session.answers.length == matches.first.items.length;
         }
       }
       return true;
@@ -43,7 +44,7 @@ class AssessmentProgressService {
       }
     }
 
-    return ahuraAssessmentCatalog.map((category) {
+    return completeAssessmentCatalog.map((category) {
       final statuses = <String, AssessmentStatus>{};
       for (final assessment in category.assessments) {
         final session = byId[assessment.id];
