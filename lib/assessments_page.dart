@@ -123,6 +123,7 @@ class _AssessmentProgressOverviewState
         final responses = matching.first.answers.cast<int>();
         final score = bank.scoreForResponses(responses);
         final highlights = <_AssessmentHighlight>[];
+        final strengths = <_AssessmentHighlight>[];
         for (var index = 0; index < responses.length; index++) {
           final adjusted = bank.reverseScoredItemIndexes.contains(index)
               ? 4 - responses[index]
@@ -134,6 +135,13 @@ class _AssessmentProgressOverviewState
               score: adjusted,
             ));
           }
+          if (bank.reverseScoredItemIndexes.contains(index) && responses[index] >= 3) {
+            strengths.add(_AssessmentHighlight(
+              question: bank.items[index],
+              responseLevel: exploratoryResponseLabels[responses[index]],
+              score: responses[index],
+            ));
+          }
         }
         highlights.sort((a, b) => b.score.compareTo(a.score));
         entries.add(_AssessmentReportEntry(
@@ -141,6 +149,7 @@ class _AssessmentProgressOverviewState
           score: score,
           maximum: bank.maximumScore,
           highlights: highlights.take(3).toList(growable: false),
+          strengths: strengths.take(2).toList(growable: false),
         ));
       }
       if (!mounted) return;
@@ -551,11 +560,13 @@ class _AssessmentReportEntry {
     required this.score,
     required this.maximum,
     required this.highlights,
+    required this.strengths,
   });
   final String title;
   final int score;
   final int maximum;
   final List<_AssessmentHighlight> highlights;
+  final List<_AssessmentHighlight> strengths;
 }
 
 class _CategoryReportPage extends StatelessWidget {
@@ -568,15 +579,44 @@ class _CategoryReportPage extends StatelessWidget {
 
   String get _guidance {
     switch (title) {
-      case 'اضطراب':
-        return 'اگر نگرانی یا اجتناب در زندگی روزمره‌ات اختلال ایجاد می‌کند، گفت‌وگو با روان‌شناس می‌تواند به شناخت محرک‌ها و انتخاب راهبردهای مناسب کمک کند.';
-      case 'افسردگی':
-        return 'اگر افت خلق، کاهش علاقه یا دشواری عملکرد ادامه‌دار است، برای ارزیابی تخصصی و دریافت حمایت با روان‌شناس یا روان‌پزشک گفت‌وگو کن.';
+      case 'اضطراب و ترس':
+        return 'اگر نگرانی یا ترس باعث می‌شود از موقعیت‌ها فاصله بگیری یا تمرکزت به‌هم بریزد، ثبت موقعیت‌های محرک و بررسی راه‌های مواجهه تدریجی می‌تواند نقطه شروع باشد. اگر این وضعیت در زندگی روزمره اختلال ایجاد می‌کند، گفت‌وگو با روان‌شناس کمک‌کننده است.';
+      case 'افسردگی و خلق':
+        return 'اگر افت خلق یا کاهش علاقه ادامه‌دار شده، به تغییرات خواب، انرژی و ارتباط‌ها هم توجه کن. شروع فعالیت‌های کوچک و قابل انجام می‌تواند کمک‌کننده باشد؛ در صورت تداوم یا اختلال در عملکرد، ارزیابی تخصصی را در اولویت بگذار.';
       case 'استرس و فرسودگی':
-        return 'مرور فشارهای قابل‌تغییر، تنظیم مرزها، استراحت و درخواست حمایت می‌تواند نقطه شروع باشد. اگر فرسودگی ادامه دارد، کمک تخصصی بگیر.';
+        return 'فشارها را به بخش‌های قابل تغییر و خارج از کنترل تقسیم کن. استراحت واقعی، مرزبندی در کار یا تحصیل و درخواست حمایت می‌تواند به بازیابی کمک کند. اگر خستگی پایدار است، بررسی تخصصی لازم است.';
+      case 'روابط عاطفی و بین‌فردی':
+        return 'به موقعیت‌هایی توجه کن که در آن‌ها بیان نیاز، اعتماد یا حفظ مرزها دشوار می‌شود. گفت‌وگوی روشن، شنیدن فعال و درخواست مشخص می‌تواند کیفیت ارتباط را بهتر کند؛ در روابط ناامن، اولویت با امنیت و حمایت مناسب است.';
+      case 'عزت‌نفس و خودشناسی':
+        return 'ارزش خودت را فقط با عملکرد، ظاهر یا تأیید دیگران نسنج. ثبت توانمندی‌ها، شناخت ارزش‌های شخصی و تمرین گفت‌وگوی منصفانه با خود می‌تواند به ساختن نگاه متعادل‌تر کمک کند.';
+      case 'تنظیم هیجان':
+        return 'پیش از واکنش، مکث کوتاهی ایجاد کن و نام هیجانی را که تجربه می‌کنی مشخص کن. شناخت محرک‌ها و انتخاب راه بیان امن و متناسب، به‌تدریج دامنه انتخاب‌هایت را بیشتر می‌کند.';
+      case 'خواب و انرژی':
+        return 'زمان خواب و بیداری، مصرف کافئین، نور صفحه و تغییرات انرژی روزانه را چند روز ثبت کن. اگر مشکل خواب مداوم است یا با خستگی شدید روزانه همراه می‌شود، ارزیابی پزشک یا متخصص خواب مناسب است.';
+      case 'تمرکز و عملکرد شناختی':
+        return 'کارها را به گام‌های کوتاه تقسیم کن، عوامل حواس‌پرتی را کاهش بده و کارهای نیازمند تمرکز را در زمان مناسب انرژی قرار بده. دشواری پایدار یا تازه‌شروع‌شده در حافظه و تمرکز، به‌ویژه اگر بر عملکرد اثر گذاشته، نیازمند بررسی حرفه‌ای است.';
+      case 'تجربه‌های دشوار و تروما':
+        return 'لازم نیست برای فهمیدن وضعیتت جزئیات تجربه دشوار را بازگو کنی. توجه به احساس امنیت امروز، مرزهای شخصی و منابع حمایتی کافی است. اگر خاطره‌ها یا واکنش‌ها آزاردهنده‌اند، کمک گرفتن از درمانگر آشنا با رویکرد حساس به تروما می‌تواند مفید باشد.';
+      case 'سوگ و تغییرات زندگی':
+        return 'سوگ و سازگاری با تغییر زمان‌بندی یکسانی ندارند. به نیازهای روزمره، حمایت اطرافیان و راه‌هایی که به حفظ معنا کمک می‌کنند توجه کن. اگر رنج طولانی یا مختل‌کننده شده، گفت‌وگو با متخصص می‌تواند کمک‌کننده باشد.';
+      case 'تصویر بدنی و رفتارهای خوردن':
+        return 'به‌جای قضاوت درباره بدن یا غذا، به احساس‌ها و موقعیت‌هایی توجه کن که بر رابطه‌ات با خوردن اثر می‌گذارند. اگر محدودیت شدید غذا، پرخوری همراه با رنج، رفتارهای جبرانی یا نگرانی جدی درباره بدن وجود دارد، از متخصص واجد صلاحیت کمک بگیر.';
       default:
-        return 'حمایت اجتماعی، مراقبت از خود و فعالیت‌های معنادار می‌توانند منابع مهمی باشند. اگر مشکلات در عملکردت اختلال ایجاد کرده‌اند، از متخصص کمک بگیر.';
+        return 'منابع حمایتی، ارزش‌های شخصی و تجربه‌های موفق گذشته را شناسایی کن. تاب‌آوری به معنی تحمل بی‌وقفه فشار نیست؛ استفاده از کمک، استراحت و تغییر مسیر هم بخشی از سازگاری سالم است.';
     }
+  }
+
+  String get _patternSummary {
+    if (entries.isEmpty) return 'برای تهیه جمع‌بندی، داده کافی در دسترس نیست.';
+    final ordered = [...entries]..sort((a, b) =>
+        (b.score / b.maximum).compareTo(a.score / a.maximum));
+    final high = ordered.first;
+    final low = ordered.last;
+    final gap = (high.score / high.maximum) - (low.score / low.maximum);
+    if (gap < 0.10) {
+      return 'در این نوبت پاسخ‌دهی، سه زیرحوزه به هم نزدیک‌اند و یک محور به‌وضوح غالب نیست. این الگو فقط توصیف پاسخ‌های فعلی توست و به‌تنهایی درباره شدت یا علت دشواری‌ها چیزی ثابت نمی‌کند.';
+    }
+    return 'در پاسخ‌های این نوبت، موضوع «${high.title}» نسبت به دو محور دیگر بیشتر برجسته شده است. این تفاوت می‌تواند سرنخی برای گفت‌وگوی دقیق‌تر درباره تجربه‌های اخیرت باشد؛ نه نشانه تشخیص یا شدت یک مشکل. موضوع «${low.title}» در مقایسه با دو محور دیگر کمتر گزارش شده است.';
   }
 
   @override
@@ -598,6 +638,16 @@ class _CategoryReportPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: _line)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('جمع‌بندی پاسخ‌های تو', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _deep)),
+            const SizedBox(height: 7),
+            Text(_patternSummary, style: const TextStyle(fontSize: 11, height: 1.9, color: _ink)),
+          ]),
+        ),
+        const SizedBox(height: 12),
         for (final entry in entries) ...[
           Container(
             padding: const EdgeInsets.all(16),
@@ -630,6 +680,20 @@ class _CategoryReportPage extends StatelessWidget {
                         ],
                       ),
                     ),
+                if (entry.strengths.isNotEmpty) ...[
+                  const SizedBox(height: 7),
+                  const Text('منابع و توانمندی‌های دیده‌شده در پاسخ‌ها', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _deep)),
+                  const SizedBox(height: 6),
+                  for (final strength in entry.strengths)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Icon(Icons.check_circle_outline_rounded, color: _teal, size: 14),
+                        const SizedBox(width: 6),
+                        Expanded(child: Text('${strength.question}  (${strength.responseLevel})', style: const TextStyle(fontSize: 9, height: 1.7, color: _ink))),
+                      ]),
+                    ),
+                ],
               ],
             ),
           ),
