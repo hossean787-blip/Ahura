@@ -68,6 +68,9 @@ jobs:
       - name: Analyze source
         run: flutter analyze --no-fatal-infos
 
+      - name: Run Persian PDF shaping tests
+        run: timeout 120s flutter test test/profile_pdf_exporter_test.dart --reporter expanded
+
       - name: Run full regression suite
         run: flutter test
 
