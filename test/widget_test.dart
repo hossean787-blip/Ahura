@@ -33,7 +33,7 @@ void main() {
     for (var i = 0; i < 7; i++) {
       await tester.tap(find.text('اصلاً').last);
       await tester.pump();
-      await tester.tap(find.text(i == 6 ? 'مشاهده نتیجه' : 'سؤال بعد'));
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle();
     }
 
@@ -58,7 +58,7 @@ void main() {
     for (var i = 0; i < 9; i++) {
       await tester.tap(find.text(i == 8 ? 'چند روز' : 'اصلاً').last);
       await tester.pump();
-      await tester.tap(find.text(i == 8 ? 'مشاهده نتیجه' : 'سؤال بعد'));
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle();
     }
     // The final save is awaited before the safety dialog; allow the async
@@ -80,13 +80,14 @@ void main() {
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
 
-    expect(find.text('چهار حوزه ارزیابی جامع'), findsOneWidget);
+    expect(find.text('حوزه‌های ارزیابی'), findsOneWidget);
+    expect(find.text('۱۲ حوزه'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('افسردگی'),
+      find.text('افسردگی و خلق'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('افسردگی'), findsWidgets);
+    expect(find.text('افسردگی و خلق'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('پاک‌کردن سوابق آزمون‌ها'),
       350,
