@@ -98,5 +98,28 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('rejects inconsistent session timestamps', () {
+      expect(
+        () => AssessmentSession(
+          assessmentId: 'time_order',
+          startedAt: DateTime.utc(2026, 11, 28, 12),
+          updatedAt: DateTime.utc(2026, 11, 28, 11),
+          answers: const [0],
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => AssessmentSession(
+          assessmentId: 'time_order',
+          startedAt: DateTime.utc(2026, 11, 28, 10),
+          updatedAt: DateTime.utc(2026, 11, 28, 12),
+          completedAt: DateTime.utc(2026, 11, 28, 11),
+          answers: const [0],
+        ),
+        throwsArgumentError,
+      );
+    });
+
   });
 }
