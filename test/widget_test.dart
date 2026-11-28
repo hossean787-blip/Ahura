@@ -149,6 +149,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('۱۸ سال یا بیشتر'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     await tester.binding.setSurfaceSize(const Size(360, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpAndSettle();
@@ -182,6 +184,8 @@ void main() {
     await tester.tap(find.text('نگرانی پایدار'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('۱۸ سال یا بیشتر'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
     expect(calls, isEmpty);
