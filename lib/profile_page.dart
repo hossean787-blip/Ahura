@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -187,11 +188,38 @@ class _ProfileHero extends StatelessWidget {
       ])),
       const SizedBox(width: 8),
       SizedBox(width: 66, height: 66, child: Stack(alignment: Alignment.center, children: [
-        SizedBox.expand(child: CircularProgressIndicator(value: profile.completionPercentWithAvatar(hasAvatar: hasAvatar) / 100, strokeWidth: 6, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFE6C98E)))),
+        CustomPaint(painter: _CompletionRingPainter(progress: profile.completionPercentWithAvatar(hasAvatar: hasAvatar) / 100)),
         Column(mainAxisSize: MainAxisSize.min, children: [Text('${profile.completionPercentWithAvatar(hasAvatar: hasAvatar)}٪', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)), const Text('تکمیل', style: TextStyle(fontSize: 8, color: Color(0xFFDCEEEA)))]),
       ])),
     ]));
   }
+}
+
+class _CompletionRingPainter extends CustomPainter {
+  const _CompletionRingPainter({required this.progress});
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.shortestSide - 6) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final track = Paint()
+      ..color = Colors.white24
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6;
+    final value = progress.clamp(0.0, 1.0);
+    final arc = Paint()
+      ..color = const Color(0xFFE6C98E)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 6;
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2, false, track);
+    if (value > 0) canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * value, false, arc);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CompletionRingPainter oldDelegate) => oldDelegate.progress != progress;
 }
 
 class _ProfileSectionCard extends StatelessWidget {
