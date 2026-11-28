@@ -1,0 +1,37 @@
+import 'package:flutter_test/flutter_test.dart';
+import '../lib/assessment_exploratory_bank.dart';
+
+void main() {
+  test('the exploratory bank contains 12 unique assessments across four groups', () {
+    expect(ahuraExploratoryAssessments, hasLength(12));
+    expect(isExploratoryAssessmentCatalogValid(), isTrue);
+    expect(
+      ahuraExploratoryAssessments.map((item) => item.id).toSet(),
+      hasLength(12),
+    );
+  });
+
+  test('each assessment has six non-empty original prompts', () {
+    for (final assessment in ahuraExploratoryAssessments) {
+      expect(assessment.items, hasLength(6), reason: assessment.id);
+      expect(
+        assessment.items.every((item) => item.trim().isNotEmpty),
+        isTrue,
+        reason: assessment.id,
+      );
+      expect(assessment.maximumScore, 24);
+    }
+  });
+
+  test('burnout pathway clearly declares its context limitation', () {
+    final burnout = ahuraExploratoryAssessments
+        .singleWhere((item) => item.id == 'stress_burnout');
+    expect(burnout.contextGate, isNotNull);
+    expect(burnout.contextGate, contains('مسئولیت'));
+  });
+
+  test('response scale is ordered and has five distinct choices', () {
+    expect(exploratoryResponseLabels, hasLength(5));
+    expect(exploratoryResponseLabels.toSet(), hasLength(5));
+  });
+}
