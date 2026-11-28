@@ -38,7 +38,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
     _future = _load();
   }
   Future<_DashboardData> _load() async {
-    final results = await Future.wait<Object>([_repository.load(), _assessmentStore.loadAll(), _repository.loadAvatarPath()]);
+    final results = await Future.wait<Object?>([_repository.load(), _assessmentStore.loadAll(), _repository.loadAvatarPath()]);
     return _DashboardData(profile: results[0] as AhuraProfile, sessions: results[1] as List<AssessmentSession>, avatarPath: results[2] as String?);
   }
   void _refresh() => setState(() => _future = _load());
@@ -140,7 +140,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
   );
 }
 class _DashboardData {
-  const _DashboardData({required this.profile, required this.sessions});
+  const _DashboardData({required this.profile, required this.sessions, required this.avatarPath});
   final AhuraProfile profile;
   final List<AssessmentSession> sessions;
   final String? avatarPath;
