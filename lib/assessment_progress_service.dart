@@ -31,7 +31,13 @@ class AssessmentProgressService {
         if (definition.id == session.assessmentId) {
           final matches = allAhuraExploratoryAssessments.where((item) => item.id == definition.id);
           if (matches.isEmpty) return false;
-          return session.answers.length == matches.first.items.length;
+          final bank = matches.first;
+          if (session.answers.length != bank.items.length) return false;
+          if (session.isCompleted &&
+              session.answers.whereType<int>().length < (bank.items.length * 0.8).ceil()) {
+            return false;
+          }
+          return true;
         }
       }
       return true;
