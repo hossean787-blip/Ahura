@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+
+const _ink = Color(0xFF173B4B), _deep = Color(0xFF174E59), _teal = Color(0xFF55B7A9), _mint = Color(0xFFE5F4F0), _paper = Color(0xFFF7F9F8), _muted = Color(0xFF82949A), _line = Color(0xFFE8EEEC);
+
+class _Band {
+  const _Band(this.min, this.max, this.title, this.note);
+  final int min, max;
+  final String title, note;
+}
+class _Scale {
+  const _Scale(this.title, this.items, this.bands, {this.safety = false});
+  final String title;
+  final List<String> items;
+  final List<_Band> bands;
+  final bool safety;
+}
+const _choices = ['اصلاً', 'چند روز', 'بیش از نیمی از روزها', 'تقریباً هر روز'];
+const _scales = <_Scale>[
+  _Scale('ارزیابی اضطراب (GAD-7)', [
+    'احساس عصبی بودن، اضطراب یا بی‌قراری داشته‌اید؟',
+    'نتوانسته‌اید نگرانی خود را متوقف کنید یا آن را کنترل کنید؟',
+    'دربارهٔ موضوعات مختلف بیش از اندازه نگران بوده‌اید؟',
+    'آرام و ریلکس شدن برایتان دشوار بوده است؟',
+    'آن‌قدر بی‌قرار بوده‌اید که نشستن در یک جا برایتان سخت باشد؟',
+    'زود از کوره در رفته‌اید یا تحریک‌پذیر شده‌اید؟',
+    'احساس ترس داشته‌اید؛ طوری که انگار اتفاق وحشتناکی ممکن است رخ دهد؟',
+  ], [
+    _Band(0,4,'حداقل نشانه‌ها','در پاسخ‌ها نشانه‌های اضطراب در سطح پایینی گزارش شده است.'),
+    _Band(5,9,'نشانه‌های خفیف','برخی نشانه‌های اضطراب گزارش شده‌اند. توجه به عوامل فشارزا و پیگیری حال خود می‌تواند مفید باشد.'),
+    _Band(10,14,'نشانه‌های متوسط','میزان نشانه‌های گزارش‌شده قابل توجه است؛ گفت‌وگو با روان‌شناس می‌تواند به روشن‌تر شدن شرایط کمک کند.'),
+    _Band(15,21,'نشانه‌های شدید','نشانه‌های زیادی گزارش شده‌اند. برای ارزیابی دقیق‌تر با متخصص سلامت روان صحبت کنید.'),
+  ]),
+  _Scale('ارزیابی خلق (PHQ-9)', [
+    'علاقه یا لذت کمی به انجام کارها داشته‌اید؟',
+    'احساس ناراحتی، افسردگی یا ناامیدی داشته‌اید؟',
+    'در به خواب رفتن یا خواب ماندن مشکل داشته‌اید، یا بیش از حد خوابیده‌اید؟',
+    'احساس خستگی یا کمبود انرژی داشته‌اید؟',
+    'اشتهایتان کم شده یا بیش از حد غذا خورده‌اید؟',
+    'احساس بدی نسبت به خود داشته‌اید؛ یا فکر کرده‌اید فردی شکست‌خورده هستید یا خودتان یا خانواده‌تان را ناامید کرده‌اید؟',
+    'در تمرکز کردن روی کارهایی مثل خواندن یا تماشای تلویزیون مشکل داشته‌اید؟',
+    'آن‌قدر آهسته حرکت یا صحبت کرده‌اید که دیگران متوجه شوند؟ یا برعکس، آن‌قدر بی‌قرار بوده‌اید که بیش از معمول حرکت کنید؟',
+    'فکر کرده‌اید بهتر بود مرده بودید یا به نوعی به خودتان آسیب می‌زدید؟',
+  ], [
+    _Band(0,4,'حداقل نشانه‌ها','پاسخ‌ها نشانه‌های اندکی از مشکلات خلقی را نشان می‌دهند. اگر همچنان نگرانی دارید، احساس خود را نادیده نگیرید.'),
+    _Band(5,9,'نشانه‌های خفیف','برخی نشانه‌های خلقی گزارش شده‌اند. بررسی شرایط زندگی و پیگیری تغییرات حالتان می‌تواند مفید باشد.'),
+    _Band(10,14,'نشانه‌های متوسط','نشانه‌های گزارش‌شده قابل توجه‌اند؛ ارزیابی و گفت‌وگو با متخصص سلامت روان توصیه می‌شود.'),
+    _Band(15,19,'نشانه‌های نسبتاً شدید','نشانه‌های متعددی گزارش شده‌اند. بهتر است برای ارزیابی دقیق‌تر و دریافت حمایت با متخصص صحبت کنید.'),
+    _Band(20,27,'نشانه‌های شدید','میزان نشانه‌های گزارش‌شده بالاست. دریافت کمک تخصصی در اولین فرصت اهمیت دارد.'),
+  ], safety: true),
+];
+
+class AssessmentsPage extends StatelessWidget {
+  const AssessmentsPage({super.key});
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(20,22,20,28), children: [
+    const Text('خودشناسی، قدم‌به‌قدم',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:_ink)),
+    const SizedBox(height:5),
+    const Text('ارزیابی‌های کوتاه برای شناخت بهتر حال روانی',style:TextStyle(fontSize:11,color:_muted)),
+    const SizedBox(height:18),
+    Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:_mint,borderRadius:BorderRadius.circular(20)),child:const Text('این ابزارها غربالگری‌اند، نه تشخیص پزشکی. پاسخ‌ها را بر اساس تجربهٔ واقعی خود انتخاب کنید. در این نسخه، نتیجه فقط روی همین صفحه نمایش داده می‌شود و ذخیره نمی‌شود.',style:TextStyle(fontSize:10,height:1.9,color:_deep))),
+    const SizedBox(height:20),
+    const Text('آزمون‌های قابل اجرا',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:_ink)),
+    const SizedBox(height:12),
+    for(final scale in _scales) ...[
+      Card(color:Colors.white,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(19)),child:ListTile(
+        contentPadding:const EdgeInsets.all(12),
+        leading:CircleAvatar(backgroundColor:scale.safety?const Color(0xFFFFE9DE):const Color(0xFFEDEBFA),child:Icon(scale.safety?Icons.favorite_outline:Icons.spa,color:_ink)),
+        title:Text(scale.title,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:_ink)),
+        subtitle:Text(scale.items.length.toString()+' سؤال • حدود '+(scale.items.length==7?'۳':'۴')+' دقیقه',style:const TextStyle(fontSize:10,color:_muted)),
+        trailing:const Icon(Icons.arrow_back_ios_new,size:14,color:_muted),
+        onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>_ScaleFlow(scale:scale))),
+      )),
+      const SizedBox(height:9),
+    ],
+    const Text('مناسب بزرگسالان ۱۸ سال به بالا. نسخهٔ فارسی و شیوهٔ ارائهٔ دیجیتال پیش از انتشار عمومی باید به تأیید متخصص روان‌سنجی برسد.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
+    const Text('آزمون‌های شخصیت، روابط، خانواده و استرس پس از بررسی اعتبار علمی و مجوز استفاده اضافه می‌شوند.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
+  ]);
+}
+
+class _ScaleFlow extends StatefulWidget {
+  const _ScaleFlow({required this.scale});
+  final _Scale scale;
+  @override
+  State<_ScaleFlow> createState()=>_ScaleFlowState();
+}
+class _ScaleFlowState extends State<_ScaleFlow> {
+  late final List<int?> answers=List<int?>.filled(widget.scale.items.length,null);
+  int index=0;
+  bool finished=false;
+  int get score=>answers.fold<int>(0,(sum,v)=>sum+(v??0));
+  _Band get band=>widget.scale.bands.firstWhere((b)=>score>=b.min&&score<=b.max);
+
+  @override
+  Widget build(BuildContext context)=>Scaffold(
+    backgroundColor:_paper,
+    appBar:AppBar(title:Text(widget.scale.title,style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800)),backgroundColor:_paper),
+    body:finished?_result():_question(),
+  );
+
+  Widget _question(){
+    final progress=(index+1)/widget.scale.items.length;
+    return Column(children:[
+      Padding(padding:const EdgeInsets.fromLTRB(20,8,20,16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Row(children:[Text('سؤال '+(index+1).toString()+' از '+widget.scale.items.length.toString(),style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700,color:_deep)),const Spacer(),Text((progress*100).round().toString()+'٪',style:const TextStyle(fontSize:10,color:_muted))]),
+        const SizedBox(height:9),
+        ClipRRect(borderRadius:BorderRadius.circular(20),child:LinearProgressIndicator(value:progress,minHeight:6,backgroundColor:_line,color:_teal)),
+        const SizedBox(height:17),
+        const Text('در دو هفتهٔ گذشته',style:TextStyle(fontSize:11,color:_muted)),
+      ])),
+      Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(20,4,20,20),children:[
+        Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(23)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(widget.scale.items[index],style:const TextStyle(fontSize:16,height:1.9,fontWeight:FontWeight.w800,color:_ink)),
+          const SizedBox(height:8),
+          const Text('این وضعیت چند وقت برایتان پیش آمده است؟',style:TextStyle(fontSize:10,color:_muted,height:1.8)),
+          const SizedBox(height:17),
+          for(var option=0;option<4;option++)
+            Padding(padding:const EdgeInsets.only(bottom:9),child:InkWell(
+              onTap:()=>setState(()=>answers[index]=option),
+              borderRadius:BorderRadius.circular(15),
+              child:Container(padding:const EdgeInsets.symmetric(horizontal:13,vertical:14),decoration:BoxDecoration(color:answers[index]==option?_mint:_paper,borderRadius:BorderRadius.circular(15),border:Border.all(color:answers[index]==option?_teal:_line,width:answers[index]==option?1.5:1)),child:Row(children:[
+                Icon(answers[index]==option?Icons.radio_button_checked:Icons.radio_button_off,color:answers[index]==option?_deep:_muted,size:19),
+                const SizedBox(width:10),
+                Text(_choices[option],style:TextStyle(fontSize:11,fontWeight:answers[index]==option?FontWeight.w800:FontWeight.w500,color:_ink)),
+              ])),
+            )),
+        ])),
+      ])),
+      Container(padding:const EdgeInsets.fromLTRB(20,12,20,20),decoration:const BoxDecoration(color:Colors.white,border:Border(top:BorderSide(color:_line))),child:Row(children:[
+        if(index>0)OutlinedButton(onPressed:()=>setState(()=>index--),child:const Text('قبلی'))else const SizedBox(width:72),
+        const Spacer(),
+        FilledButton(
+          onPressed:answers[index]==null?null:(){
+            if(index<widget.scale.items.length-1){setState(()=>index++);}
+            else{
+              setState(()=>finished=true);
+              if(widget.scale.safety&&(answers.last??0)>0){WidgetsBinding.instance.addPostFrameCallback((_)=>_showSafety());}
+            }
+          },
+          style:FilledButton.styleFrom(backgroundColor:_deep,foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(horizontal:24,vertical:13)),
+          child:Text(index==widget.scale.items.length-1?'مشاهده نتیجه':'سؤال بعد'),
+        ),
+      ])),
+    ]);
+  }
+
+  Widget _result(){
+    final safety=widget.scale.safety&&(answers.last??0)>0;
+    return ListView(padding:const EdgeInsets.fromLTRB(20,18,20,30),children:[
+      Container(padding:const EdgeInsets.all(22),decoration:BoxDecoration(gradient:const LinearGradient(colors:[_deep,Color(0xFF317E7A)]),borderRadius:BorderRadius.circular(24)),child:Column(children:[
+        const Icon(Icons.insights_rounded,color:Colors.white,size:32),
+        const SizedBox(height:10),
+        const Text('نتیجهٔ ارزیابی تو',style:TextStyle(fontSize:17,fontWeight:FontWeight.w800,color:Colors.white)),
+        const SizedBox(height:10),
+        Text(score.toString(),style:const TextStyle(fontSize:42,fontWeight:FontWeight.w900,color:Colors.white)),
+        Text('از '+(widget.scale.items.length*3).toString()+' امتیاز',style:const TextStyle(fontSize:10,color:Color(0xFFDCEEEA))),
+      ])),
+      const SizedBox(height:16),
+      Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(20)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(band.title,style:const TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:_deep)),
+        const SizedBox(height:8),
+        Text(band.note,style:const TextStyle(fontSize:12,height:1.9,color:_ink)),
+      ])),
+      if(safety)...[
+        const SizedBox(height:14),
+        Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFFFFF0EB),borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFF2C6B6))),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text('مهم: پاسخ تو نیازمند توجه و حمایت است',style:TextStyle(fontSize:13,fontWeight:FontWeight.w900,color:Color(0xFF8E3827))),
+          SizedBox(height:7),
+          Text('این پاسخ به‌تنهایی به معنی قصد یا خطر فوری نیست؛ اما مهم است تنها با این احساس نمانی. اگر همین حالا احتمال می‌دهی به خودت آسیب بزنی یا در خطر فوری هستی، به اورژانس محل زندگی‌ات مراجعه کن یا با خدمات فوریت‌های محلی تماس بگیر و از یک فرد قابل اعتماد بخواه کنارت بماند. برای بررسی این افکار، هرچه زودتر با متخصص سلامت روان صحبت کن.',style:TextStyle(fontSize:11,height:1.9,color:Color(0xFF71382E))),
+        ])),
+      ],
+      const SizedBox(height:14),
+      const Text('این نتیجه تشخیص پزشکی یا روان‌شناختی نیست و به‌تنهایی برای تصمیم‌گیری درمانی کافی نیست. اگر علائم ادامه دارند یا زندگی روزمره‌ات را مختل کرده‌اند، با روان‌شناس یا روان‌پزشک مشورت کن.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
+      const SizedBox(height:20),
+      FilledButton(onPressed:()=>Navigator.of(context).pop(),style:FilledButton.styleFrom(backgroundColor:_deep,foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:14)),child:const Text('بازگشت به آزمون‌ها')),
+      const SizedBox(height:9),
+      OutlinedButton(onPressed:()=>setState((){answers.fillRange(0,answers.length,null);index=0;finished=false;}),child:const Text('انجام دوباره آزمون')),
+    ]);
+  }
+
+  void _showSafety(){
+    if(!mounted)return;
+    showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
+      title:const Text('می‌خواهیم مطمئن شویم تنها نمانده‌ای'),
+      content:const Text('اگر در همین لحظه احساس می‌کنی ممکن است به خودت آسیب بزنی، لطفاً فوراً با اورژانس محل زندگی‌ات تماس بگیر یا به نزدیک‌ترین مرکز درمانی برو. از یک فرد قابل اعتماد بخواه کنارت بماند. پاسخ این سؤال به‌تنهایی خطر فوری را مشخص نمی‌کند.'),
+      actions:[TextButton(onPressed:()=>Navigator.of(ctx).pop(),child:const Text('متوجه شدم'))],
+    ));
+  }
+}
