@@ -61,4 +61,21 @@ void main() {
     expect(find.text('مهم: پاسخ تو نیازمند توجه و حمایت است'), findsOneWidget);
     expect(find.text('می‌خواهیم مطمئن شویم تنها نمانده‌ای'), findsOneWidget);
   });
+
+  testWidgets('assessment page shows category progress and privacy deletion action',
+      (tester) async {
+    await tester.pumpWidget(const AhuraApp());
+    await tester.tap(find.text('آزمون‌ها'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('چهار حوزه ارزیابی جامع'), findsOneWidget);
+    expect(find.text('اضطراب'), findsWidgets);
+    expect(find.text('افسردگی'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('پاک‌کردن سوابق آزمون‌ها'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('پاک‌کردن سوابق آزمون‌ها'), findsOneWidget);
+  });
 }
