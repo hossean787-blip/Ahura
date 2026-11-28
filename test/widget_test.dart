@@ -182,6 +182,7 @@ void main() {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('نگرانی پایدار'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('نگرانی پایدار'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('۱۸ سال یا بیشتر'));
