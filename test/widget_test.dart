@@ -13,4 +13,43 @@ void main() {
     expect(find.text('آزمون‌ها'), findsOneWidget);
     expect(find.text('پرونده من'), findsOneWidget);
   });
+
+  testWidgets('GAD-7 can be completed and scored', (tester) async {
+    await tester.pumpWidget(const AhuraApp());
+    await tester.tap(find.text('آزمون‌ها'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ارزیابی اضطراب (GAD-7)'), findsOneWidget);
+    await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 7; i++) {
+      await tester.tap(find.text('اصلاً').last);
+      await tester.pump();
+      await tester.tap(find.text(i == 6 ? 'مشاهده نتیجه' : 'سؤال بعد'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('نتیجهٔ ارزیابی تو'), findsOneWidget);
+    expect(find.text('حداقل نشانه‌ها'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+  });
+
+  testWidgets('PHQ-9 displays safety guidance for a positive item nine response', (tester) async {
+    await tester.pumpWidget(const AhuraApp());
+    await tester.tap(find.text('آزمون‌ها'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ارزیابی خلق (PHQ-9)'));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 9; i++) {
+      await tester.tap(find.text(i == 8 ? 'چند روز' : 'اصلاً').last);
+      await tester.pump();
+      await tester.tap(find.text(i == 8 ? 'مشاهده نتیجه' : 'سؤال بعد'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('مهم: پاسخ تو نیازمند توجه و حمایت است'), findsOneWidget);
+    expect(find.text('می‌خواهیم مطمئن شویم تنها نمانده‌ای'), findsOneWidget);
+  });
 }
