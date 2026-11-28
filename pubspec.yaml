@@ -30,6 +30,7 @@ flutter:
     - assets/fonts/NotoKufiArabic-Regular.ttf
     - assets/fonts/NotoKufiArabic-Bold.ttf
     - assets/fonts/DejaVuSans.ttf
+    - assets/fonts/DEJAVU-LICENSE.txt
 
 flutter_launcher_icons:
   android: true
