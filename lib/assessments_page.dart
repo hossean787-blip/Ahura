@@ -151,7 +151,7 @@ class _AssessmentProgressOverviewState
               score: adjusted,
             ));
           }
-          if (bank.reverseScoredItemIndexes.contains(index) && responses[index] >= 3) {
+          if (bank.reverseScoredItemIndexes.contains(index) && response >= 3) {
             strengths.add(_AssessmentHighlight(
               question: bank.items[index],
               responseLevel: exploratoryResponseLabels[responses[index]],
