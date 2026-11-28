@@ -122,6 +122,45 @@ void main() {
     expect(history.single.answers, List<int?>.filled(7, 1));
   });
 
+  test('personal access and PDF export require profile fields and a saved avatar', () async {
+    const personal = {
+      'fullName': 'کاربر آزمایشی',
+      'birthDate': '۱۳۸۰/۰۵/۱۲',
+      'maritalStatus': 'مجرد',
+      'education': 'دانشجو',
+      'occupation': 'دانشجو',
+      'city': 'شیراز',
+    };
+    await repository.saveFields(personal);
+    final profile = await repository.load();
+    expect(profile.isPersonalComplete(hasAvatar: false), isFalse);
+    expect(profile.isPersonalComplete(hasAvatar: true), isTrue);
+    expect(profile.isReadyForPdf(hasAvatar: true), isFalse);
+
+    await repository.saveFields({
+      'familyStructure': 'خانواده سه نفره',
+      'livingSituation': 'با خانواده',
+      'importantRelationships': 'روابط نزدیک',
+      'supportNetwork': 'دوستان',
+      'interests': 'مطالعه',
+      'selfDescription': 'آرام و پیگیر',
+      'strengths': 'مسئولیت‌پذیری',
+      'concerns': 'مدیریت فشار',
+      'previousSupport': 'نداشته‌ام',
+      'goals': 'رشد فردی',
+      'preferredSupport': 'تمرین و مطالعه',
+      'personalNotes': 'یادداشت',
+    });
+    expect((await repository.load()).isReadyForPdf(hasAvatar: true), isTrue);
+  });
+
+  test('avatar path persists and is removed with the profile record', () async {
+    await repository.saveAvatarPath('/private/app/ahura-profile-avatar.jpg');
+    expect(await repository.loadAvatarPath(), '/private/app/ahura-profile-avatar.jpg');
+    await repository.deleteProfile();
+    expect(await repository.loadAvatarPath(), isNull);
+  });
+
   test('profile serialization rejects unsupported schema and unknown fields', () {
     final now = DateTime.utc(2026, 11, 28);
     expect(
