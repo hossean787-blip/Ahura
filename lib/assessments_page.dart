@@ -122,14 +122,69 @@ class AssessmentProgressOverview extends StatefulWidget {
 class _AssessmentProgressOverviewState
     extends State<AssessmentProgressOverview> {
   late final AssessmentProgressService _service;
+  late final AssessmentSessionStore _store;
   late Future<List<AssessmentProgressSnapshot>> _progressFuture;
 
   @override
   void initState() {
     super.initState();
-    final store = AssessmentSessionStore(storage: FlutterSecureKeyValueStore());
-    _service = AssessmentProgressService(store: store);
+    _store = AssessmentSessionStore(storage: FlutterSecureKeyValueStore());
+    _service = AssessmentProgressService(store: _store);
     _progressFuture = _service.load();
+  }
+
+  Future<void> _openCategoryReport(AssessmentCategoryDefinition category) async {
+    try {
+      final sessions = await _store.loadAll();
+      final entries = <_AssessmentReportEntry>[];
+      for (final definition in category.assessments) {
+        final bank = ahuraExploratoryAssessments
+            .firstWhere((item) => item.id == definition.id);
+        final matching = sessions
+            .where((session) => session.assessmentId == definition.id)
+            .toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+        if (matching.isEmpty || !matching.first.isCompleted ||
+            matching.first.answers.length != bank.items.length ||
+            matching.first.answers.any((answer) => answer == null)) {
+          throw StateError('A required assessment is incomplete.');
+        }
+        final responses = matching.first.answers.cast<int>();
+        final score = bank.scoreForResponses(responses);
+        final highlights = <_AssessmentHighlight>[];
+        for (var index = 0; index < responses.length; index++) {
+          final adjusted = bank.reverseScoredItemIndexes.contains(index)
+              ? 4 - responses[index]
+              : responses[index];
+          if (adjusted > 0) {
+            highlights.add(_AssessmentHighlight(
+              question: bank.items[index],
+              responseLevel: exploratoryResponseLabels[adjusted],
+              score: adjusted,
+            ));
+          }
+        }
+        highlights.sort((a, b) => b.score.compareTo(a.score));
+        entries.add(_AssessmentReportEntry(
+          title: bank.title,
+          score: score,
+          maximum: bank.maximumScore,
+          highlights: highlights.take(3).toList(growable: false),
+        ));
+      }
+      if (!mounted) return;
+      Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => _CategoryReportPage(
+          title: category.title,
+          entries: entries,
+        ),
+      ));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('گزارش آماده نشد؛ ابتدا هر سه ارزیابی را کامل کن.')),
+      );
+    }
   }
 
   Future<void> _confirmClear() async {
@@ -218,13 +273,20 @@ class _AssessmentProgressOverviewState
                           style: const TextStyle(fontSize: 9, color: _muted),
                         ),
                         const SizedBox(width: 8),
-                        Icon(
-                          item.reportAvailable
-                              ? Icons.lock_open_rounded
-                              : Icons.lock_outline_rounded,
-                          size: 15,
-                          color: item.reportAvailable ? _deep : _muted,
-                        ),
+                        if (item.reportAvailable)
+                          IconButton(
+                            tooltip: 'مشاهده گزارش حوزه',
+                            onPressed: () => _openCategoryReport(item.category),
+                            icon: const Icon(Icons.article_outlined, size: 18),
+                            color: _deep,
+                            visualDensity: VisualDensity.compact,
+                          )
+                        else
+                          const Icon(
+                            Icons.lock_outline_rounded,
+                            size: 15,
+                            color: _muted,
+                          ),
                       ],
                     ),
                   ),
@@ -374,6 +436,128 @@ class AssessmentsPage extends StatelessWidget {
     const Text('مناسب بزرگسالان ۱۸ سال به بالا. نسخهٔ فارسی و شیوهٔ ارائهٔ دیجیتال پیش از انتشار عمومی باید به تأیید متخصص روان‌سنجی برسد.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
     const Text('دو ابزار زیر فعلاً غربالگری مقدماتی‌اند و جزو سه ارزیابی جامع هر دسته محسوب نمی‌شوند. نتیجه آن‌ها نیز تشخیص قطعی نیست.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
   ]);
+}
+
+class _AssessmentHighlight {
+  const _AssessmentHighlight({
+    required this.question,
+    required this.responseLevel,
+    required this.score,
+  });
+  final String question;
+  final String responseLevel;
+  final int score;
+}
+
+class _AssessmentReportEntry {
+  const _AssessmentReportEntry({
+    required this.title,
+    required this.score,
+    required this.maximum,
+    required this.highlights,
+  });
+  final String title;
+  final int score;
+  final int maximum;
+  final List<_AssessmentHighlight> highlights;
+}
+
+class _CategoryReportPage extends StatelessWidget {
+  const _CategoryReportPage({
+    required this.title,
+    required this.entries,
+  });
+  final String title;
+  final List<_AssessmentReportEntry> entries;
+
+  String get _guidance {
+    switch (title) {
+      case 'اضطراب':
+        return 'اگر نگرانی یا اجتناب در زندگی روزمره‌ات اختلال ایجاد می‌کند، گفت‌وگو با روان‌شناس می‌تواند به شناخت محرک‌ها و انتخاب راهبردهای مناسب کمک کند.';
+      case 'افسردگی':
+        return 'اگر افت خلق، کاهش علاقه یا دشواری عملکرد ادامه‌دار است، برای ارزیابی تخصصی و دریافت حمایت با روان‌شناس یا روان‌پزشک گفت‌وگو کن.';
+      case 'استرس و فرسودگی':
+        return 'مرور فشارهای قابل‌تغییر، تنظیم مرزها، استراحت و درخواست حمایت می‌تواند نقطه شروع باشد. اگر فرسودگی ادامه دارد، کمک تخصصی بگیر.';
+      default:
+        return 'حمایت اجتماعی، مراقبت از خود و فعالیت‌های معنادار می‌توانند منابع مهمی باشند. اگر مشکلات در عملکردت اختلال ایجاد کرده‌اند، از متخصص کمک بگیر.';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: _paper,
+    appBar: AppBar(
+      title: Text('گزارش حوزه $title', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+      backgroundColor: _paper,
+    ),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(17),
+          decoration: BoxDecoration(color: _mint, borderRadius: BorderRadius.circular(18)),
+          child: const Text(
+            'این گزارش خلاصه پاسخ‌های ثبت‌شده در سه ارزیابی است. امتیازها توصیفی‌اند و با هنجار جمعیت، آستانه تشخیصی یا شدت اختلال مقایسه نمی‌شوند.',
+            style: TextStyle(fontSize: 10, height: 1.9, color: _deep),
+          ),
+        ),
+        const SizedBox(height: 14),
+        for (final entry in entries) ...[
+          Container(
+            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: _line)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(entry.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _ink)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Text('شاخص توصیفی پاسخ‌ها: ${entry.score} از ${entry.maximum}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: _deep)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const Text('پاسخ‌هایی که بیشتر برجسته شده‌اند', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _muted)),
+                const SizedBox(height: 7),
+                if (entry.highlights.isEmpty)
+                  const Text('در این ارزیابی، پاسخ با فراوانی بالاتر ثبت نشده است.', style: TextStyle(fontSize: 10, color: _muted))
+                else
+                  for (final highlight in entry.highlights)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 7),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('• ', style: TextStyle(color: _teal)),
+                          Expanded(child: Text('${highlight.question}  (${highlight.responseLevel})', style: const TextStyle(fontSize: 10, height: 1.7, color: _ink))),
+                        ],
+                      ),
+                    ),
+              ],
+            ),
+          ),
+        ],
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('پیشنهاد برای قدم بعدی', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: _deep)),
+              const SizedBox(height: 7),
+              Text(_guidance, style: const TextStyle(fontSize: 11, height: 1.9, color: _ink)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'این گزارش ابزار تشخیصی نیست و جایگزین مصاحبه یا ارزیابی تخصصی نمی‌شود. پرسش‌نامه‌های اختصاصی اهورا پیش از استفاده بالینی نیازمند بررسی روان‌سنجی هستند.',
+          style: TextStyle(fontSize: 9, height: 1.8, color: _muted),
+        ),
+      ],
+    ),
+  );
 }
 
 class _ScaleFlow extends StatefulWidget {
