@@ -143,7 +143,7 @@ class _HomePageState extends State<HomePage> {
                 gradient: const LinearGradient(colors: [AhuraColors.deep, AhuraColors.teal]),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(Icons.spa_rounded, color: Colors.white, size: 25),
+              child: Padding(padding: const EdgeInsets.all(4), child: Image.asset('ahura_sticker_thin_outline_transparent.png', fit: BoxFit.contain)),
             ),
             const SizedBox(width: 11),
             const Expanded(
@@ -459,7 +459,7 @@ class _ChatPageState extends State<ChatPage> {
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 17, 20, 14),
         child: Row(children: [
-          Container(width: 43, height: 43, decoration: BoxDecoration(gradient: const LinearGradient(colors: [AhuraColors.deep, AhuraColors.teal]), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.spa_rounded, color: Colors.white)),
+          Container(width: 43, height: 43, decoration: BoxDecoration(gradient: const LinearGradient(colors: [AhuraColors.deep, AhuraColors.teal]), borderRadius: BorderRadius.circular(15)), child: Padding(padding: const EdgeInsets.all(3), child: Image.asset('ahura_sticker_thin_outline_transparent.png', fit: BoxFit.contain))),
           const SizedBox(width: 11),
           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('گفت‌وگو با اهورا', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
