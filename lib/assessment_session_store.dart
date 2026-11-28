@@ -49,6 +49,13 @@ class AssessmentSession {
         answer != null && (answer < 0 || answer > 3))) {
       throw ArgumentError('Answer values must be between 0 and 3.');
     }
+    if (startedAt.isAfter(updatedAt)) {
+      throw ArgumentError('Session update cannot predate its start.');
+    }
+    if (completedAt != null &&
+        (completedAt.isBefore(startedAt) || completedAt.isBefore(updatedAt))) {
+      throw ArgumentError('Completion cannot predate the latest session update.');
+    }
     if (completedAt != null && this.answers.any((answer) => answer == null)) {
       throw ArgumentError('A completed session cannot contain unanswered items.');
     }
