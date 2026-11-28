@@ -45,6 +45,9 @@ class AssessmentSession {
     if (schemaVersion != 1) {
       throw ArgumentError.value(schemaVersion, 'schemaVersion');
     }
+    if (this.answers.isEmpty || this.answers.length > 1000) {
+      throw ArgumentError('A session must contain between 1 and 1000 items.');
+    }
     if (this.answers.any((answer) =>
         answer != null && (answer < 0 || answer > 3))) {
       throw ArgumentError('Answer values must be between 0 and 3.');
