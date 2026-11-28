@@ -70,7 +70,6 @@ jobs:
 
       - name: Run full regression suite
         run: flutter test
-        continue-on-error: true
 
       - name: Run core and profile regression tests
         run: flutter test test/assessment_catalog_test.dart test/assessment_exploratory_bank_test.dart test/assessment_progress_service_test.dart test/assessment_report_gate_test.dart test/assessment_session_store_test.dart test/profile_pdf_exporter_test.dart test/profile_service_test.dart
