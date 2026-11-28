@@ -548,8 +548,15 @@ class _ProfileAssessmentHistoryPageState extends State<ProfileAssessmentHistoryP
     for (final bank in ahuraExploratoryAssessments) {
       if (bank.id == session.assessmentId) return '${bank.scoreForResponses(answers)} از ${bank.maximumScore} (توصیفی)';
     }
-    if (session.assessmentId == 'gad7' || session.assessmentId == 'phq9') {
-      return '${answers.fold<int>(0, (sum, value) => sum + value)} از ${answers.length * 3}';
+    final expectedLength = session.assessmentId == 'gad7'
+        ? 7
+        : session.assessmentId == 'phq9'
+            ? 9
+            : 0;
+    if (expectedLength > 0 &&
+        answers.length == expectedLength &&
+        answers.every((value) => value >= 0 && value <= 3)) {
+      return '${answers.fold<int>(0, (sum, value) => sum + value)} از ${expectedLength * 3}';
     }
     return null;
   }
