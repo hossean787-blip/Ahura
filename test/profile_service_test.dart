@@ -136,6 +136,7 @@ void main() {
     expect(profile.isPersonalComplete(hasAvatar: false), isFalse);
     expect(profile.isPersonalComplete(hasAvatar: true), isTrue);
     expect(profile.isReadyForPdf(hasAvatar: true), isFalse);
+    expect(profile.completionPercentWithAvatar(hasAvatar: true), lessThan(100));
 
     await repository.saveFields({
       'familyStructure': 'خانواده سه نفره',
@@ -151,7 +152,9 @@ void main() {
       'preferredSupport': 'تمرین و مطالعه',
       'personalNotes': 'یادداشت',
     });
-    expect((await repository.load()).isReadyForPdf(hasAvatar: true), isTrue);
+    final complete = await repository.load();
+    expect(complete.isReadyForPdf(hasAvatar: true), isTrue);
+    expect(complete.completionPercentWithAvatar(hasAvatar: true), 100);
   });
 
   test('avatar path persists and is removed with the profile record', () async {
