@@ -21,7 +21,12 @@ void main() {
           .where((item) => item.categoryId == category.id);
       expect(scales, hasLength(3), reason: category.id);
       expect(scales.fold<int>(0, (sum, scale) => sum + scale.items.length),
-          54, reason: category.id);
+          99, reason: category.id);
+      for (final scale in scales) {
+        expect(scale.items, hasLength(33), reason: scale.id);
+        expect(scale.items.toSet(), hasLength(33), reason: scale.id);
+        expect(scale.maximumScore, 132, reason: scale.id);
+      }
     }
   });
 
