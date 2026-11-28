@@ -251,7 +251,7 @@ class _PdfExportCard extends StatelessWidget {
             child: loading ? const Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 25),
           ),
           const SizedBox(width: 13),
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(enabled ? 'ساخت پرونده جامع PDF' : 'تکمیل پرونده برای دریافت PDF', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
             SizedBox(height: 4),
             Text(enabled ? 'خلاصه اطلاعات و نتایج ارزیابی‌های مجاز' : 'پس از تکمیل همه بخش‌ها فعال می‌شود', style: TextStyle(fontSize: 9, color: Color(0xFFE3E7FF))),
@@ -308,6 +308,10 @@ class _ProfileSectionEditorPageState extends State<ProfileSectionEditorPage> {
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: _line)),
                 focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: _teal, width: 1.4)),
               ),
+              validator: (value) {
+                if (widget.section.id == 'personal' && field.key != 'gender' && (value == null || value.trim().isEmpty)) return 'تکمیل این مورد ضروری است.';
+                return null;
+              },
               onSaved: (value) => _values[field.key] = value ?? '',
             ),
             const SizedBox(height: 13),
@@ -345,6 +349,7 @@ class _ProfileSectionEditorPageState extends State<ProfileSectionEditorPage> {
   }
 
   Future<void> _save() async {
+    if (_formKey.currentState?.validate() != true) return;
     _formKey.currentState?.save();
     setState(() => _saving = true);
     try {
@@ -590,7 +595,7 @@ class ProfilePrivacyPage extends StatelessWidget {
         child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.lock_rounded, color: _deep),
           SizedBox(width: 10),
-          Expanded(child: Text('اطلاعات پرونده شخصی و ثبت‌های روزانه با فضای ذخیره‌سازی امن اندروید روی همین دستگاه نگهداری می‌شوند. در نسخه فعلی، همگام‌سازی ابری یا دسترسی روان‌شناس فعال نیست.', style: TextStyle(fontSize: 10, height: 1.8, color: _deep))),
+          Expanded(child: Text('در نسخه فعلی، همگام‌سازی ابری یا دسترسی روان‌شناس فعال نیست. کنترل و حذف اطلاعات پرونده از همین بخش در اختیار توست.', style: TextStyle(fontSize: 10, height: 1.8, color: _deep))),
         ]),
       ),
       const SizedBox(height: 17),
@@ -620,6 +625,11 @@ class ProfilePrivacyPage extends StatelessWidget {
       ),
     );
     if (confirmed != true) return;
+    final avatarPath = await repository.loadAvatarPath();
+    if (avatarPath != null) {
+      final avatarFile = File(avatarPath);
+      if (await avatarFile.exists()) await avatarFile.delete();
+    }
     await repository.deleteProfile();
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اطلاعات پرونده شخصی حذف شد.')));
