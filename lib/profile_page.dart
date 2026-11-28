@@ -186,8 +186,8 @@ class _ProfileHero extends StatelessWidget {
       ])),
       const SizedBox(width: 8),
       SizedBox(width: 66, height: 66, child: Stack(alignment: Alignment.center, children: [
-        SizedBox.expand(child: CircularProgressIndicator(value: profile.completionPercent / 100, strokeWidth: 6, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFE6C98E)))),
-        Column(mainAxisSize: MainAxisSize.min, children: [Text('${profile.completionPercent}٪', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)), const Text('تکمیل', style: TextStyle(fontSize: 8, color: Color(0xFFDCEEEA)))]),
+        SizedBox.expand(child: CircularProgressIndicator(value: profile.completionPercentWithAvatar(hasAvatar: hasAvatar) / 100, strokeWidth: 6, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFE6C98E)))),
+        Column(mainAxisSize: MainAxisSize.min, children: [Text('${profile.completionPercentWithAvatar(hasAvatar: hasAvatar)}٪', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)), const Text('تکمیل', style: TextStyle(fontSize: 8, color: Color(0xFFDCEEEA)))]),
       ])),
     ]));
   }
@@ -625,11 +625,6 @@ class ProfilePrivacyPage extends StatelessWidget {
       ),
     );
     if (confirmed != true) return;
-    final avatarPath = await repository.loadAvatarPath();
-    if (avatarPath != null) {
-      final avatarFile = File(avatarPath);
-      if (await avatarFile.exists()) await avatarFile.delete();
-    }
     await repository.deleteProfile();
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اطلاعات پرونده شخصی حذف شد.')));
