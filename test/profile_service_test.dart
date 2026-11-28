@@ -45,7 +45,7 @@ void main() {
     expect(loaded.value('city'), 'شیراز');
     expect(loaded.value('concerns'), 'مدیریت فشارهای روزمره');
     expect(loaded.filledFieldCount, 4);
-    expect(loaded.completionPercent, 25);
+    expect(loaded.completionPercent, 50);
   });
 
   test('empty values clear fields and unknown keys are rejected', () async {
