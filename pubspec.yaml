@@ -24,8 +24,7 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  ios: true
+  ios: false
   image_path: "ahura_profile_square.png"
   adaptive_icon_background: "#F7F9F8"
   adaptive_icon_foreground: "ahura_profile_square.png"
-  remove_alpha_ios: true
