@@ -344,8 +344,8 @@ const ahuraExploratoryAssessments = <ExploratoryAssessment>[
   ),
   ExploratoryAssessment(
     id: 'mental_health_resilience',
-    title: 'بازیابی و سازگاری',
-    categoryId: 'general_mental_health',
+    title: 'توان مقابله و بازیابی',
+    categoryId: 'resilience',
     intro: 'در دو هفته گذشته و با توجه به دشواری‌های اخیر، توانایی سازگاری و بازیابی خود را در نظر بگیر.',
     reverseScoredItemIndexes: {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17},
     items: [
