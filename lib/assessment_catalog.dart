@@ -21,7 +21,7 @@ class AssessmentCategoryDefinition {
     required this.id,
     required this.title,
     required this.assessments,
-  }) : assert(assessments.length == 3);
+  });
 
   final String id;
   final String title;
