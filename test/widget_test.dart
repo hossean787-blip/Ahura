@@ -61,6 +61,10 @@ void main() {
       await tester.tap(find.text(i == 8 ? 'مشاهده نتیجه' : 'سؤال بعد'));
       await tester.pumpAndSettle();
     }
+    // The final save is awaited before the safety dialog; allow the async
+    // secure-storage channel to settle before asserting the follow-up.
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
 
     expect(find.text('مهم: پاسخ تو نیازمند توجه و حمایت است'), findsOneWidget);
     expect(find.text('می‌خواهیم مطمئن شویم تنها نمانده‌ای'), findsOneWidget);
