@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'assessment_session_store.dart';
 
@@ -149,10 +150,18 @@ class AhuraProfile {
     return ((completed / requiredKeys.length) * 100).round();
   }
 
+  int completionPercentWithAvatar({required bool hasAvatar}) {
+    final requiredFields = profileSections.expand((section) => section.fields).where((field) => !(sectionIsPersonal(field.key) && field.key == 'gender')).toList(growable: false);
+    final completedFields = requiredFields.where((field) => value(field.key).trim().isNotEmpty).length;
+    return (((completedFields + (hasAvatar ? 1 : 0)) / (requiredFields.length + 1)) * 100).round();
+  }
+
   bool isPersonalComplete({required bool hasAvatar}) {
     const requiredKeys = ['fullName', 'birthDate', 'maritalStatus', 'education', 'occupation', 'city'];
     return hasAvatar && requiredKeys.every((key) => value(key).trim().isNotEmpty);
   }
+  bool sectionIsPersonal(String key) => profileSections.firstWhere((section) => section.fields.any((field) => field.key == key)).id == 'personal';
+
   bool isReadyForPdf({required bool hasAvatar}) {
     if (!isPersonalComplete(hasAvatar: hasAvatar)) return false;
     for (final section in profileSections) {
@@ -307,6 +316,11 @@ class ProfileRepository {
   }
 
   Future<void> deleteProfile() async {
+    final avatarPath = await _storage.read(avatarStorageKey);
+    if (avatarPath != null) {
+      final avatar = File(avatarPath);
+      if (await avatar.exists()) await avatar.delete();
+    }
     await _storage.delete(storageKey);
     await _storage.delete(avatarStorageKey);
   }
