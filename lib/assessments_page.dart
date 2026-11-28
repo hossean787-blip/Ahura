@@ -17,12 +17,13 @@ class _Band {
   final String title, note;
 }
 class _Scale {
-  const _Scale(this.id, this.title, this.items, this.bands, {this.safety = false, this.choices = _choices, this.intro, this.reverseScoredItemIndexes = const <int>{}, this.contextGate});
+  const _Scale(this.id, this.title, this.items, this.bands, {this.safety = false, this.allowSkip = false, this.choices = _choices, this.intro, this.reverseScoredItemIndexes = const <int>{}, this.contextGate});
   final String id;
   final String title;
   final List<String> items;
   final List<_Band> bands;
   final bool safety;
+  final bool allowSkip;
   final List<String> choices;
   final String? intro;
   final Set<int> reverseScoredItemIndexes;
@@ -78,6 +79,7 @@ final _exploratoryScales = allAhuraExploratoryAssessments.map((assessment) {
       ),
     ],
     choices: exploratoryResponseLabels,
+    allowSkip: true,
     intro: assessment.intro,
     reverseScoredItemIndexes: assessment.reverseScoredItemIndexes,
     contextGate: assessment.contextGate,
@@ -117,19 +119,28 @@ class _AssessmentProgressOverviewState
             .where((session) => session.assessmentId == definition.id)
             .toList()
           ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+        final answeredCount = matching.isEmpty
+            ? 0
+            : matching.first.answers.whereType<int>().length;
         if (matching.isEmpty || !matching.first.isCompleted ||
             matching.first.answers.length != bank.items.length ||
-            matching.first.answers.any((answer) => answer == null)) {
+            answeredCount < (bank.items.length * 0.8).ceil()) {
           throw StateError('A required assessment is incomplete.');
         }
-        final responses = matching.first.answers.cast<int>();
-        final score = bank.scoreForResponses(responses);
+        final responses = matching.first.answers;
+        final score = responses.asMap().entries.fold<int>(0, (sum, entry) {
+          final response = entry.value;
+          if (response == null) return sum;
+          return sum + (bank.reverseScoredItemIndexes.contains(entry.key) ? 4 - response : response);
+        });
         final highlights = <_AssessmentHighlight>[];
         final strengths = <_AssessmentHighlight>[];
         for (var index = 0; index < responses.length; index++) {
+          final response = responses[index];
+          if (response == null) continue;
           final adjusted = bank.reverseScoredItemIndexes.contains(index)
-              ? 4 - responses[index]
-              : responses[index];
+              ? 4 - response
+              : response;
           if (adjusted > 0) {
             highlights.add(_AssessmentHighlight(
               question: bank.items[index],
@@ -149,7 +160,9 @@ class _AssessmentProgressOverviewState
         entries.add(_AssessmentReportEntry(
           title: bank.title,
           score: score,
-          maximum: bank.maximumScore,
+          maximum: answeredCount * 4,
+          answeredCount: answeredCount,
+          totalCount: bank.items.length,
           highlights: highlights.take(3).toList(growable: false),
           strengths: strengths.take(2).toList(growable: false),
         ));
@@ -578,12 +591,16 @@ class _AssessmentReportEntry {
     required this.title,
     required this.score,
     required this.maximum,
+    required this.answeredCount,
+    required this.totalCount,
     required this.highlights,
     required this.strengths,
   });
   final String title;
   final int score;
   final int maximum;
+  final int answeredCount;
+  final int totalCount;
   final List<_AssessmentHighlight> highlights;
   final List<_AssessmentHighlight> strengths;
 }
@@ -680,6 +697,8 @@ class _CategoryReportPage extends StatelessWidget {
                 Row(
                   children: [
                     Text('شاخص توصیفی پاسخ‌ها: ${entry.score} از ${entry.maximum}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: _deep)),
+                    const SizedBox(width: 8),
+                    Text('${entry.answeredCount} از ${entry.totalCount} پاسخ', style: const TextStyle(fontSize: 9, color: _muted)),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -812,15 +831,23 @@ class _ScaleFlowState extends State<_ScaleFlow> {
     });
     return _saveQueue;
   }
+  int get answeredCount => answers.whereType<int>().length;
+  int get maximumScore => answeredCount * (widget.scale.choices.length - 1);
   int get score => answers.asMap().entries.fold<int>(
     0,
     (sum, entry) => sum + (entry.value == null
         ? 0
         : widget.scale.reverseScoredItemIndexes.contains(entry.key)
-            ? 4 - entry.value!
+            ? (widget.scale.choices.length - 1) - entry.value!
             : entry.value!),
   );
-  _Band get band=>widget.scale.bands.firstWhere((b)=>score>=b.min&&score<=b.max);
+  _Band get band {
+    if (widget.scale.allowSkip && answeredCount < widget.scale.items.length) {
+      return _Band(0, maximumScore, 'مرور پاسخ‌های ثبت‌شده',
+        'از ${widget.scale.items.length} سؤال، به ${answeredCount} سؤال پاسخ داده‌ای. این امتیاز فقط بر پایه پاسخ‌های ثبت‌شده است و به دلیل وجود پاسخ‌های خالی با تکمیل کامل قابل مقایسه نیست.');
+    }
+    return widget.scale.bands.firstWhere((b) => score >= b.min && score <= b.max);
+  }
 
   @override
   void dispose() {
@@ -836,7 +863,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
   );
 
   void _completeOrAdvance(int answeredIndex) {
-    if (!mounted || index != answeredIndex || answers[answeredIndex] == null) return;
+    if (!mounted || index != answeredIndex) return;
     if (answeredIndex < widget.scale.items.length - 1) {
       setState(() {
         index = answeredIndex + 1;
@@ -855,7 +882,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
     }
   }
 
-  void _selectAnswer(int option) {
+  void _selectAnswer(int? option) {
     if (_isAdvancing) return;
     final answeredIndex = index;
     _advanceTimer?.cancel();
@@ -1019,6 +1046,12 @@ class _ScaleFlowState extends State<_ScaleFlow> {
                       const Text('با انتخاب پاسخ، سؤال بعدی نمایش داده می‌شود.',
                         style: TextStyle(fontSize: 9, color: _muted)),
                     const Spacer(),
+                    if (widget.scale.allowSkip)
+                      TextButton(
+                        onPressed: _isAdvancing ? null : () => _selectAnswer(null),
+                        style: TextButton.styleFrom(foregroundColor: _muted, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6)),
+                        child: const Text('بدون پاسخ', style: TextStyle(fontSize: 9)),
+                      ),
                     if (_isAdvancing)
                       const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: _teal)),
                     const SizedBox(width: 7),
@@ -1042,8 +1075,12 @@ class _ScaleFlowState extends State<_ScaleFlow> {
         const Text('نتیجهٔ ارزیابی تو',style:TextStyle(fontSize:17,fontWeight:FontWeight.w800,color:Colors.white)),
         const SizedBox(height:10),
         Text(score.toString(),style:const TextStyle(fontSize:42,fontWeight:FontWeight.w900,color:Colors.white)),
-        Text('از '+(widget.scale.items.length*(widget.scale.choices.length-1)).toString()+' امتیاز',style:const TextStyle(fontSize:10,color:Color(0xFFDCEEEA))),
+        Text('از '+maximumScore.toString()+' امتیاز در پاسخ‌های ثبت‌شده',style:const TextStyle(fontSize:10,color:Color(0xFFDCEEEA))),
       ])),
+      if (answeredCount < widget.scale.items.length) ...[
+        const SizedBox(height: 10),
+        Text('پاسخ داده‌شده: $answeredCount از ${widget.scale.items.length} سؤال. موارد بی‌پاسخ در محاسبه امتیاز وارد نشده‌اند.', style: const TextStyle(fontSize: 10, height: 1.8, color: _muted)),
+      ],
       const SizedBox(height:16),
       Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(20)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(band.title,style:const TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:_deep)),
