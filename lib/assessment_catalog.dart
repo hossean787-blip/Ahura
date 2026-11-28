@@ -100,8 +100,8 @@ const _extraAssessments = <String, List<AssessmentDefinition>>{
     AssessmentDefinition(id:'body_image_patterns',title:'الگوهای خوردن',construct:'آگاهی از عادت‌ها و زمینه‌های خوردن'),
   ],
   'resilience': [
-    AssessmentDefinition(id:'resilience_support',title:'حمایت اجتماعی',construct:'دسترسی و استفاده از حمایت'),
-    AssessmentDefinition(id:'resilience_coping',title:'توان مقابله و بازیابی',construct:'انعطاف و بازیابی پس از دشواری'),
+    AssessmentDefinition(id:'mental_health_support',title:'حمایت اجتماعی',construct:'دسترسی و استفاده از حمایت'),
+    AssessmentDefinition(id:'mental_health_resilience',title:'توان مقابله و بازیابی',construct:'انعطاف و بازیابی پس از دشواری'),
     AssessmentDefinition(id:'resilience_meaning',title:'معنا و رضایت از زندگی',construct:'ارزش‌ها، معنا و جهت رشد'),
   ],
 };
