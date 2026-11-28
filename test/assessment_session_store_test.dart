@@ -58,7 +58,7 @@ void main() {
         ),
         throwsArgumentError,
       );
-      expect(() => store.load('../private'), throwsArgumentError);
+      await expectLater(store.load('../private'), throwsArgumentError);
     });
 
     test('deletes a session and lists remaining sessions by latest update',
