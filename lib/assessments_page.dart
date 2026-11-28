@@ -82,37 +82,6 @@ final _exploratoryScales = ahuraExploratoryAssessments.map((assessment) {
   );
 }).toList(growable: false);
 
-class _AssessmentCategory {
-  const _AssessmentCategory(this.title, this.subtitle, this.axes, this.icon);
-  final String title, subtitle;
-  final List<String> axes;
-  final IconData icon;
-}
-
-const _assessmentCategories = <_AssessmentCategory>[
-  _AssessmentCategory('اضطراب', 'شناخت الگوهای نگرانی، ترس و واکنش‌های اضطرابی', [
-    'نگرانی پایدار و کنترل‌ناپذیر',
-    'اضطراب اجتماعی و الگوهای اجتناب',
-    'حساسیت به نشانه‌های اضطراب و هراس',
-  ], Icons.psychology_alt_rounded),
-  _AssessmentCategory('افسردگی', 'بررسی خلق، شناخت و اثر نشانه‌ها بر زندگی', [
-    'خلق پایین و نشانه‌های افسردگی',
-    'نشخوار فکری و الگوهای شناختی',
-    'انگیزه، لذت و اختلال در عملکرد روزانه',
-  ], Icons.cloud_outlined),
-  _AssessmentCategory('استرس و فرسودگی', 'بررسی فشارهای زندگی و شیوه مواجهه با آن‌ها', [
-    'استرس ادراک‌شده و منابع فشار',
-    'فرسودگی و خستگی روانی در زمینه شغلی/تحصیلی',
-    'تنظیم هیجان و راهبردهای مقابله‌ای',
-  ], Icons.spa_outlined),
-  _AssessmentCategory('سلامت عمومی روان', 'شناخت عملکرد روانی و منابع محافظتی فرد', [
-    'نشانه‌ها و عملکرد عمومی روان‌شناختی',
-    'حمایت اجتماعی و کیفیت روابط حمایتی',
-    'تاب‌آوری و ظرفیت بازیابی پس از دشواری',
-  ], Icons.favorite_border_rounded),
-];
-
-
 class AssessmentProgressOverview extends StatefulWidget {
   const AssessmentProgressOverview({super.key});
 
@@ -316,128 +285,253 @@ class _AssessmentProgressOverviewState
 
 class AssessmentsPage extends StatelessWidget {
   const AssessmentsPage({super.key});
+
+  IconData _iconFor(String key) {
+    switch (key) {
+      case 'waves': return Icons.waves_rounded;
+      case 'cloud': return Icons.cloud_outlined;
+      case 'leaf': return Icons.spa_rounded;
+      case 'heart': return Icons.favorite_outline_rounded;
+      case 'user': return Icons.person_outline_rounded;
+      case 'sun': return Icons.wb_sunny_outlined;
+      case 'moon': return Icons.nights_stay_outlined;
+      case 'brain': return Icons.psychology_alt_rounded;
+      case 'shield': return Icons.shield_outlined;
+      case 'flower': return Icons.local_florist_outlined;
+      case 'balance': return Icons.balance_rounded;
+      default: return Icons.spa_outlined;
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(20,22,20,28), children: [
-    const Text('خودشناسی، قدم‌به‌قدم',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:_ink)),
-    const SizedBox(height:5),
-    const Text('ارزیابی چندبُعدی برای شناخت دقیق‌تر وضعیت روان‌شناختی',style:TextStyle(fontSize:11,color:_muted)),
-    const SizedBox(height:18),
-    Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:_mint,borderRadius:BorderRadius.circular(20)),child:const Text('اهورا در حال آماده‌سازی ۱۲ ارزیابی جامع در چهار حوزه است. هر حوزه سه سنجش مکمل خواهد داشت و گزارش یکپارچه پس از تکمیل هر سه ارائه می‌شود. ابزارهای استاندارد بدون مجوز و بازبینی علمی وارد نسخه عمومی نمی‌شوند. ارزیابی‌ها جایگزین تشخیص متخصص نیستند.',style:TextStyle(fontSize:10,height:1.9,color:_deep))),
-    const SizedBox(height:20),
-    const Text('چهار حوزه ارزیابی جامع',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:_ink)),
-    const SizedBox(height:5),
-    const Text('هر حوزه شامل سه سنجش مکمل است؛ نه سه آزمون تکراری.',style:TextStyle(fontSize:10,color:_muted)),
-    const SizedBox(height:12),
-    const AssessmentProgressOverview(),
-    const SizedBox(height:8),
-    for(final category in _assessmentCategories) ...[
-      Card(color:Colors.white,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(19)),child:Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Row(children:[
-          CircleAvatar(backgroundColor:_mint,child:Icon(category.icon,color:_deep)),
-          const SizedBox(width:10),
-          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(category.title,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w900,color:_ink)),
-            Text(category.subtitle,style:const TextStyle(fontSize:9,height:1.6,color:_muted)),
-          ])),
-          Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:5),decoration:BoxDecoration(color:const Color(0xFFFFF3E3),borderRadius:BorderRadius.circular(20)),child:const Text('در بررسی علمی',style:TextStyle(fontSize:8,fontWeight:FontWeight.w700,color:Color(0xFF94601E)))),
+  Widget build(BuildContext context) {
+    final scalesById = {for (final scale in _exploratoryScales) scale.id: scale};
+    final categories = completeAssessmentCatalog;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(17, 18, 17, 28),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [Color(0xFF123C50), Color(0xFF176B70), Color(0xFF55B7A9)],
+            ),
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: const [BoxShadow(color: Color(0x24173B4B), blurRadius: 22, offset: Offset(0, 10))],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Container(
+                  width: 43, height: 43,
+                  decoration: BoxDecoration(color: Colors.white.withOpacity(.14), borderRadius: BorderRadius.circular(15)),
+                  child: const Icon(Icons.psychology_alt_rounded, color: Colors.white, size: 25),
+                ),
+                const Spacer(),
+                const Text('AHURA  •  SELF DISCOVERY', style: TextStyle(fontSize: 8, letterSpacing: 1.1, color: Color(0xFFD8F3ED), fontWeight: FontWeight.w800)),
+              ]),
+              const SizedBox(height: 17),
+              const Text('شناخت خودت، از زاویه‌های تازه',
+                style: TextStyle(fontSize: 20, height: 1.5, fontWeight: FontWeight.w900, color: Colors.white)),
+              const SizedBox(height: 7),
+              const Text('۱۲ حوزه برای شناخت بهتر تجربه‌ها، رابطه‌ها و توانمندی‌های روانی تو.',
+                style: TextStyle(fontSize: 11, height: 1.8, color: Color(0xFFE1F1EF))),
+              const SizedBox(height: 15),
+              Row(children: [
+                _heroMetric('۱۲', 'حوزه اصلی'),
+                const SizedBox(width: 20),
+                _heroMetric('۳۶', 'محور ارزیابی'),
+                const SizedBox(width: 20),
+                _heroMetric('۱۸+', 'نسخه بزرگسال'),
+              ]),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(color: const Color(0xFFEAF4F2), borderRadius: BorderRadius.circular(17)),
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline_rounded, color: _deep, size: 19),
+              SizedBox(width: 9),
+              Expanded(child: Text(
+                'این ارزیابی‌ها برای خودشناسی و گفت‌وگوی بهتر طراحی می‌شوند، نه تشخیص بیماری. پاسخ‌دادن اختیاری است و می‌توانی هر زمان مکث کنی.',
+                style: TextStyle(fontSize: 10, height: 1.8, color: _deep),
+              )),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text('پیشرفت من', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _ink)),
+        const SizedBox(height: 9),
+        const AssessmentProgressOverview(),
+        const SizedBox(height: 12),
+        Row(children: [
+          const Expanded(child: Text('حوزه‌های ارزیابی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _ink))),
+          Text('${categories.length} حوزه', style: const TextStyle(fontSize: 10, color: _muted)),
         ]),
-        const SizedBox(height:12),
-        for(var i=0;i<category.axes.length;i++)
-          Padding(padding:const EdgeInsets.only(bottom:7),child:Row(children:[
-            Container(width:21,height:21,alignment:Alignment.center,decoration:BoxDecoration(color:_paper,borderRadius:BorderRadius.circular(7)),child:Text((i+1).toString(),style:const TextStyle(fontSize:9,fontWeight:FontWeight.w800,color:_deep))),
-            const SizedBox(width:8),
-            Expanded(child:Text(category.axes[i],style:const TextStyle(fontSize:10,color:_ink))),
-          ])),
-        const Divider(height:12,color:_line),
-        const Text('گزارش جامع پس از تکمیل هر سه ارزیابی فعال می‌شود.',style:TextStyle(fontSize:9,color:_muted)),
-      ]))),
-      const SizedBox(height:9),
-    ],
-    const Text('۱۲ ارزیابی اکتشافی اهورا',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:_ink)),
-    const SizedBox(height:5),
-    const Text('پرسش‌های اختصاصی اهورا؛ برای خودشناسی و گفت‌وگوی بهتر، نه تشخیص یا سنجش استاندارد.',style:TextStyle(fontSize:10,height:1.8,color:_muted)),
-    const SizedBox(height:10),
-    for(final scale in _exploratoryScales) ...[
-      Card(color:Colors.white,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17)),child:ListTile(
-        contentPadding:const EdgeInsets.symmetric(horizontal:13,vertical:5),
-        leading:const CircleAvatar(backgroundColor:_mint,child:Icon(Icons.psychology_alt_rounded,color:_deep)),
-        title:Text(scale.title,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w800,color:_ink)),
-        subtitle:Text('${scale.items.length} سؤال • پرسش‌نامه اکتشافی',style:const TextStyle(fontSize:9,color:_muted)),
-        trailing:const Icon(Icons.arrow_back_ios_new,size:13,color:_muted),
-        onTap:() async {
-          if (scale.contextGate != null) {
-            final contextConfirmed = await showDialog<bool>(
-              context: context,
-              builder: (dialogContext) => AlertDialog(
-                title: const Text('بررسی تناسب ارزیابی'),
-                content: Text('${scale.contextGate} آیا در حال حاضر چنین مسئولیتی داری؟'),
-                actions: [
-                  TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('خیر')),
-                  FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('بله')),
+        const SizedBox(height: 4),
+        const Text('هر حوزه سه محور مکمل دارد؛ گزارش ترکیبی پس از تکمیل مسیر مربوط فعال می‌شود.',
+          style: TextStyle(fontSize: 10, color: _muted, height: 1.8)),
+        const SizedBox(height: 10),
+        for (var categoryIndex = 0; categoryIndex < categories.length; categoryIndex++) ...[
+          Builder(builder: (context) {
+            final category = categories[categoryIndex];
+            final hue = categoryIndex % 4;
+            final accent = [const Color(0xFF397E86), const Color(0xFF6975B8), const Color(0xFFB77C68), const Color(0xFF648D78)][hue];
+            return Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(21),
+                border: Border.all(color: _line),
+                boxShadow: const [BoxShadow(color: Color(0x07173B4B), blurRadius: 14, offset: Offset(0, 5))],
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Container(
+                    width: 42, height: 42,
+                    decoration: BoxDecoration(color: accent.withOpacity(.11), borderRadius: BorderRadius.circular(14)),
+                    child: Icon(_iconFor(category.iconKey), color: accent, size: 22),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(category.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _ink)),
+                    const SizedBox(height: 3),
+                    Text(category.description, style: const TextStyle(fontSize: 9, color: _muted, height: 1.6)),
+                  ])),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    decoration: BoxDecoration(color: const Color(0xFFF1F5F4), borderRadius: BorderRadius.circular(20)),
+                    child: const Text('۱۸+', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: _deep)),
+                  ),
+                ]),
+                const SizedBox(height: 13),
+                for (var axisIndex = 0; axisIndex < category.assessments.length; axisIndex++) ...[
+                  Builder(builder: (context) {
+                    final definition = category.assessments[axisIndex];
+                    final scale = scalesById[definition.id];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 7),
+                      child: Material(
+                        color: const Color(0xFFF8FAF9),
+                        borderRadius: BorderRadius.circular(13),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(13),
+                          onTap: scale == null ? null : () async {
+                            if (scale.contextGate != null) {
+                              final ok = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: const Text('بررسی تناسب ارزیابی'),
+                                  content: Text('${scale.contextGate} آیا این شرایط درباره تو صدق می‌کند؟'),
+                                  actions: [
+                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('خیر')),
+                                    FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بله')),
+                                  ],
+                                ),
+                              );
+                              if (ok != true || !context.mounted) return;
+                            }
+                            final adult = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                title: const Text('مناسب بزرگسالان'),
+                                content: Text('این ارزیابی برای افراد ۱۸ سال به بالا طراحی شده است. ${scale.intro ?? ''} آیا ۱۸ سال یا بیشتر داری؟'),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('زیر ۱۸ سال')),
+                                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('۱۸ سال یا بیشتر')),
+                                ],
+                              ),
+                            );
+                            if (adult == true && context.mounted) {
+                              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _ScaleFlow(scale: scale)));
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+                            child: Row(children: [
+                              Container(
+                                width: 24, height: 24, alignment: Alignment.center,
+                                decoration: BoxDecoration(color: accent.withOpacity(.12), borderRadius: BorderRadius.circular(8)),
+                                child: Text('${axisIndex + 1}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: accent)),
+                              ),
+                              const SizedBox(width: 9),
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(definition.title, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _ink)),
+                                Text(scale == null ? 'در حال تدوین پرسش‌های اختصاصی' : '${scale.items.length} سؤال • اکتشافی و غیرتشخیصی',
+                                  style: const TextStyle(fontSize: 8, color: _muted)),
+                              ])),
+                              Icon(scale == null ? Icons.lock_clock_rounded : Icons.arrow_back_ios_new_rounded,
+                                size: 13, color: scale == null ? _muted : accent),
+                            ]),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
                 ],
-              ),
+                const SizedBox(height: 2),
+                const Text('گزارش ترکیبی با تکمیل هر سه محور فعال می‌شود.',
+                  style: TextStyle(fontSize: 9, color: _muted)),
+              ]),
             );
-            if (contextConfirmed != true || !context.mounted) return;
-          }
-          final adult = await showDialog<bool>(
-            context: context,
-            builder: (dialogContext) => AlertDialog(
-              title: const Text('مناسب بزرگسالان'),
-              content: Text('این ارزیابی فعلاً برای افراد ۱۸ سال به بالا طراحی شده است. ${scale.intro ?? ''} آیا ۱۸ سال یا بیشتر داری؟'),
-              actions: [
-                TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('زیر ۱۸ سال')),
-                FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('۱۸ سال یا بیشتر')),
-              ],
+          }),
+        ],
+        const SizedBox(height: 6),
+        const Text('ابزارهای مقدماتی غربالگری', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _ink)),
+        const SizedBox(height: 5),
+        const Text('GAD-7 و PHQ-9 ابزارهای جداگانه‌اند و جایگزین ارزیابی جامع هر حوزه نیستند.',
+          style: TextStyle(fontSize: 9, color: _muted, height: 1.8)),
+        const SizedBox(height: 8),
+        for (final scale in _scales)
+          Card(
+            color: Colors.white, elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: _line)),
+            child: ListTile(
+              dense: true,
+              leading: CircleAvatar(backgroundColor: _mint, child: Icon(scale.safety ? Icons.favorite_outline : Icons.spa_outlined, color: _deep)),
+              title: Text(scale.title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _ink)),
+              subtitle: Text('${scale.items.length} سؤال • غربالگری مقدماتی', style: const TextStyle(fontSize: 9, color: _muted)),
+              trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 13, color: _muted),
+              onTap: () async {
+                final adult = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('مناسب بزرگسالان'),
+                    content: const Text('این ابزار برای افراد ۱۸ سال به بالا در نظر گرفته شده است. آیا ۱۸ سال یا بیشتر داری؟'),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('زیر ۱۸ سال')),
+                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('۱۸ سال یا بیشتر')),
+                    ],
+                  ),
+                );
+                if (adult == true && context.mounted) {
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _ScaleFlow(scale: scale)));
+                }
+              },
             ),
-          );
-          if (adult == true && context.mounted) {
-            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _ScaleFlow(scale: scale)));
-          }
-        },
-      )),
-      const SizedBox(height:7),
+          ),
+        const SizedBox(height: 10),
+        const Text('نسخه فارسی و شیوه ارائه دیجیتال ابزارهای استاندارد باید پیش از انتشار عمومی توسط متخصص روان‌سنجی بازبینی شود.',
+          style: TextStyle(fontSize: 9, color: _muted, height: 1.8)),
+      ],
+    );
+  }
+
+  Widget _heroMetric(String value, String label) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
+      Text(label, style: const TextStyle(fontSize: 8, color: Color(0xFFD8F3ED))),
     ],
-    const Text('ابزارهای مقدماتی موجود',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800,color:_ink)),
-    const SizedBox(height:12),
-    for(final scale in _scales) ...[
-      Card(color:Colors.white,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(19)),child:ListTile(
-        contentPadding:const EdgeInsets.all(12),
-        leading:CircleAvatar(backgroundColor:scale.safety?const Color(0xFFFFE9DE):const Color(0xFFEDEBFA),child:Icon(scale.safety?Icons.favorite_outline:Icons.spa,color:_ink)),
-        title:Text(scale.title,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:_ink)),
-        subtitle:Text(scale.items.length.toString()+' سؤال • حدود '+(scale.items.length==7?'۳':'۴')+' دقیقه',style:const TextStyle(fontSize:10,color:_muted)),
-        trailing:const Icon(Icons.arrow_back_ios_new,size:14,color:_muted),
-        onTap:() async {
-          final adult = await showDialog<bool>(
-            context: context,
-            builder: (dialogContext) => AlertDialog(
-              title: const Text('مناسب بزرگسالان'),
-              content: const Text(
-                'این ابزار مقدماتی برای افراد ۱۸ سال به بالا طراحی شده است. آیا ۱۸ سال یا بیشتر داری؟ برای افراد زیر ۱۸ سال، این آزمون مناسب نیست.',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('زیر ۱۸ سال'),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(true),
-                  child: const Text('۱۸ سال یا بیشتر'),
-                ),
-              ],
-            ),
-          );
-          if (adult == true && context.mounted) {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => _ScaleFlow(scale: scale)),
-            );
-          }
-        },
-      )),
-      const SizedBox(height:9),
-    ],
-    const Text('مناسب بزرگسالان ۱۸ سال به بالا. نسخهٔ فارسی و شیوهٔ ارائهٔ دیجیتال پیش از انتشار عمومی باید به تأیید متخصص روان‌سنجی برسد.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
-    const Text('دو ابزار زیر فعلاً غربالگری مقدماتی‌اند و جزو سه ارزیابی جامع هر دسته محسوب نمی‌شوند. نتیجه آن‌ها نیز تشخیص قطعی نیست.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
-  ]);
+  );
 }
 
 class _AssessmentHighlight {
