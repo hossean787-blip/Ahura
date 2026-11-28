@@ -178,7 +178,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
     }
     _restoreFinished = true;
     if (mounted) setState(() {});
-    if (_hasInteracted) _saveSession();
+    if (_hasInteracted) _saveSession(complete: finished);
   }
 
   Future<void> _saveSession({bool complete = false}) async {
