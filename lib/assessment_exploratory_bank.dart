@@ -320,7 +320,7 @@ const ahuraExploratoryAssessments = <ExploratoryAssessment>[
     title: 'دسترسی به حمایت اجتماعی',
     categoryId: 'general_mental_health',
     intro: 'در دو هفته گذشته، تجربه دریافت حمایت عاطفی و عملی از اطرافیان را در نظر بگیر.',
-    reverseScoredItemIndexes: {0, 1, 2, 3, 4},
+    reverseScoredItemIndexes: {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17},
     items: [
       'فردی را دارم که بتوانم بدون ترس از قضاوت با او صحبت کنم.',
       'وقتی به کمک عملی نیاز دارم، می‌دانم از چه کسی درخواست کنم.',
@@ -347,7 +347,7 @@ const ahuraExploratoryAssessments = <ExploratoryAssessment>[
     title: 'بازیابی و سازگاری',
     categoryId: 'general_mental_health',
     intro: 'در دو هفته گذشته و با توجه به دشواری‌های اخیر، توانایی سازگاری و بازیابی خود را در نظر بگیر.',
-    reverseScoredItemIndexes: {0, 1, 2, 3, 4, 5},
+    reverseScoredItemIndexes: {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17},
     items: [
       'پس از یک روز دشوار، معمولاً می‌توانم به‌تدریج تعادل خود را بازیابم.',
       'وقتی برنامه‌ها تغییر می‌کنند، می‌توانم راه دیگری برای ادامه پیدا کنم.',
