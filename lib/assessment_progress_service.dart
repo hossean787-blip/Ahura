@@ -1,5 +1,6 @@
 import 'assessment_catalog.dart';
 import 'assessment_exploratory_bank.dart';
+import 'assessment_bank.dart';
 import 'assessment_report_gate.dart';
 import 'assessment_session_store.dart';
 
@@ -29,7 +30,7 @@ class AssessmentProgressService {
     final validSessions = sessions.where((session) {
       for (final definition in completeAssessmentCatalog.expand((item) => item.assessments)) {
         if (definition.id == session.assessmentId) {
-          final matches = ahuraExploratoryAssessments.where((item) => item.id == definition.id);
+          final matches = allAhuraExploratoryAssessments.where((item) => item.id == definition.id);
           if (matches.isEmpty) return false;
           return session.answers.length == matches.first.items.length;
         }
