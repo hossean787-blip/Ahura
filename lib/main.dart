@@ -1,5 +1,3 @@
-// Flutter's current stable SDK deprecates the Material library import during its transition.
-// Keep the app on the stable Material API until the replacement package is production-ready.
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
@@ -9,20 +7,28 @@ void main() {
   runApp(const AhuraApp());
 }
 
+abstract final class AhuraColors {
+  static const ink = Color(0xFF173B4B);
+  static const deep = Color(0xFF174E59);
+  static const teal = Color(0xFF55B7A9);
+  static const mint = Color(0xFFE5F4F0);
+  static const paper = Color(0xFFF7F9F8);
+  static const muted = Color(0xFF82949A);
+  static const line = Color(0xFFE8EEEC);
+  static const peach = Color(0xFFFFE9DE);
+  static const lilac = Color(0xFFEDEBFA);
+}
+
 class AhuraApp extends StatelessWidget {
   const AhuraApp({super.key});
-
-  static const Color navy = Color(0xFF173B52);
-  static const Color teal = Color(0xFF39AFA5);
-  static const Color canvas = Color(0xFFF4F8FA);
 
   @override
   Widget build(BuildContext context) {
     final scheme = ColorScheme.fromSeed(
-      seedColor: teal,
+      seedColor: AhuraColors.teal,
       brightness: Brightness.light,
-      primary: navy,
-      secondary: teal,
+      primary: AhuraColors.deep,
+      secondary: AhuraColors.teal,
       surface: Colors.white,
     );
     return MaterialApp(
@@ -31,18 +37,22 @@ class AhuraApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: scheme,
-        scaffoldBackgroundColor: canvas,
-        fontFamily: 'Roboto',
+        scaffoldBackgroundColor: AhuraColors.paper,
+        fontFamily: 'sans-serif',
+        textTheme: const TextTheme(
+          headlineLarge: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AhuraColors.ink, height: 1.45),
+          headlineMedium: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AhuraColors.ink, height: 1.4),
+          titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AhuraColors.ink),
+          titleMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AhuraColors.ink),
+          bodyLarge: TextStyle(fontSize: 14, color: AhuraColors.ink, height: 1.8),
+          bodyMedium: TextStyle(fontSize: 12, color: AhuraColors.muted, height: 1.8),
+          labelLarge: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: canvas,
-          foregroundColor: navy,
+          backgroundColor: AhuraColors.paper,
+          foregroundColor: AhuraColors.ink,
           elevation: 0,
           centerTitle: false,
-        ),
-        cardTheme: CardThemeData(
-          color: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         ),
       ),
       builder: (context, child) => Directionality(
@@ -75,172 +85,551 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(child: IndexedStack(index: index, children: pages)),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (value) => setState(() => index = value),
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFDDF3F0),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'خانه'),
-          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'گفتگو'),
-          NavigationDestination(icon: Icon(Icons.psychology_alt_outlined), selectedIcon: Icon(Icons.psychology_alt), label: 'آزمون‌ها'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'پرونده من'),
-        ],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: AhuraColors.ink.withOpacity(.055), blurRadius: 22, offset: const Offset(0, -5))],
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
+        ),
+        child: NavigationBar(
+          height: 72,
+          selectedIndex: index,
+          onDestinationSelected: (value) => setState(() => index = value),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          indicatorColor: AhuraColors.mint,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'خانه'),
+            NavigationDestination(icon: Icon(Icons.chat_bubble_outline_rounded), selectedIcon: Icon(Icons.chat_bubble_rounded), label: 'گفتگو'),
+            NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome_rounded), label: 'آزمون‌ها'),
+            NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'پرونده من'),
+          ],
+        ),
       ),
     );
   }
 }
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int? mood;
+
+  final moods = const [
+    ('خیلی خوبم', '😊', Color(0xFFE4F4ED)),
+    ('خوبم', '🙂', Color(0xFFEAF3F8)),
+    ('معمولی', '😐', Color(0xFFF4F0E7)),
+    ('گرفته‌ام', '😔', Color(0xFFFCECE5)),
+    ('سخت می‌گذره', '🥺', Color(0xFFF0EAF8)),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 17, 20, 26),
       children: [
         Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              height: 46,
+              width: 46,
               decoration: BoxDecoration(
-                color: const Color(0xFFE0F3F0),
+                gradient: const LinearGradient(colors: [AhuraColors.deep, AhuraColors.teal]),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(Icons.spa_rounded, color: AhuraApp.teal, size: 28),
+              child: const Icon(Icons.spa_rounded, color: Colors.white, size: 25),
             ),
-            const SizedBox(width: 12),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('اهورا', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AhuraApp.navy)),
-                Text('شناخت، آگاهی، رشد', style: TextStyle(fontSize: 12, color: Color(0xFF71838D))),
-              ],
+            const SizedBox(width: 11),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('اهورا', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: AhuraColors.ink, letterSpacing: -.4)),
+                  Text('فضایی برای حالِ بهتر تو', style: TextStyle(fontSize: 10, color: AhuraColors.muted)),
+                ],
+              ),
             ),
-            const Spacer(),
-            IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none_rounded, color: AhuraApp.navy)),
+            _RoundIconButton(icon: Icons.notifications_none_rounded, onTap: () => _notice(context, 'اعلان‌ها به‌زودی در دسترس خواهند بود.')),
+            const SizedBox(width: 8),
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(color: AhuraColors.peach, borderRadius: BorderRadius.circular(15)),
+              child: const Icon(Icons.face_3_rounded, color: Color(0xFFB9785C), size: 24),
+            ),
           ],
         ),
-        const SizedBox(height: 28),
-        Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [Color(0xFF1C5268), Color(0xFF237F83)],
-            ),
-            borderRadius: BorderRadius.circular(26),
+        const SizedBox(height: 27),
+        const Text('سلام، خوش اومدی 🌱', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
+        const SizedBox(height: 4),
+        const Text('اینجا لازم نیست نقش بازی کنی؛ خودت باش.', style: TextStyle(fontSize: 12, color: AhuraColors.muted)),
+        const SizedBox(height: 19),
+        _HeroCard(onTap: () => _notice(context, 'اتصال گفت‌وگوی هوشمند در مرحله توسعه است.')),
+        const SizedBox(height: 25),
+        Row(
+          children: [
+            const Expanded(child: Text('امروز چه حالی داری؟', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AhuraColors.ink))),
+            Text('فقط برای خودته', style: TextStyle(fontSize: 10, color: AhuraColors.muted)),
+          ],
+        ),
+        const SizedBox(height: 13),
+        SizedBox(
+          height: 91,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: moods.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 9),
+            itemBuilder: (context, i) {
+              final item = moods[i];
+              final selected = mood == i;
+              return GestureDetector(
+                onTap: () => setState(() => mood = i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 76,
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
+                  decoration: BoxDecoration(
+                    color: selected ? AhuraColors.mint : Colors.white,
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(color: selected ? AhuraColors.teal : AhuraColors.line, width: selected ? 1.5 : 1),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(item.$2, style: const TextStyle(fontSize: 25)),
+                      const SizedBox(height: 6),
+                      Text(item.$1, maxLines: 1, style: TextStyle(fontSize: 9, fontWeight: selected ? FontWeight.w800 : FontWeight.w500, color: AhuraColors.ink)),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
-          child: const Column(
+        ),
+        if (mood != null) ...[
+          const SizedBox(height: 9),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+            decoration: BoxDecoration(color: AhuraColors.mint, borderRadius: BorderRadius.circular(13)),
+            child: Text('ممنون که حالت رو با اهورا به اشتراک گذاشتی 💚', style: const TextStyle(fontSize: 11, color: AhuraColors.deep)),
+          ),
+        ],
+        const SizedBox(height: 25),
+        const _SectionHeading(title: 'از کجا شروع کنیم؟', subtitle: 'هر قدم کوچیک، ارزشمنده'),
+        const SizedBox(height: 13),
+        _ActionCard(
+          icon: Icons.forum_rounded,
+          iconColor: AhuraColors.deep,
+          iconBg: AhuraColors.mint,
+          title: 'حرف بزن، شنیده شو',
+          subtitle: 'هر چیزی که توی ذهنته، از همین‌جا شروع کن',
+          tag: 'گفت‌وگوی هوشمند',
+          onTap: () => _notice(context, 'گفت‌وگوی هوشمند در حال آماده‌سازی است.'),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _MiniActionCard(
+                icon: Icons.psychology_alt_rounded,
+                color: AhuraColors.lilac,
+                title: 'خودشناسی',
+                subtitle: 'آزمون‌های علمی',
+                onTap: () => _notice(context, 'بخش آزمون‌ها در حال آماده‌سازی است.'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _MiniActionCard(
+                icon: Icons.spa_rounded,
+                color: AhuraColors.peach,
+                title: 'حالِ بهتر',
+                subtitle: 'تمرین‌های روزانه',
+                onTap: () => _notice(context, 'تمرین‌های روزانه به‌زودی اضافه می‌شوند.'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: const Color(0xFFF0F4F3), borderRadius: BorderRadius.circular(20)),
+          child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('اینجا می‌توانی\nخودت را بهتر بشناسی', style: TextStyle(color: Colors.white, fontSize: 23, height: 1.5, fontWeight: FontWeight.bold)),
-              SizedBox(height: 10),
-              Text('قدم‌به‌قدم، بدون قضاوت و با تکیه بر دانش روان‌شناسی.', style: TextStyle(color: Color(0xFFE2F2F1), height: 1.8)),
-              SizedBox(height: 16),
-              Row(children: [
-                Icon(Icons.favorite_rounded, color: Color(0xFFFFD6C9), size: 18),
-                SizedBox(width: 7),
-                Text('فضایی امن برای گفت‌وگو و رشد', style: TextStyle(color: Colors.white, fontSize: 12)),
-              ]),
+              Icon(Icons.lock_outline_rounded, color: AhuraColors.deep, size: 19),
+              SizedBox(width: 10),
+              Expanded(child: Text('حریم خصوصی تو مهمه. گفت‌وگوها و اطلاعات روان‌شناختی باید با حفاظت جدی و کنترل کامل در اختیار خودت باشند.', style: TextStyle(fontSize: 10, color: AhuraColors.muted, height: 1.8))),
             ],
           ),
         ),
-        const SizedBox(height: 24),
-        const Text('از کجا شروع کنیم؟', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AhuraApp.navy)),
-        const SizedBox(height: 12),
-        const _FeatureTile(icon: Icons.chat_rounded, color: Color(0xFFE2F3F1), title: 'گفت‌وگو با اهورا', subtitle: 'درباره چیزی که ذهنت را مشغول کرده صحبت کن'),
-        const SizedBox(height: 10),
-        const _FeatureTile(icon: Icons.assignment_outlined, color: Color(0xFFFFF0E7), title: 'آزمون‌های روان‌شناختی', subtitle: 'با ابزارهای ارزیابی معتبر، شناخت دقیق‌تری پیدا کن'),
-        const SizedBox(height: 10),
-        const _FeatureTile(icon: Icons.insights_rounded, color: Color(0xFFECEBFA), title: 'مسیر رشد فردی', subtitle: 'تمرین‌ها و پیشنهادهایی متناسب با نیازهایت'),
-        const SizedBox(height: 20),
-        const Text('یادآوری مهم', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AhuraApp.navy)),
-        const SizedBox(height: 6),
-        const Text('اهورا ابزار همراهی و آگاهی‌بخشی است و جایگزین تشخیص یا درمان توسط متخصص سلامت روان نیست.', style: TextStyle(color: Color(0xFF71838D), height: 1.8, fontSize: 12)),
       ],
     );
   }
 }
 
-class _FeatureTile extends StatelessWidget {
-  const _FeatureTile({required this.icon, required this.color, required this.title, required this.subtitle});
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({required this.onTap});
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Row(children: [
-          Container(width: 46, height: 46, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(15)), child: Icon(icon, color: AhuraApp.navy)),
-          const SizedBox(width: 13),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: AhuraApp.navy)),
-            const SizedBox(height: 4),
-            Text(subtitle, style: const TextStyle(fontSize: 11, color: Color(0xFF71838D), height: 1.6)),
-          ])),
-          const Icon(Icons.chevron_left_rounded, color: Color(0xFF9AABB3)),
-        ]),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(27),
+        child: Ink(
+          height: 204,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [Color(0xFF174D59), Color(0xFF277F7B), Color(0xFF56AFA0)],
+            ),
+            borderRadius: BorderRadius.circular(27),
+            boxShadow: [BoxShadow(color: AhuraColors.deep.withOpacity(.18), blurRadius: 22, offset: const Offset(0, 10))],
+          ),
+          child: Stack(
+            children: [
+              Positioned(left: -30, top: -50, child: _GlowCircle(size: 170, color: Colors.white.withOpacity(.07))),
+              Positioned(left: 58, bottom: -78, child: _GlowCircle(size: 180, color: Colors.white.withOpacity(.06))),
+              Positioned(left: 18, top: 19, child: Icon(Icons.auto_awesome, size: 18, color: Colors.white.withOpacity(.55))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(color: Colors.white.withOpacity(.14), borderRadius: BorderRadius.circular(30)),
+                      child: const Text('یک مکث برای خودت', style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w600)),
+                    ),
+                    const Spacer(),
+                    const Text('گاهی فقط کافیه\nاز خودت شروع کنی.', style: TextStyle(fontSize: 23, height: 1.55, fontWeight: FontWeight.w900, color: Colors.white)),
+                    const SizedBox(height: 5),
+                    const Text('اینجا می‌تونی بدون ترس از قضاوت، حرف بزنی.', style: TextStyle(fontSize: 10, color: Color(0xFFE1F2ED))),
+                    const SizedBox(height: 13),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('شروع گفت‌وگو', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AhuraColors.deep)),
+                          SizedBox(width: 7),
+                          Icon(Icons.arrow_back_rounded, size: 15, color: AhuraColors.deep),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class ChatPage extends StatelessWidget {
+class _GlowCircle extends StatelessWidget {
+  const _GlowCircle({required this.size, required this.color});
+  final double size;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, color: color));
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title, required this.subtitle});
+  final String title;
+  final String subtitle;
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AhuraColors.ink))),
+      Text(subtitle, style: const TextStyle(fontSize: 10, color: AhuraColors.muted)),
+    ],
+  );
+}
+
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({required this.icon, required this.iconColor, required this.iconBg, required this.title, required this.subtitle, required this.tag, required this.onTap});
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBg;
+  final String title;
+  final String subtitle;
+  final String tag;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(21),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(21),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Row(children: [
+          Container(width: 49, height: 49, decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(16)), child: Icon(icon, color: iconColor, size: 24)),
+          const SizedBox(width: 13),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
+            const SizedBox(height: 3),
+            Text(subtitle, style: const TextStyle(fontSize: 10, color: AhuraColors.muted)),
+            const SizedBox(height: 6),
+            Text(tag, style: const TextStyle(fontSize: 9, color: AhuraColors.teal, fontWeight: FontWeight.w700)),
+          ])),
+          const Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: AhuraColors.muted),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _MiniActionCard extends StatelessWidget {
+  const _MiniActionCard({required this.icon, required this.color, required this.title, required this.subtitle, required this.onTap});
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(width: 39, height: 39, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(13)), child: Icon(icon, size: 21, color: AhuraColors.ink)),
+          const SizedBox(height: 12),
+          Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
+          const SizedBox(height: 3),
+          Text(subtitle, style: const TextStyle(fontSize: 9, color: AhuraColors.muted)),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _RoundIconButton extends StatelessWidget {
+  const _RoundIconButton({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AhuraColors.line)),
+    child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14), child: SizedBox(width: 42, height: 42, child: Icon(icon, color: AhuraColors.ink, size: 21))),
+  );
+}
+
+class ChatPage extends StatefulWidget {
   const ChatPage({super.key});
   @override
-  Widget build(BuildContext context) => const _PlaceholderPage(
-    icon: Icons.forum_outlined,
-    title: 'گفت‌وگو با اهورا',
-    description: 'فضای گفت‌وگوی خصوصی و تحلیل هوشمند در این بخش پیاده‌سازی خواهد شد. برای فعال‌سازی آن، اتصال امن به سرویس هوش مصنوعی و زیرساخت حفاظت از داده‌های حساس لازم است.',
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  final controller = TextEditingController();
+  final suggestions = const ['این روزها مضطربم', 'می‌خوام خودم رو بهتر بشناسم', 'در رابطه‌ام چالش دارم'];
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 17, 20, 14),
+        child: Row(children: [
+          Container(width: 43, height: 43, decoration: BoxDecoration(gradient: const LinearGradient(colors: [AhuraColors.deep, AhuraColors.teal]), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.spa_rounded, color: Colors.white)),
+          const SizedBox(width: 11),
+          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('گفت‌وگو با اهورا', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
+            Text('همراهی بدون قضاوت', style: TextStyle(fontSize: 10, color: AhuraColors.muted)),
+          ])),
+          const Icon(Icons.more_horiz_rounded, color: AhuraColors.muted),
+        ]),
+      ),
+      const Divider(height: 1, color: AhuraColors.line),
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          children: [
+            Center(
+              child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: AhuraColors.mint, borderRadius: BorderRadius.circular(20)), child: const Text('فضای امن گفت‌وگو', style: TextStyle(fontSize: 10, color: AhuraColors.deep, fontWeight: FontWeight.w700))),
+            ),
+            const SizedBox(height: 28),
+            Center(child: Container(width: 82, height: 82, decoration: BoxDecoration(gradient: const LinearGradient(colors: [AhuraColors.deep, AhuraColors.teal]), borderRadius: BorderRadius.circular(29)), child: const Icon(Icons.spa_rounded, size: 42, color: Colors.white))),
+            const SizedBox(height: 20),
+            const Center(child: Text('من اینجام تا بشنوم', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AhuraColors.ink))),
+            const SizedBox(height: 8),
+            const Text('می‌تونی از هر چیزی شروع کنی؛ از اتفاقی که امروز افتاده تا فکری که مدت‌هاست همراهته.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.9, color: AhuraColors.muted)),
+            const SizedBox(height: 27),
+            const Text('اگر شروع کردن سخته، یکی از این‌ها رو انتخاب کن:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AhuraColors.ink)),
+            const SizedBox(height: 12),
+            ...suggestions.map((s) => Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: InkWell(
+                onTap: () => setState(() => controller.text = s),
+                borderRadius: BorderRadius.circular(15),
+                child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13), decoration: BoxDecoration(color: Colors.white, border: Border.all(color: AhuraColors.line), borderRadius: BorderRadius.circular(15)), child: Row(children: [Expanded(child: Text(s, style: const TextStyle(fontSize: 11, color: AhuraColors.ink))), const Icon(Icons.arrow_back_rounded, size: 15, color: AhuraColors.teal)])),
+              ),
+            )),
+            const SizedBox(height: 10),
+            const Text('اهورا جایگزین روان‌شناس یا خدمات اورژانسی نیست.', textAlign: TextAlign.center, style: TextStyle(fontSize: 9, color: AhuraColors.muted)),
+          ],
+        ),
+      ),
+      Container(
+        padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
+        decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: AhuraColors.line))),
+        child: Row(children: [
+          Expanded(child: TextField(
+            controller: controller,
+            minLines: 1,
+            maxLines: 4,
+            textInputAction: TextInputAction.newline,
+            decoration: InputDecoration(
+              hintText: 'هر چیزی دوست داری بنویس...',
+              hintStyle: const TextStyle(fontSize: 11, color: AhuraColors.muted),
+              filled: true,
+              fillColor: AhuraColors.paper,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+            ),
+          )),
+          const SizedBox(width: 9),
+          Material(
+            color: AhuraColors.deep,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(onTap: () => _notice(context, 'برای ارسال پیام، اتصال امن سرویس گفت‌وگوی اهورا باید تکمیل شود.'), borderRadius: BorderRadius.circular(16), child: const SizedBox(width: 47, height: 47, child: Icon(Icons.arrow_upward_rounded, color: Colors.white))),
+          ),
+        ]),
+      ),
+    ],
   );
 }
 
 class AssessmentsPage extends StatelessWidget {
   const AssessmentsPage({super.key});
   @override
-  Widget build(BuildContext context) => const _PlaceholderPage(
-    icon: Icons.fact_check_outlined,
-    title: 'آزمون‌های روان‌شناختی',
-    description: 'آزمون‌ها پس از انتخاب ابزارهای معتبر، بررسی حقوق استفاده و طراحی شیوه نمره‌گذاری علمی به این بخش اضافه می‌شوند.',
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+    children: [
+      const Text('خودشناسی، قدم‌به‌قدم', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AhuraColors.ink)),
+      const SizedBox(height: 5),
+      const Text('آزمون‌هایی برای شناخت بهتر احساسات و الگوهای رفتاری', style: TextStyle(fontSize: 11, color: AhuraColors.muted)),
+      const SizedBox(height: 22),
+      Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFE6F4F0), Color(0xFFF1F6F4)]), borderRadius: BorderRadius.circular(22)), child: const Row(children: [
+        Icon(Icons.lightbulb_outline_rounded, color: AhuraColors.deep, size: 27),
+        SizedBox(width: 12),
+        Expanded(child: Text('هیچ آزمونی تمامِ تو نیست؛ نتیجه‌ها فقط سرنخی برای شناخت بیشترند.', style: TextStyle(fontSize: 11, height: 1.8, color: AhuraColors.deep, fontWeight: FontWeight.w600))),
+      ])),
+      const SizedBox(height: 24),
+      const Text('دسته‌بندی‌ها', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
+      const SizedBox(height: 13),
+      _AssessmentTile(icon: Icons.mood_rounded, color: AhuraColors.peach, title: 'خلق و احساسات', subtitle: 'شناخت حال روحی و تغییرات خلق', onTap: () => _notice(context, 'آزمون‌های معتبر این دسته پس از بررسی علمی اضافه می‌شوند.')),
+      _AssessmentTile(icon: Icons.psychology_alt_rounded, color: AhuraColors.lilac, title: 'شخصیت و خودشناسی', subtitle: 'شناخت ویژگی‌ها و الگوهای فردی', onTap: () => _notice(context, 'آزمون‌های معتبر این دسته پس از بررسی علمی اضافه می‌شوند.')),
+      _AssessmentTile(icon: Icons.favorite_border_rounded, color: AhuraColors.mint, title: 'روابط و خانواده', subtitle: 'شناخت الگوهای ارتباطی و عاطفی', onTap: () => _notice(context, 'آزمون‌های معتبر این دسته پس از بررسی علمی اضافه می‌شوند.')),
+      _AssessmentTile(icon: Icons.spa_outlined, color: const Color(0xFFEAF0F8), title: 'اضطراب و استرس', subtitle: 'ارزیابی اولیه فشار روانی و نگرانی', onTap: () => _notice(context, 'آزمون‌های معتبر این دسته پس از بررسی علمی اضافه می‌شوند.')),
+    ],
+  );
+}
+
+class _AssessmentTile extends StatelessWidget {
+  const _AssessmentTile({required this.icon, required this.color, required this.title, required this.subtitle, required this.onTap});
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Material(color: Colors.white, borderRadius: BorderRadius.circular(19), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(19), child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [
+      Container(width: 47, height: 47, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(15)), child: Icon(icon, color: AhuraColors.ink)),
+      const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AhuraColors.ink)), const SizedBox(height: 4), Text(subtitle, style: const TextStyle(fontSize: 10, color: AhuraColors.muted))])),
+      const Icon(Icons.arrow_back_ios_new_rounded, size: 13, color: AhuraColors.muted),
+    ])))),
   );
 }
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
   @override
-  Widget build(BuildContext context) => const _PlaceholderPage(
-    icon: Icons.person_outline_rounded,
-    title: 'پرونده روان‌شناختی من',
-    description: 'پرونده شخصی، سوابق گفت‌وگو و کنترل‌های حریم خصوصی پس از آماده‌سازی ثبت‌نام امن و ذخیره‌سازی رمزنگاری‌شده فعال می‌شوند.',
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+    children: [
+      const Text('پرونده من', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AhuraColors.ink)),
+      const SizedBox(height: 5),
+      const Text('فضای شخصی تو برای دیدن مسیر رشدت', style: TextStyle(fontSize: 11, color: AhuraColors.muted)),
+      const SizedBox(height: 22),
+      Container(padding: const EdgeInsets.all(19), decoration: BoxDecoration(gradient: const LinearGradient(colors: [AhuraColors.deep, Color(0xFF317E7A)]), borderRadius: BorderRadius.circular(23)), child: const Row(children: [
+        CircleAvatar(radius: 29, backgroundColor: Color(0x44FFFFFF), child: Icon(Icons.person_rounded, size: 31, color: Colors.white)),
+        SizedBox(width: 13),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('به اهورا خوش اومدی', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)), SizedBox(height: 4), Text('برای ساخت فضای شخصی خودت آماده‌ای؟', style: TextStyle(fontSize: 10, color: Color(0xFFDCEEEA)))])),
+        Icon(Icons.chevron_left_rounded, color: Colors.white),
+      ])),
+      const SizedBox(height: 23),
+      const Text('حساب و تنظیمات', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
+      const SizedBox(height: 11),
+      _ProfileTile(icon: Icons.person_outline_rounded, title: 'اطلاعات شخصی', subtitle: 'نام، سن و تنظیمات پایه', onTap: () => _notice(context, 'ثبت‌نام و پروفایل کاربری در دست توسعه است.')),
+      _ProfileTile(icon: Icons.history_rounded, title: 'سوابق و گفت‌وگوها', subtitle: 'مرور مسیر و گفتگوهای قبلی', onTap: () => _notice(context, 'ذخیره‌سازی امن سوابق هنوز فعال نشده است.')),
+      _ProfileTile(icon: Icons.lock_outline_rounded, title: 'حریم خصوصی و امنیت', subtitle: 'مدیریت داده‌ها و دسترسی‌ها', onTap: () => _notice(context, 'تنظیمات امنیتی پیش از فعال‌سازی پرونده تکمیل می‌شوند.')),
+      _ProfileTile(icon: Icons.notifications_none_rounded, title: 'اعلان‌ها', subtitle: 'یادآورها و پیام‌ها', onTap: () => _notice(context, 'تنظیمات اعلان‌ها به‌زودی اضافه می‌شوند.')),
+      _ProfileTile(icon: Icons.help_outline_rounded, title: 'راهنما و پشتیبانی', subtitle: 'پاسخ به پرسش‌های تو', onTap: () => _notice(context, 'بخش راهنما در حال آماده‌سازی است.')),
+      const SizedBox(height: 16),
+      const Center(child: Text('اهورا • شناخت، آگاهی، رشد', style: TextStyle(fontSize: 10, color: AhuraColors.muted))),
+    ],
   );
 }
 
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({required this.icon, required this.title, required this.description});
+class _ProfileTile extends StatelessWidget {
+  const _ProfileTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
   final IconData icon;
   final String title;
-  final String description;
-
+  final String subtitle;
+  final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(width: 82, height: 82, decoration: BoxDecoration(color: const Color(0xFFDDF3F0), borderRadius: BorderRadius.circular(26)), child: Icon(icon, size: 38, color: AhuraApp.navy)),
-          const SizedBox(height: 20),
-          Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: AhuraApp.navy)),
-          const SizedBox(height: 12),
-          Text(description, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF71838D), height: 1.9)),
-        ]),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: Material(color: Colors.white, borderRadius: BorderRadius.circular(17), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17), child: Padding(padding: const EdgeInsets.all(13), child: Row(children: [
+      Container(width: 39, height: 39, decoration: BoxDecoration(color: AhuraColors.paper, borderRadius: BorderRadius.circular(13)), child: Icon(icon, size: 20, color: AhuraColors.deep)),
+      const SizedBox(width: 11),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AhuraColors.ink)), const SizedBox(height: 3), Text(subtitle, style: const TextStyle(fontSize: 9, color: AhuraColors.muted))])),
+      const Icon(Icons.chevron_left_rounded, size: 18, color: AhuraColors.muted),
+    ])))),
+  );
+}
+
+void _notice(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(message, textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 11, height: 1.6)),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AhuraColors.ink,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      margin: const EdgeInsets.fromLTRB(15, 0, 15, 12),
+      duration: const Duration(seconds: 3),
+    ));
 }
