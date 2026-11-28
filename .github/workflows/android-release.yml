@@ -11,6 +11,10 @@ on:
       - "pubspec.yaml"
       - ".github/workflows/android-release.yml"
 
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
