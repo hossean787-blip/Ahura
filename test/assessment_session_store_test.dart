@@ -121,5 +121,18 @@ void main() {
       );
     });
 
+    test('rejects empty assessment sessions', () {
+      expect(
+        () => AssessmentSession(
+          assessmentId: 'empty',
+          startedAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+          completedAt: DateTime.utc(2026),
+          answers: const [],
+        ),
+        throwsArgumentError,
+      );
+    });
+
   });
 }
