@@ -25,9 +25,49 @@ ExploratoryAssessment _mapActiveCategory(ExploratoryAssessment source) {
     intro: source.intro,
     contextGate: source.contextGate,
     items: source.items,
-    reverseScoredItemIndexes: source.reverseScoredItemIndexes,
+    reverseScoredItemIndexes: <int>{
+      ...source.reverseScoredItemIndexes,
+      ...(_additionalReverseIndexes[source.id] ?? const <int>{})
+          .map((index) => source.items.length + index),
+    },
   );
 }
+
+const _additionalReverseIndexes = <String, Set<int>>{
+  'depression_symptoms': {3, 13},
+  'depression_rumination': {2, 7, 13},
+  'depression_function': {2, 7, 11, 14},
+  'stress_perceived': {2, 6, 11, 14},
+  'stress_burnout': {2, 6, 11, 14},
+  'stress_coping': {1, 3, 5, 7, 9, 10, 11, 13},
+  'mental_health_support': {2, 4, 6, 8, 11, 13, 14},
+  'mental_health_resilience': {1, 2, 3, 5, 7, 8, 10, 11, 12, 13, 14},
+  'relationships_attachment': {8, 13},
+  'relationships_communication': {1, 3, 8, 10, 12, 14},
+  'relationships_conflict': {2, 5, 7, 9, 11, 13},
+  'self_esteem_worth': {3, 6, 9, 11, 13},
+  'self_esteem_concept': {1, 3, 5, 10, 12, 14},
+  'self_esteem_identity': {1, 4, 7, 9, 11, 13, 14},
+  'emotion_awareness': {1, 4, 7, 9, 11, 13},
+  'emotion_regulation': {0, 2, 4, 6, 8, 9, 10, 12, 14},
+  'emotion_impulse': {2, 5, 8, 11, 13, 14},
+  'sleep_quality': {3, 6, 9, 14},
+  'sleep_routine': {1, 4, 6, 9, 13, 14},
+  'sleep_energy': {1, 4, 7, 9, 11, 14},
+  'cognition_attention': {2, 5, 9, 12, 14},
+  'cognition_memory': {1, 4, 9, 11, 14},
+  'cognition_planning': {1, 5, 7, 9, 11, 13},
+  'trauma_reactions': {2, 6, 8, 11, 14},
+  'trauma_safety': {2, 5, 7, 9, 11, 13, 14},
+  'trauma_adaptation': {2, 4, 6, 7, 9, 11, 13, 14},
+  'grief_loss': {2, 6, 9, 11, 13},
+  'grief_adjustment': {2, 5, 7, 9, 11, 13, 14},
+  'grief_meaning': {2, 4, 6, 8, 10, 12, 14},
+  'body_image_satisfaction': {2, 6, 9, 11, 13},
+  'body_image_food': {2, 6, 9, 12, 14},
+  'body_image_patterns': {1, 4, 7, 9, 11, 13, 14},
+  'resilience_meaning': {1, 3, 5, 7, 9, 10, 12, 13, 14},
+};
 
 ExploratoryAssessment _expandAssessment(ExploratoryAssessment source) {
   final additional = _itemExpansions[source.id];
