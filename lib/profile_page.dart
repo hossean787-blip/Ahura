@@ -91,20 +91,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _paper,
-    appBar: AppBar(backgroundColor: _paper, elevation: 0, scrolledUnderElevation: 0, automaticallyImplyLeading: true, title: const SizedBox.shrink(), actions: [IconButton(tooltip: 'به‌روزرسانی پرونده', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded, color: _ink)), const SizedBox(width: 8)]),
-    drawer: Drawer(backgroundColor: Colors.white, child: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Container(padding: const EdgeInsets.fromLTRB(22, 24, 22, 22), decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [_deep, Color(0xFF287C79)])), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.spa_rounded, color: Colors.white, size: 31), SizedBox(height: 12),
-        Text('فضای شخصی اهورا', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
-        SizedBox(height: 4), Text('مدیریت پرونده و تنظیمات شخصی', style: TextStyle(color: Color(0xFFDCEEEA), fontSize: 10)),
-      ])),
-      const SizedBox(height: 12),
-      ListTile(leading: const Icon(Icons.shield_outlined, color: _deep), title: const Text('حریم خصوصی و مدیریت اطلاعات', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _ink)), subtitle: const Text('مدیریت و پاک‌سازی اطلاعات پرونده', style: TextStyle(fontSize: 10, color: _muted)), onTap: () {
-        Navigator.pop(context);
-        Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ProfilePrivacyPage(repository: _repository))).then((_) { if (mounted) _refresh(); });
-      }),
-      const Divider(color: _line, indent: 16, endIndent: 16),
-    ]))),
+    appBar: AppBar(backgroundColor: _paper, elevation: 0, scrolledUnderElevation: 0, automaticallyImplyLeading: false, title: const SizedBox.shrink(), actions: [IconButton(tooltip: 'به‌روزرسانی پرونده', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded, color: _ink)), const SizedBox(width: 8)]),
     body: FutureBuilder<_DashboardData>(future: _future, builder: (context, snapshot) {
       if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.cloud_off_rounded, color: _muted, size: 34), const SizedBox(height: 10),
