@@ -94,7 +94,7 @@ class ProfilePdfExporter {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 _summaryRow('تکمیل اطلاعات پایه', profile.completionPercentWithAvatar(hasAvatar: true).toString() + ' درصد', shapedRegular, shapedBold, shapedLatin),
-                _summaryRow('فیلدهای تکمیل‌شده', profile.filledFieldCount.toString(), shapedRegular, shapedBold),
+                _summaryRow('فیلدهای تکمیل‌شده', profile.filledFieldCount.toString(), shapedRegular, shapedBold, shapedLatin),
                 _summaryRow('ارزیابی‌های ثبت‌شده', orderedSessions.length.toString(), shapedRegular, shapedBold),
                 _summaryRow('ارزیابی‌های تکمیل‌شده', completedCount.toString(), shapedRegular, shapedBold),
                 _summaryRow('ثبت‌های حال روزانه', profile.moodEntries.length.toString(), shapedRegular, shapedBold),
@@ -142,6 +142,7 @@ class ProfilePdfExporter {
                 entry.note.isEmpty ? 'یادداشت تکمیلی ثبت نشده است.' : entry.note,
                 shapedRegular,
                 shapedBold,
+                shapedLatin,
               ),
           pw.NewPage(),
           _sectionTitle('سوابق آزمون‌ها و ارزیابی‌ها', shapedBold, shapedLatin),
@@ -163,6 +164,7 @@ class ProfilePdfExporter {
             'ثبت‌های روزانه بر اساس انتخاب‌های ثبت‌شده در اپ هستند. نتایج ارزیابی‌ها از پاسخ‌های ذخیره‌شده محاسبه یا بازخوانی شده‌اند. '
             'هیچ داده‌ای در این گزارش به‌عنوان تشخیص قطعی یا ارزیابی حضوری متخصص معرفی نمی‌شود.',
             shapedRegular,
+            shapedLatin,
           ),
           pw.SizedBox(height: 10),
           pw.Container(
