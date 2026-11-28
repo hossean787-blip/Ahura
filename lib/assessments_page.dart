@@ -161,7 +161,7 @@ class _ScaleFlowState extends State<_ScaleFlow> {
 
   Future<void> _restoreSession() async {
     try {
-      final saved = await _sessionStore.load(widget.scale.id);
+      final saved = await _sessionStore.load(widget.scale.id).timeout(const Duration(seconds: 2), onTimeout: () => null);
       if (!mounted) return;
       if (saved != null && saved.answers.length == answers.length) {
         for (var i = 0; i < answers.length; i++) {
