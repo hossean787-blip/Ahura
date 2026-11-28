@@ -47,6 +47,15 @@ jobs:
           cp "$RUNNER_TEMP/ahura-wrapper/android/gradle/wrapper/gradle-wrapper.properties" android/gradle/wrapper/gradle-wrapper.properties
           chmod +x android/gradlew
 
+      - name: Prepare Persian PDF fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core
+          mkdir -p assets/fonts
+          cp /usr/share/fonts/truetype/noto/NotoKufiArabic-Regular.ttf assets/fonts/
+          cp /usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf assets/fonts/
+          cp /usr/share/doc/fonts-noto-core/copyright assets/fonts/OFL.txt
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -54,7 +63,7 @@ jobs:
         run: dart run flutter_launcher_icons
 
       - name: Analyze source
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test

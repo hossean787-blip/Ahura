@@ -2,6 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'assessments_page.dart' as assessment;
+import 'assessment_session_store.dart';
+import 'profile_service.dart';
+import 'profile_page.dart' as profile;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -130,6 +133,17 @@ class _HomePageState extends State<HomePage> {
     ('سخت می‌گذره', '🥺', Color(0xFFF0EAF8)),
   ];
 
+  Future<void> _selectMood(int index) async {
+    setState(() => mood = index);
+    const savedMoodLabels = ['خیلی خوب', 'خوب', 'معمولی', 'گرفته', 'سخت'];
+    try {
+      await ProfileRepository(storage: FlutterSecureKeyValueStore())
+          .addMood(mood: savedMoodLabels[index]);
+    } catch (_) {
+      if (mounted) _notice(context, 'ثبت حال امروز در پرونده انجام نشد.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -190,7 +204,7 @@ class _HomePageState extends State<HomePage> {
               final item = moods[i];
               final selected = mood == i;
               return GestureDetector(
-                onTap: () => setState(() => mood = i),
+                onTap: () => _selectMood(i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   width: 76,
@@ -576,50 +590,9 @@ class _AssessmentTile extends StatelessWidget {
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
-    children: [
-      const Text('پرونده من', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AhuraColors.ink)),
-      const SizedBox(height: 5),
-      const Text('فضای شخصی تو برای دیدن مسیر رشدت', style: TextStyle(fontSize: 11, color: AhuraColors.muted)),
-      const SizedBox(height: 22),
-      Container(padding: const EdgeInsets.all(19), decoration: BoxDecoration(gradient: const LinearGradient(colors: [AhuraColors.deep, Color(0xFF317E7A)]), borderRadius: BorderRadius.circular(23)), child: const Row(children: [
-        CircleAvatar(radius: 29, backgroundColor: Color(0x44FFFFFF), child: Icon(Icons.person_rounded, size: 31, color: Colors.white)),
-        SizedBox(width: 13),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('به اهورا خوش اومدی', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)), SizedBox(height: 4), Text('برای ساخت فضای شخصی خودت آماده‌ای؟', style: TextStyle(fontSize: 10, color: Color(0xFFDCEEEA)))])),
-        Icon(Icons.chevron_left_rounded, color: Colors.white),
-      ])),
-      const SizedBox(height: 23),
-      const Text('حساب و تنظیمات', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
-      const SizedBox(height: 11),
-      _ProfileTile(icon: Icons.person_outline_rounded, title: 'اطلاعات شخصی', subtitle: 'نام، سن و تنظیمات پایه', onTap: () => _notice(context, 'ثبت‌نام و پروفایل کاربری در دست توسعه است.')),
-      _ProfileTile(icon: Icons.history_rounded, title: 'سوابق و گفت‌وگوها', subtitle: 'مرور مسیر و گفتگوهای قبلی', onTap: () => _notice(context, 'ذخیره‌سازی امن سوابق هنوز فعال نشده است.')),
-      _ProfileTile(icon: Icons.lock_outline_rounded, title: 'حریم خصوصی و امنیت', subtitle: 'مدیریت داده‌ها و دسترسی‌ها', onTap: () => _notice(context, 'تنظیمات امنیتی پیش از فعال‌سازی پرونده تکمیل می‌شوند.')),
-      _ProfileTile(icon: Icons.notifications_none_rounded, title: 'اعلان‌ها', subtitle: 'یادآورها و پیام‌ها', onTap: () => _notice(context, 'تنظیمات اعلان‌ها به‌زودی اضافه می‌شوند.')),
-      _ProfileTile(icon: Icons.help_outline_rounded, title: 'راهنما و پشتیبانی', subtitle: 'پاسخ به پرسش‌های تو', onTap: () => _notice(context, 'بخش راهنما در حال آماده‌سازی است.')),
-      const SizedBox(height: 16),
-      const Center(child: Text('اهورا • شناخت، آگاهی، رشد', style: TextStyle(fontSize: 10, color: AhuraColors.muted))),
-    ],
-  );
-}
 
-class _ProfileTile extends StatelessWidget {
-  const _ProfileTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 9),
-    child: Material(color: Colors.white, borderRadius: BorderRadius.circular(17), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17), child: Padding(padding: const EdgeInsets.all(13), child: Row(children: [
-      Container(width: 39, height: 39, decoration: BoxDecoration(color: AhuraColors.paper, borderRadius: BorderRadius.circular(13)), child: Icon(icon, size: 20, color: AhuraColors.deep)),
-      const SizedBox(width: 11),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AhuraColors.ink)), const SizedBox(height: 3), Text(subtitle, style: const TextStyle(fontSize: 9, color: AhuraColors.muted))])),
-      const Icon(Icons.chevron_left_rounded, size: 18, color: AhuraColors.muted),
-    ])))),
-  );
+  Widget build(BuildContext context) => const profile.ProfileDashboardPage();
 }
 
 void _notice(BuildContext context, String message) {

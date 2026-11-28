@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_secure_storage: ^9.2.4
+  pdf: ^3.11.3
+  printing: ^5.14.2
 
 dev_dependencies:
   flutter_test:
@@ -22,6 +24,8 @@ flutter:
   assets:
     - ahura_profile_square.png
     - ahura_sticker_thin_outline_transparent.png
+    - assets/fonts/NotoKufiArabic-Regular.ttf
+    - assets/fonts/NotoKufiArabic-Bold.ttf
 
 flutter_launcher_icons:
   android: true

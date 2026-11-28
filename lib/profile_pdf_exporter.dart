@@ -186,7 +186,7 @@ class ProfilePdfExporter {
         decoration: const pw.BoxDecoration(
           border: pw.Border(bottom: pw.BorderSide(color: PdfColor.fromInt(0xFF55B7A9), width: 1.2)),
         ),
-        child: pw.Text(title, style: pw.TextStyle(font: pw.Font.helveticaBold(), fontSize: 13, color: const PdfColor.fromInt(0xFF173B4B))),
+        child: pw.Text(title, style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: const PdfColor.fromInt(0xFF173B4B))),
       );
 
   static pw.Widget _summaryRow(String label, String value) => pw.Padding(

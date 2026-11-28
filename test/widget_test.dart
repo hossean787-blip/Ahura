@@ -13,7 +13,7 @@ void main() {
     expect(find.text('خانه'), findsOneWidget);
     expect(find.text('گفتگو'), findsOneWidget);
     expect(find.text('آزمون‌ها'), findsOneWidget);
-    expect(find.text('پرونده من'), findsOneWidget);
+    expect(find.text('پرونده من'), findsWidgets);
   });
 
   testWidgets('GAD-7 can be completed and scored', (tester) async {
@@ -144,3 +144,5 @@ void main() {
   });
 
 }
+
+
