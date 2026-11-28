@@ -59,7 +59,7 @@ class ProfilePdfExporter {
         footer: (context) => pw.Container(
           alignment: pw.Alignment.center,
           padding: const pw.EdgeInsets.only(top: 8),
-          child: PersianText('صفحه ' + context.pageNumber.toString() + ' از ' + context.pagesCount.toString(), font: shapedRegular, fontSize: 8, color: const PdfColor.fromInt(0xFF82949A), align: PersianTextAlign.center),
+          child: PersianText('صفحه ' + context.pageNumber.toString() + ' از ' + context.pagesCount.toString(), font: shapedRegular, fallbackFonts: [shapedLatin], fontSize: 8, color: const PdfColor.fromInt(0xFF82949A), align: PersianTextAlign.center),
         ),
         build: (context) => [
           pw.Container(
@@ -72,18 +72,18 @@ class ProfilePdfExporter {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                PersianText('پرونده جامع روان‌شناختی', font: shapedBold, fontSize: 22, color: PdfColors.white),
+                PersianText('پرونده جامع روان‌شناختی', font: shapedBold, fallbackFonts: [shapedLatin], fontSize: 22, color: PdfColors.white),
                 pw.SizedBox(height: 7),
-                PersianText('گزارش یکپارچه اطلاعات فردی، سوابق و ارزیابی‌های ثبت‌شده', font: shapedRegular, fontSize: 10, color: const PdfColor.fromInt(0xFFDCEEEA)),
+                PersianText('گزارش یکپارچه اطلاعات فردی، سوابق و ارزیابی‌های ثبت‌شده', font: shapedRegular, fallbackFonts: [shapedLatin], fontSize: 10, color: const PdfColor.fromInt(0xFFDCEEEA)),
                 pw.SizedBox(height: 15),
-                PersianText(profile.value('fullName').isEmpty ? 'صاحب پرونده: نام ثبت نشده' : 'صاحب پرونده: ' + profile.value('fullName'), font: shapedBold, fontSize: 12, color: PdfColors.white),
+                PersianText(profile.value('fullName').isEmpty ? 'صاحب پرونده: نام ثبت نشده' : 'صاحب پرونده: ' + profile.value('fullName'), font: shapedBold, fallbackFonts: [shapedLatin], fontSize: 12, color: PdfColors.white),
                 pw.SizedBox(height: 4),
-                PersianText('تاریخ تهیه: ' + _date(DateTime.now()), font: shapedRegular, fontSize: 9, color: PdfColors.white),
+                PersianText('تاریخ تهیه: ' + _date(DateTime.now()), font: shapedRegular, fallbackFonts: [shapedLatin], fontSize: 9, color: PdfColors.white),
               ],
             ),
           ),
           pw.SizedBox(height: 18),
-          _sectionTitle('خلاصه تخصصی پرونده', shapedBold),
+          _sectionTitle('خلاصه تخصصی پرونده', shapedBold, shapedLatin),
           pw.Container(
             padding: const pw.EdgeInsets.all(14),
             decoration: pw.BoxDecoration(
@@ -93,7 +93,7 @@ class ProfilePdfExporter {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                _summaryRow('تکمیل اطلاعات پایه', profile.completionPercentWithAvatar(hasAvatar: true).toString() + ' درصد', shapedRegular, shapedBold),
+                _summaryRow('تکمیل اطلاعات پایه', profile.completionPercentWithAvatar(hasAvatar: true).toString() + ' درصد', shapedRegular, shapedBold, shapedLatin),
                 _summaryRow('فیلدهای تکمیل‌شده', profile.filledFieldCount.toString(), shapedRegular, shapedBold),
                 _summaryRow('ارزیابی‌های ثبت‌شده', orderedSessions.length.toString(), shapedRegular, shapedBold),
                 _summaryRow('ارزیابی‌های تکمیل‌شده', completedCount.toString(), shapedRegular, shapedBold),
@@ -103,13 +103,14 @@ class ProfilePdfExporter {
             ),
           ),
           pw.SizedBox(height: 12),
-          _sectionTitle('جمع‌بندی قابل فهم برای صاحب پرونده', shapedBold),
-          _paragraph(_personalSummary(profile, orderedSessions), shapedRegular),
-          _sectionTitle('مرور سریع برای متخصص', shapedBold),
+          _sectionTitle('جمع‌بندی قابل فهم برای صاحب پرونده', shapedBold, shapedLatin),
+          _paragraph(_personalSummary(profile, orderedSessions), shapedRegular, shapedLatin),
+          _sectionTitle('مرور سریع برای متخصص', shapedBold, shapedLatin),
           _paragraph(
             'این خلاصه فقط بازتاب اطلاعاتی است که صاحب پرونده وارد کرده یا در اپلیکیشن ثبت شده‌اند. '
             'این سند تشخیص بالینی، نظر درمانگر یا جایگزین مصاحبه و ارزیابی تخصصی نیست.',
             shapedRegular,
+            shapedLatin,
           ),
           if (profile.value('concerns').isNotEmpty)
             _detailCard('دغدغه‌های بیان‌شده', profile.value('concerns'), shapedRegular, shapedBold),
@@ -118,22 +119,22 @@ class ProfilePdfExporter {
           if (profile.value('strengths').isNotEmpty)
             _detailCard('توانمندی‌های خوداظهاری', profile.value('strengths'), shapedRegular, shapedBold),
           pw.SizedBox(height: 12),
-          _sectionTitle('فهرست بخش‌های پرونده', shapedBold),
-          _paragraph('۱. مشخصات و اطلاعات شخصی\n۲. خانواده و شرایط زندگی\n۳. شناخت فردی و سوابق خوداظهاری\n۴. اهداف و مسیر رشد\n۵. ثبت‌های حال روزانه\n۶. سوابق ارزیابی‌ها و پاسخ‌های ذخیره‌شده', shapedRegular),
+          _sectionTitle('فهرست بخش‌های پرونده', shapedBold, shapedLatin),
+          _paragraph('۱. مشخصات و اطلاعات شخصی\n۲. خانواده و شرایط زندگی\n۳. شناخت فردی و سوابق خوداظهاری\n۴. اهداف و مسیر رشد\n۵. ثبت‌های حال روزانه\n۶. سوابق ارزیابی‌ها و پاسخ‌های ذخیره‌شده', shapedRegular, shapedLatin),
           pw.NewPage(),
-          _sectionTitle('اطلاعات تفصیلی پرونده', shapedBold),
+          _sectionTitle('اطلاعات تفصیلی پرونده', shapedBold, shapedLatin),
           for (final section in profileSections)
             if (section.fields.any((field) => profile.value(field.key).isNotEmpty)) ...[
               pw.SizedBox(height: 9),
-              _sectionTitle(section.title, shapedBold),
+              _sectionTitle(section.title, shapedBold, shapedLatin),
               for (final field in section.fields)
                 if (profile.value(field.key).isNotEmpty)
                   _detailCard(field.label, profile.value(field.key), shapedRegular, shapedBold),
             ],
           pw.SizedBox(height: 14),
-          _sectionTitle('ثبت‌های حال و احوال', shapedBold),
+          _sectionTitle('ثبت‌های حال و احوال', shapedBold, shapedLatin),
           if (profile.moodEntries.isEmpty)
-            _paragraph('هنوز ثبت روزانه‌ای در پرونده ذخیره نشده است.', shapedRegular)
+            _paragraph('هنوز ثبت روزانه‌ای در پرونده ذخیره نشده است.', shapedRegular, shapedLatin)
           else
             for (final entry in profile.moodEntries.take(100))
               _detailCard(
@@ -143,19 +144,20 @@ class ProfilePdfExporter {
                 shapedBold,
               ),
           pw.NewPage(),
-          _sectionTitle('سوابق آزمون‌ها و ارزیابی‌ها', shapedBold),
+          _sectionTitle('سوابق آزمون‌ها و ارزیابی‌ها', shapedBold, shapedLatin),
           _paragraph(
             'نمره‌ها و پاسخ‌ها عیناً از نشست‌های ذخیره‌شده در برنامه استخراج شده‌اند. '
             'پرسش‌های اکتشافی اختصاصی اهورا ابزار استاندارد یا اعتبارسنجی‌شده محسوب نمی‌شوند؛ '
             'نمره آن‌ها صرفاً شاخص توصیفی پاسخ‌هاست.',
             shapedRegular,
+            shapedLatin,
           ),
           if (orderedSessions.isEmpty)
-            _paragraph('هیچ سابقه ارزیابی ذخیره‌شده‌ای در این دستگاه پیدا نشد.', shapedRegular),
+            _paragraph('هیچ سابقه ارزیابی ذخیره‌شده‌ای در این دستگاه پیدا نشد.', shapedRegular, shapedLatin),
           for (final session in orderedSessions)
-            _assessmentCard(session, shapedRegular, shapedBold),
+            _assessmentCard(session, shapedRegular, shapedBold, shapedLatin),
           pw.SizedBox(height: 14),
-          _sectionTitle('توضیح درباره منشأ اطلاعات', shapedBold),
+          _sectionTitle('توضیح درباره منشأ اطلاعات', shapedBold, shapedLatin),
           _paragraph(
             'اطلاعات فردی، خانوادگی، علایق، دغدغه‌ها و اهداف بر اساس خوداظهاری صاحب پرونده است. '
             'ثبت‌های روزانه بر اساس انتخاب‌های ثبت‌شده در اپ هستند. نتایج ارزیابی‌ها از پاسخ‌های ذخیره‌شده محاسبه یا بازخوانی شده‌اند. '
@@ -171,7 +173,7 @@ class ProfilePdfExporter {
             ),
             child: PersianText(
               'محرمانگی: این فایل ممکن است شامل اطلاعات حساس شخصی و روان‌شناختی باشد. صاحب پرونده مسئول انتخاب محل نگهداری و اشخاص دریافت‌کننده آن است. پیش از ارسال، محتوای فایل را بازبینی کنید.',
-              font: shapedRegular, fontSize: 8, color: const PdfColor.fromInt(0xFF52636A), lineHeight: 11,
+              font: shapedRegular, fallbackFonts: [shapedLatin], fontSize: 8, color: const PdfColor.fromInt(0xFF52636A), lineHeight: 11,
             ),
           ),
         ],
@@ -231,33 +233,33 @@ class ProfilePdfExporter {
     return parts.join('\n\n');
   }
 
-  static pw.Widget _sectionTitle(String title, ShapedFont boldFont) => pw.Container(
+  static pw.Widget _sectionTitle(String title, ShapedFont boldFont, ShapedFont latinFallback) => pw.Container(
         width: double.infinity,
         margin: const pw.EdgeInsets.only(bottom: 8, top: 5),
         padding: const pw.EdgeInsets.only(bottom: 5),
         decoration: const pw.BoxDecoration(
           border: pw.Border(bottom: pw.BorderSide(color: PdfColor.fromInt(0xFF55B7A9), width: 1.2)),
         ),
-        child: PersianText(title, font: boldFont, fontSize: 13, color: const PdfColor.fromInt(0xFF173B4B)),
+        child: PersianText(title, font: boldFont, fallbackFonts: [latinFallback], fontSize: 13, color: const PdfColor.fromInt(0xFF173B4B)),
       );
 
-  static pw.Widget _summaryRow(String label, String value, ShapedFont regularFont, ShapedFont boldFont) => pw.Padding(
+  static pw.Widget _summaryRow(String label, String value, ShapedFont regularFont, ShapedFont boldFont, ShapedFont latinFallback) => pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 3),
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Expanded(child: PersianText(label, font: regularFont, fontSize: 9, color: const PdfColor.fromInt(0xFF52636A))),
-            PersianText(value, font: boldFont, fontSize: 9, color: const PdfColor.fromInt(0xFF174E59)),
+            pw.Expanded(child: PersianText(label, font: regularFont, fallbackFonts: [latinFallback], fontSize: 9, color: const PdfColor.fromInt(0xFF52636A))),
+            PersianText(value, font: boldFont, fallbackFonts: [latinFallback], fontSize: 9, color: const PdfColor.fromInt(0xFF174E59)),
           ],
         ),
       );
 
-  static pw.Widget _paragraph(String text, ShapedFont regularFont) => pw.Padding(
+  static pw.Widget _paragraph(String text, ShapedFont regularFont, ShapedFont latinFallback) => pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 8),
-        child: PersianText(text, font: regularFont, fontSize: 9, lineHeight: 12, color: const PdfColor.fromInt(0xFF52636A)),
+        child: PersianText(text, font: regularFont, fallbackFonts: [latinFallback], fontSize: 9, lineHeight: 12, color: const PdfColor.fromInt(0xFF52636A)),
       );
 
-  static pw.Widget _detailCard(String title, String value, ShapedFont regularFont, ShapedFont boldFont) => pw.Container(
+  static pw.Widget _detailCard(String title, String value, ShapedFont regularFont, ShapedFont boldFont, ShapedFont latinFallback) => pw.Container(
         width: double.infinity,
         margin: const pw.EdgeInsets.only(bottom: 7),
         padding: const pw.EdgeInsets.all(10),
@@ -268,14 +270,14 @@ class ProfilePdfExporter {
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            PersianText(title, font: boldFont, fontSize: 9, color: const PdfColor.fromInt(0xFF174E59)),
+            PersianText(title, font: boldFont, fallbackFonts: [latinFallback], fontSize: 9, color: const PdfColor.fromInt(0xFF174E59)),
             pw.SizedBox(height: 4),
-            PersianText(value, font: regularFont, fontSize: 9, lineHeight: 12, color: const PdfColor.fromInt(0xFF263B43)),
+            PersianText(value, font: regularFont, fallbackFonts: [latinFallback], fontSize: 9, lineHeight: 12, color: const PdfColor.fromInt(0xFF263B43)),
           ],
         ),
       );
 
-  static pw.Widget _assessmentCard(AssessmentSession session, ShapedFont regularFont, ShapedFont boldFont) {
+  static pw.Widget _assessmentCard(AssessmentSession session, ShapedFont regularFont, ShapedFont boldFont, ShapedFont latinFallback) {
     final title = _assessmentTitle(session.assessmentId);
     final bank = _findBank(session.assessmentId);
     final answers = session.answers;
@@ -305,13 +307,13 @@ class ProfilePdfExporter {
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          PersianText(title, font: boldFont, fontSize: 10, color: const PdfColor.fromInt(0xFF174E59)),
+          PersianText(title, font: boldFont, fallbackFonts: [latinFallback], fontSize: 10, color: const PdfColor.fromInt(0xFF174E59)),
           pw.SizedBox(height: 4),
-          PersianText('وضعیت: ' + (session.isCompleted ? 'تکمیل‌شده' : 'در حال تکمیل') + '  |  آخرین تغییر: ' + _date(session.updatedAt), font: regularFont, fontSize: 8, color: const PdfColor.fromInt(0xFF64777D)),
+          PersianText('وضعیت: ' + (session.isCompleted ? 'تکمیل‌شده' : 'در حال تکمیل') + '  |  آخرین تغییر: ' + _date(session.updatedAt), font: regularFont, fallbackFonts: [latinFallback], fontSize: 8, color: const PdfColor.fromInt(0xFF64777D)),
           if (score != null)
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 4, bottom: 4),
-              child: PersianText('نمره ثبت‌شده: ' + score + (bank == null ? '' : ' • شاخص توصیفی اکتشافی'), font: boldFont, fontSize: 8, color: const PdfColor.fromInt(0xFF174E59)),
+              child: PersianText('نمره ثبت‌شده: ' + score + (bank == null ? '' : ' • شاخص توصیفی اکتشافی'), font: boldFont, fallbackFonts: [latinFallback], fontSize: 8, color: const PdfColor.fromInt(0xFF174E59)),
             ),
           pw.SizedBox(height: 5),
           for (var index = 0; index < answers.length; index++)
@@ -324,7 +326,7 @@ class ProfilePdfExporter {
                         : answers[index]! < responseLabels.length
                             ? responseLabels[answers[index]!]
                             : 'پاسخ ثبت‌شده'),
-                font: regularFont, fontSize: 8, lineHeight: 10, color: const PdfColor.fromInt(0xFF52636A),
+                font: regularFont, fallbackFonts: [latinFallback], fontSize: 8, lineHeight: 10, color: const PdfColor.fromInt(0xFF52636A),
               ),
             ),
         ],
