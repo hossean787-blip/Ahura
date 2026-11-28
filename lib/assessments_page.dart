@@ -1141,24 +1141,31 @@ class _ScaleFlowState extends State<_ScaleFlow> with WidgetsBindingObserver {
                 SizedBox(height: compact ? 6 : 10),
                 Row(
                   children: [
-                    if (index > 0)
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          _advanceTimer?.cancel();
-                          setState(() { index--; _isAdvancing = false; });
-                        },
-                        icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                        label: const Text('بازگشت'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _deep,
-                          side: const BorderSide(color: _line),
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-                        ),
-                      )
-                    else
-                      const Text('با انتخاب پاسخ، سؤال بعدی نمایش داده می‌شود.',
-                        style: TextStyle(fontSize: 9, color: _muted)),
-                    const Spacer(),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: index > 0
+                            ? OutlinedButton.icon(
+                                onPressed: () {
+                                  _advanceTimer?.cancel();
+                                  setState(() { index--; _isAdvancing = false; });
+                                },
+                                icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                                label: const Text('بازگشت'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: _deep,
+                                  side: const BorderSide(color: _line),
+                                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                                ),
+                              )
+                            : const Text(
+                                'با انتخاب پاسخ، سؤال بعدی نمایش داده می‌شود.',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 9, color: _muted),
+                              ),
+                      ),
+                    ),
                     if (widget.scale.allowSkip)
                       TextButton(
                         onPressed: _isAdvancing ? null : () => _selectAnswer(null),
