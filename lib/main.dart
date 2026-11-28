@@ -76,6 +76,7 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int index = 0;
 
   static const pages = <Widget>[
@@ -88,7 +89,35 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(child: IndexedStack(index: index, children: pages)),
+      key: _scaffoldKey,
+      drawer: _AhuraGlobalDrawer(
+        onPrivacyTap: () {
+          final repository = ProfileRepository(storage: FlutterSecureKeyValueStore());
+          Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => profile.ProfilePrivacyPage(repository: repository),
+            ),
+          );
+        },
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            SizedBox(
+              height: 48,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: 'منوی اصلی',
+                  onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                  icon: const Icon(Icons.menu_rounded, color: AhuraColors.ink, size: 27),
+                ),
+              ),
+            ),
+            Expanded(child: IndexedStack(index: index, children: pages)),
+          ],
+        ),
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -113,6 +142,55 @@ class _MainShellState extends State<MainShell> {
       ),
     );
   }
+}
+
+class _AhuraGlobalDrawer extends StatelessWidget {
+  const _AhuraGlobalDrawer({required this.onPrivacyTap});
+
+  final VoidCallback onPrivacyTap;
+
+  @override
+  Widget build(BuildContext context) => Drawer(
+    backgroundColor: Colors.white,
+    child: SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [AhuraColors.deep, Color(0xFF287C79)],
+              ),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.spa_rounded, color: Colors.white, size: 31),
+                SizedBox(height: 12),
+                Text('فضای شخصی اهورا', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+                SizedBox(height: 4),
+                Text('دسترسی یکپارچه به تنظیمات و حریم خصوصی', style: TextStyle(color: Color(0xFFDCEEEA), fontSize: 10)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          ListTile(
+            leading: const Icon(Icons.shield_outlined, color: AhuraColors.deep),
+            title: const Text('حریم خصوصی و مدیریت اطلاعات', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
+            subtitle: const Text('مدیریت و پاک‌سازی اطلاعات پرونده', style: TextStyle(fontSize: 10, color: AhuraColors.muted)),
+            onTap: () {
+              Navigator.of(context).pop();
+              onPrivacyTap();
+            },
+          ),
+          const Divider(color: AhuraColors.line, indent: 16, endIndent: 16),
+        ],
+      ),
+    ),
+  );
 }
 
 class HomePage extends StatefulWidget {
