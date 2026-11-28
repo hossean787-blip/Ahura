@@ -61,9 +61,6 @@ class AssessmentSession {
             completionTime.isBefore(updatedAt))) {
       throw ArgumentError('Completion cannot predate the latest session update.');
     }
-    if (completedAt != null && this.answers.any((answer) => answer == null)) {
-      throw ArgumentError('A completed session cannot contain unanswered items.');
-    }
   }
 
   final String assessmentId;
