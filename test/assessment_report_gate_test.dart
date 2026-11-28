@@ -67,4 +67,25 @@ void main() {
       isNull,
     );
   });
+
+  test('a newer in-progress retry invalidates an older completed attempt', () {
+    final category = ahuraAssessmentCatalog.first;
+    final oldTime = DateTime.utc(2026, 11, 28, 10);
+    final newTime = DateTime.utc(2026, 11, 28, 11);
+    final sessions = [
+      for (final item in category.assessments) _completed(item.id),
+      AssessmentSession(
+        assessmentId: category.assessments.first.id,
+        startedAt: oldTime,
+        updatedAt: newTime,
+        answers: const [0, null, 1],
+      ),
+    ];
+
+    expect(
+      AssessmentCategoryReport.tryBuild(category: category, sessions: sessions),
+      isNull,
+    );
+  });
+
 }
