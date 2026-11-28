@@ -98,6 +98,16 @@ jobs:
           EOF
           keytool -list -keystore "$RUNNER_TEMP/ahura-signing/ahura-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
 
+      - name: Configure Gradle memory for release build
+        run: |
+          cat > android/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8
+          org.gradle.workers.max=2
+          org.gradle.parallel=false
+          org.gradle.daemon=false
+          kotlin.compiler.execution.strategy=in-process
+          EOF
+
       - name: Build signed release APK
         run: flutter build apk --release
 
