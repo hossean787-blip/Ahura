@@ -2,15 +2,41 @@ import 'assessment_catalog.dart';
 import 'assessment_exploratory_bank.dart';
 import 'assessment_additional_bank_part1.dart';
 import 'assessment_additional_bank_part2.dart';
+import 'assessment_item_expansion_base.dart';
+import 'assessment_item_expansion_part1.dart';
+import 'assessment_item_expansion_part2.dart';
 
-/// Complete active catalog. The retired general-functioning exploratory item
-/// set is excluded because the current twelve-domain plan assigns those slots
-/// to the distinct resilience pathway.
-final allAhuraExploratoryAssessments = <ExploratoryAssessment>[
-  ...ahuraExploratoryAssessments.where((item) => item.id != 'mental_health_function'),
-  ...ahuraAdditionalAssessmentsPart1,
-  ...ahuraAdditionalAssessmentsPart2,
-];
+const _itemExpansions = <String, List<String>>{
+  ...ahuraExpansionBase,
+  ...ahuraExpansionPart1,
+  ...ahuraExpansionPart2,
+};
+
+ExploratoryAssessment _expandAssessment(ExploratoryAssessment source) {
+  final additional = _itemExpansions[source.id];
+  if (additional == null || additional.length != 15) {
+    throw StateError('Assessment expansion missing or invalid for ${source.id}');
+  }
+  return ExploratoryAssessment(
+    id: source.id,
+    title: source.title,
+    categoryId: source.categoryId,
+    intro: source.intro,
+    contextGate: source.contextGate,
+    items: List<String>.unmodifiable([...source.items, ...additional]),
+    reverseScoredItemIndexes: source.reverseScoredItemIndexes,
+  );
+}
+
+/// Active question bank: 36 exploratory tracks, 33 items per track.
+/// Each main category therefore has 99 core items across its three tracks.
+final allAhuraExploratoryAssessments = List<ExploratoryAssessment>.unmodifiable([
+  ...ahuraExploratoryAssessments
+      .where((item) => item.id != 'mental_health_function')
+      .map(_expandAssessment),
+  ...ahuraAdditionalAssessmentsPart1.map(_expandAssessment),
+  ...ahuraAdditionalAssessmentsPart2.map(_expandAssessment),
+]);
 
 bool isAhuraExpandedAssessmentCatalogValid() {
   final categories = completeAssessmentCatalog;
@@ -24,7 +50,7 @@ bool isAhuraExpandedAssessmentCatalogValid() {
     final items = allAhuraExploratoryAssessments
         .where((item) => item.categoryId == category.id)
         .toList(growable: false);
-    if (items.length != 3 || items.any((item) => item.items.length != 18)) {
+    if (items.length != 3 || items.any((item) => item.items.length != 33)) {
       return false;
     }
   }
