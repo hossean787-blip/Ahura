@@ -95,9 +95,15 @@ class AssessmentResourcesPage extends StatelessWidget {
               child: Text(entry.key, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _resourceInk)),
             ),
             for (final item in entry.value)
-              Container(
+              Card(
                 margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: _resourceLine)),
+                elevation: 0,
+                color: Colors.white,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: _resourceLine),
+                ),
                 child: ExpansionTile(
                   tilePadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 3),
                   childrenPadding: const EdgeInsets.fromLTRB(13, 0, 13, 13),
