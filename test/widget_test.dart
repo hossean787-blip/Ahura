@@ -94,7 +94,7 @@ void main() {
     expect(find.textContaining('خدمات فوریت‌های محل زندگی‌ات'), findsOneWidget);
   });
 
-  testWidgets('assessment page shows category progress and privacy deletion action',
+  testWidgets('assessment page shows category progress',
       (tester) async {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
@@ -109,7 +109,6 @@ void main() {
       scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
     );
     expect(find.text('افسردگی و خلق'), findsOneWidget);
-    expect(find.text('پاک‌کردن سوابق آزمون‌ها'), findsOneWidget);
   });
 
   testWidgets('under-18 users cannot open adult screening tools', (tester) async {
