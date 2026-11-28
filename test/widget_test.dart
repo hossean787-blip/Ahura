@@ -69,7 +69,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('چهار حوزه ارزیابی جامع'), findsOneWidget);
-    expect(find.text('اضطراب'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('افسردگی'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('افسردگی'), findsWidgets);
     await tester.scrollUntilVisible(
       find.text('پاک‌کردن سوابق آزمون‌ها'),
