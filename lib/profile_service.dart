@@ -151,7 +151,7 @@ class AhuraProfile {
   }
 
   int completionPercentWithAvatar({required bool hasAvatar}) {
-    final requiredFields = profileSections.expand((section) => section.fields).where((field) => !(sectionIsPersonal(field.key) && field.key == 'gender')).toList(growable: false);
+    final requiredFields = profileSections.expand((section) => section.fields).where((field) => field.key != 'gender').toList(growable: false);
     final completedFields = requiredFields.where((field) => value(field.key).trim().isNotEmpty).length;
     final completedSections = moodEntries.isNotEmpty ? 1 : 0;
     return (((completedFields + (hasAvatar ? 1 : 0) + completedSections) / (requiredFields.length + 2)) * 100).round();
@@ -161,7 +161,6 @@ class AhuraProfile {
     const requiredKeys = ['fullName', 'birthDate', 'maritalStatus', 'education', 'occupation', 'city'];
     return hasAvatar && requiredKeys.every((key) => value(key).trim().isNotEmpty);
   }
-  bool sectionIsPersonal(String key) => profileSections.firstWhere((section) => section.fields.any((field) => field.key == key)).id == 'personal';
 
   bool isReadyForPdf({required bool hasAvatar}) {
     if (!isPersonalComplete(hasAvatar: hasAvatar) || moodEntries.isEmpty) return false;
