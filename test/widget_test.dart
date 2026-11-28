@@ -106,7 +106,7 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('افسردگی و خلق'), findsOneWidget);
+    expect(find.text('افسردگی و خلق'), findsNWidgets(2));
     await tester.scrollUntilVisible(
       find.text('پاک‌کردن سوابق آزمون‌ها'),
       350,
@@ -131,4 +131,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('سؤال ۱ از ۷'), findsNothing);
   });
+  testWidgets('assessment sources page lists references and rights status', (tester) async {
+    await tester.pumpWidget(const AhuraApp());
+    await tester.tap(find.text('آزمون‌ها'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('منابع علمی و وضعیت مجوزها'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('منابع علمی اهورا'), findsOneWidget);
+    expect(find.text('پشتوانه علمی، با ارجاع روشن'), findsOneWidget);
+    expect(find.text('اعتبارسنجی فارسی مقیاس عزت‌نفس روزنبرگ'), findsOneWidget);
+  });
+
 }
