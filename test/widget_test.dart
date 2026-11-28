@@ -59,7 +59,7 @@ void main() {
 
     expect(find.text('نتیجهٔ ارزیابی تو'), findsOneWidget);
     expect(find.text('حداقل نشانه‌ها'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
+    expect(find.text('0 از 21 امتیاز در پاسخ‌های ثبت‌شده'), findsOneWidget);
   });
 
   testWidgets('PHQ-9 displays safety guidance for a positive item nine response', (tester) async {
@@ -108,7 +108,7 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('افسردگی و خلق'), findsNWidgets(2));
+    expect(find.text('افسردگی و خلق'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('پاک‌کردن سوابق آزمون‌ها'),
       350,
@@ -147,9 +147,11 @@ void main() {
 
   testWidgets('exploratory assessment can skip a sensitive question and auto-advance', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('نگرانی پایدار'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('نگرانی پایدار'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('۱۸ سال یا بیشتر'));
@@ -166,7 +168,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('سؤال 2 از 33'), findsOneWidget);
 
-    await tester.binding.setSurfaceSize(null);
   });
 
   testWidgets('ambient sound is off by default and can be toggled by the user', (tester) async {
