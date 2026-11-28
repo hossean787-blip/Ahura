@@ -1,3 +1,7 @@
+// Flutter's current stable SDK deprecates the Material library import during its transition.
+// Keep the app on the stable Material API until the replacement package is production-ready.
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 
 void main() {
