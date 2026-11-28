@@ -95,5 +95,21 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('a restarted in-progress attempt removes completed status from progress', () async {
+      final category = ahuraAssessmentCatalog.first;
+      for (final assessment in category.assessments) {
+        await sessions.save(_session(assessment.id, complete: true, minute: 1));
+      }
+      final first = category.assessments.first;
+      await sessions.save(_session(first.id, minute: 5));
+
+      final result = await service.load();
+
+      expect(result.first.progress.completedCount, 2);
+      expect(result.first.progress.statusOf(first.id), AssessmentStatus.inProgress);
+      expect(result.first.reportAvailable, isFalse);
+    });
+
   });
 }
