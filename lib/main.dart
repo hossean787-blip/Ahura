@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'chat_page.dart' as chat;
 import 'assessments_page.dart' as assessment;
 import 'assessment_resources_page.dart' as assessment_resources;
 import 'assessment_session_store.dart';
@@ -80,11 +81,11 @@ class _MainShellState extends State<MainShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int index = 0;
 
-  static const pages = <Widget>[
-    HomePage(),
-    ChatPage(),
-    assessment.AssessmentsPage(),
-    ProfilePage(),
+  List<Widget> get pages => <Widget>[
+    HomePage(onOpenChat: () => setState(() => index = 1)),
+    const chat.ChatPage(),
+    const assessment.AssessmentsPage(),
+    const ProfilePage(),
   ];
 
   @override
@@ -210,7 +211,8 @@ class _AhuraGlobalDrawer extends StatelessWidget {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, required this.onOpenChat});
+  final VoidCallback onOpenChat;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -279,7 +281,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 4),
         const Text('اینجا لازم نیست نقش بازی کنی؛ خودت باش.', style: TextStyle(fontSize: 12, color: AhuraColors.muted)),
         const SizedBox(height: 19),
-        _HeroCard(onTap: () => _notice(context, 'اتصال گفت‌وگوی هوشمند در مرحله توسعه است.')),
+        _HeroCard(onTap: widget.onOpenChat),
         const SizedBox(height: 25),
         const Row(
           children: [
@@ -339,7 +341,7 @@ class _HomePageState extends State<HomePage> {
           title: 'حرف بزن، شنیده شو',
           subtitle: 'هر چیزی که توی ذهنته، از همین‌جا شروع کن',
           tag: 'گفت‌وگوی هوشمند',
-          onTap: () => _notice(context, 'گفت‌وگوی هوشمند در حال آماده‌سازی است.'),
+          onTap: widget.onOpenChat,
         ),
         const SizedBox(height: 10),
         Row(
@@ -543,97 +545,6 @@ class _RoundIconButton extends StatelessWidget {
     color: Colors.white,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AhuraColors.line)),
     child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14), child: SizedBox(width: 42, height: 42, child: Icon(icon, color: AhuraColors.ink, size: 21))),
-  );
-}
-
-class ChatPage extends StatefulWidget {
-  const ChatPage({super.key});
-  @override
-  State<ChatPage> createState() => _ChatPageState();
-}
-
-class _ChatPageState extends State<ChatPage> {
-  final controller = TextEditingController();
-  final suggestions = const ['این روزها مضطربم', 'می‌خوام خودم رو بهتر بشناسم', 'در رابطه‌ام چالش دارم'];
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 17, 20, 14),
-        child: Row(children: [
-          Container(width: 43, height: 43, decoration: BoxDecoration(gradient: const LinearGradient(colors: [AhuraColors.deep, AhuraColors.teal]), borderRadius: BorderRadius.circular(15)), child: Padding(padding: const EdgeInsets.all(3), child: Image.asset('ahura_sticker_thin_outline_transparent.png', fit: BoxFit.contain))),
-          const SizedBox(width: 11),
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('گفت‌وگو با اهورا', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AhuraColors.ink)),
-            Text('همراهی بدون قضاوت', style: TextStyle(fontSize: 10, color: AhuraColors.muted)),
-          ])),
-          const Icon(Icons.more_horiz_rounded, color: AhuraColors.muted),
-        ]),
-      ),
-      const Divider(height: 1, color: AhuraColors.line),
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-          children: [
-            Center(
-              child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: AhuraColors.mint, borderRadius: BorderRadius.circular(20)), child: const Text('فضای امن گفت‌وگو', style: TextStyle(fontSize: 10, color: AhuraColors.deep, fontWeight: FontWeight.w700))),
-            ),
-            const SizedBox(height: 28),
-            Center(child: Container(width: 82, height: 82, decoration: BoxDecoration(gradient: const LinearGradient(colors: [AhuraColors.deep, AhuraColors.teal]), borderRadius: BorderRadius.circular(29)), child: const Icon(Icons.spa_rounded, size: 42, color: Colors.white))),
-            const SizedBox(height: 20),
-            const Center(child: Text('من اینجام تا بشنوم', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AhuraColors.ink))),
-            const SizedBox(height: 8),
-            const Text('می‌تونی از هر چیزی شروع کنی؛ از اتفاقی که امروز افتاده تا فکری که مدت‌هاست همراهته.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.9, color: AhuraColors.muted)),
-            const SizedBox(height: 27),
-            const Text('اگر شروع کردن سخته، یکی از این‌ها رو انتخاب کن:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AhuraColors.ink)),
-            const SizedBox(height: 12),
-            ...suggestions.map((s) => Padding(
-              padding: const EdgeInsets.only(bottom: 9),
-              child: InkWell(
-                onTap: () => setState(() => controller.text = s),
-                borderRadius: BorderRadius.circular(15),
-                child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13), decoration: BoxDecoration(color: Colors.white, border: Border.all(color: AhuraColors.line), borderRadius: BorderRadius.circular(15)), child: Row(children: [Expanded(child: Text(s, style: const TextStyle(fontSize: 11, color: AhuraColors.ink))), const Icon(Icons.arrow_back_rounded, size: 15, color: AhuraColors.teal)])),
-              ),
-            )),
-            const SizedBox(height: 10),
-            const Text('اهورا جایگزین روان‌شناس یا خدمات اورژانسی نیست.', textAlign: TextAlign.center, style: TextStyle(fontSize: 9, color: AhuraColors.muted)),
-          ],
-        ),
-      ),
-      Container(
-        padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
-        decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: AhuraColors.line))),
-        child: Row(children: [
-          Expanded(child: TextField(
-            controller: controller,
-            minLines: 1,
-            maxLines: 4,
-            textInputAction: TextInputAction.newline,
-            decoration: InputDecoration(
-              hintText: 'هر چیزی دوست داری بنویس...',
-              hintStyle: const TextStyle(fontSize: 11, color: AhuraColors.muted),
-              filled: true,
-              fillColor: AhuraColors.paper,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
-            ),
-          )),
-          const SizedBox(width: 9),
-          Material(
-            color: AhuraColors.deep,
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(onTap: () => _notice(context, 'برای ارسال پیام، اتصال امن سرویس گفت‌وگوی اهورا باید تکمیل شود.'), borderRadius: BorderRadius.circular(16), child: const SizedBox(width: 47, height: 47, child: Icon(Icons.arrow_upward_rounded, color: Colors.white))),
-          ),
-        ]),
-      ),
-    ],
   );
 }
 
