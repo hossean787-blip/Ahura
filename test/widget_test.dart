@@ -118,6 +118,9 @@ void main() {
       scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
     );
     await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
+    // Secure-storage restoration has a two-second timeout. Advance fake time
+    // so the timeout is resolved before waiting for the widget to settle.
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('مناسب بزرگسالان'), findsNothing);
     expect(find.text('۱۸ سال یا بیشتر'), findsNothing);
