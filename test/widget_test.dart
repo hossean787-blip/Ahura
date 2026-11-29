@@ -30,7 +30,7 @@ void main() {
     await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('سؤال 1 از 7'), findsOneWidget);
+    expect(find.text('پرسش 1 از 7'), findsOneWidget);
     expect(find.text('سؤال بعد'), findsNothing);
     expect(
       find.descendant(of: find.byType(Scaffold).last, matching: find.byType(ListView)),
@@ -39,14 +39,14 @@ void main() {
     await tester.tap(find.text('اصلاً').last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(find.text('سؤال 2 از 7'), findsOneWidget);
+    expect(find.text('پرسش 2 از 7'), findsOneWidget);
     await tester.tap(find.text('بازگشت'));
     await tester.pumpAndSettle();
-    expect(find.text('سؤال 1 از 7'), findsOneWidget);
+    expect(find.text('پرسش 1 از 7'), findsOneWidget);
     await tester.tap(find.text('چند روز').last);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(find.text('سؤال 2 از 7'), findsOneWidget);
+    expect(find.text('پرسش 2 از 7'), findsOneWidget);
 
     for (var i = 1; i < 7; i++) {
       await tester.tap(find.text('اصلاً').last);
@@ -121,7 +121,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مناسب بزرگسالان'), findsNothing);
     expect(find.text('۱۸ سال یا بیشتر'), findsNothing);
-    expect(find.text('سؤال 1 از 7'), findsOneWidget);
+    expect(find.text('پرسش 1 از 7'), findsOneWidget);
   });
 
   testWidgets('assessment sources and rights status are available in the global menu', (tester) async {
@@ -153,7 +153,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpAndSettle();
 
-    expect(find.text('سؤال 1 از 33'), findsOneWidget);
+    expect(find.text('پرسش 1 از 33'), findsOneWidget);
     expect(find.text('بدون پاسخ'), findsOneWidget);
     expect(
       find.descendant(of: find.byType(Scaffold).last, matching: find.byType(ListView)),
@@ -162,7 +162,7 @@ void main() {
     await tester.tap(find.text('بدون پاسخ'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(find.text('سؤال 2 از 33'), findsOneWidget);
+    expect(find.text('پرسش 2 از 33'), findsOneWidget);
 
   });
 
