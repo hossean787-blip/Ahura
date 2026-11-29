@@ -499,14 +499,19 @@ class AssessmentsPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: _line),
             ),
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: _mint,
-                child: Icon(scale.safety ? Icons.favorite_outline_rounded : Icons.spa_outlined, color: _deep),
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: _mint,
+                  child: Icon(scale.safety ? Icons.favorite_outline_rounded : Icons.spa_outlined, color: _deep),
+                ),
+                title: Text(scale.title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _ink)),
+                trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 13, color: _muted),
+                onTap: () => _openScale(context, scale),
               ),
-              title: Text(scale.title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _ink)),
-              trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 13, color: _muted),
-              onTap: () => _openScale(context, scale),
             ),
           ),
       ],
