@@ -411,9 +411,13 @@ class AssessmentsPage extends StatelessWidget {
                 BoxShadow(color: Color(0x07173B4B), blurRadius: 13, offset: Offset(0, 4)),
               ],
             ),
-            child: Theme(
-              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(19),
+              clipBehavior: Clip.antiAlias,
+              child: Theme(
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
                 tilePadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 3),
                 childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                 leading: Container(
@@ -455,8 +459,15 @@ class AssessmentsPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(13),
                           border: Border.all(color: _line),
                         ),
-                        child: ListTile(
-                          dense: true,
+                        child: Material(
+                          color: const Color(0xFFF7FAF9),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(13),
+                            side: const BorderSide(color: _line),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            dense: true,
                           visualDensity: const VisualDensity(vertical: -1),
                           title: Text(
                             definition.title,
@@ -467,11 +478,13 @@ class AssessmentsPage extends StatelessWidget {
                             color: scale == null ? _muted : _deep,
                             size: 14,
                           ),
-                          onTap: scale == null ? null : () => _openScale(context, scale),
+                            onTap: scale == null ? null : () => _openScale(context, scale),
+                          ),
                         ),
                       );
                     }),
                 ],
+                ),
               ),
             ),
           ),
