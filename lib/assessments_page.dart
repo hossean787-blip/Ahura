@@ -8,7 +8,6 @@ import 'assessment_catalog.dart';
 import 'assessment_progress_service.dart';
 import 'assessment_exploratory_bank.dart';
 import 'assessment_bank.dart';
-import 'assessment_resources_page.dart';
 
 const MethodChannel _assessmentAudioChannel = MethodChannel('ir.ahura.app/assessment_audio');
 
@@ -330,255 +329,179 @@ class AssessmentsPage extends StatelessWidget {
     }
   }
 
+  Future<void> _openScale(BuildContext context, _Scale? scale) async {
+    if (scale == null) return;
+    if (scale.contextGate != null) {
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('بررسی تناسب ارزیابی'),
+          content: Text('${scale.contextGate} آیا این شرایط درباره تو صدق می‌کند؟'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('خیر')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('بله')),
+          ],
+        ),
+      );
+      if (accepted != true || !context.mounted) return;
+    }
+    if (!context.mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => _ScaleFlow(scale: scale)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scalesById = {for (final scale in _exploratoryScales) scale.id: scale};
     final categories = completeAssessmentCatalog;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(17, 18, 17, 28),
+      padding: const EdgeInsets.fromLTRB(17, 12, 17, 28),
       children: [
         Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(19),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [Color(0xFF123C50), Color(0xFF176B70), Color(0xFF55B7A9)],
+              colors: [Color(0xFF102F43), Color(0xFF155D68), Color(0xFF287C79)],
             ),
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: const [BoxShadow(color: Color(0x24173B4B), blurRadius: 22, offset: Offset(0, 10))],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                Container(
-                  width: 43, height: 43,
-                  decoration: BoxDecoration(color: Colors.white.withOpacity(.14), borderRadius: BorderRadius.circular(15)),
-                  child: const Icon(Icons.psychology_alt_rounded, color: Colors.white, size: 25),
-                ),
-                const Spacer(),
-                const Text('AHURA  •  SELF DISCOVERY', style: TextStyle(fontSize: 8, letterSpacing: 1.1, color: Color(0xFFD8F3ED), fontWeight: FontWeight.w800)),
-              ]),
-              const SizedBox(height: 17),
-              const Text('شناخت خودت، از زاویه‌های تازه',
-                style: TextStyle(fontSize: 20, height: 1.5, fontWeight: FontWeight.w900, color: Colors.white)),
-              const SizedBox(height: 7),
-              const Text('۱۲ حوزه برای شناخت بهتر تجربه‌ها، رابطه‌ها و توانمندی‌های روانی تو.',
-                style: TextStyle(fontSize: 11, height: 1.8, color: Color(0xFFE1F1EF))),
-              const SizedBox(height: 15),
-              Row(children: [
-                _heroMetric('۱۲', 'حوزه اصلی'),
-                const SizedBox(width: 20),
-                _heroMetric('۹۹', 'پرسش در هر حوزه'),
-                const SizedBox(width: 20),
-                _heroMetric('۱۸+', 'نسخه بزرگسال'),
-              ]),
+            borderRadius: BorderRadius.circular(25),
+            boxShadow: const [
+              BoxShadow(color: Color(0x24102F43), blurRadius: 22, offset: Offset(0, 10)),
             ],
           ),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(color: const Color(0xFFEAF4F2), borderRadius: BorderRadius.circular(17)),
-          child: const Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.info_outline_rounded, color: _deep, size: 19),
-              SizedBox(width: 9),
-              Expanded(child: Text(
-                'این ارزیابی‌ها برای خودشناسی و گفت‌وگوی بهتر طراحی می‌شوند، نه تشخیص بیماری. پاسخ‌دادن اختیاری است و می‌توانی هر زمان مکث کنی.',
-                style: TextStyle(fontSize: 10, height: 1.8, color: _deep),
-              )),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AssessmentResourcesPage()),
-            ),
-            icon: const Icon(Icons.menu_book_rounded, size: 17),
-            label: const Text('منابع علمی و وضعیت مجوزها'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: _deep,
-              side: const BorderSide(color: _line),
-              textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        const Text('پیشرفت من', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _ink)),
-        const SizedBox(height: 9),
-        const AssessmentProgressOverview(),
-        const SizedBox(height: 12),
-        Row(children: [
-          const Expanded(child: Text('حوزه‌های ارزیابی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _ink))),
-          Text('${categories.length} حوزه', style: const TextStyle(fontSize: 10, color: _muted)),
-        ]),
-        const SizedBox(height: 4),
-        const Text('هر حوزه سه محور مکمل دارد؛ گزارش ترکیبی پس از تکمیل مسیر مربوط فعال می‌شود.',
-          style: TextStyle(fontSize: 10, color: _muted, height: 1.8)),
-        const SizedBox(height: 10),
-        for (var categoryIndex = 0; categoryIndex < categories.length; categoryIndex++) ...[
-          Builder(builder: (context) {
-            final category = categories[categoryIndex];
-            final hue = categoryIndex % 4;
-            final accent = [const Color(0xFF397E86), const Color(0xFF6975B8), const Color(0xFFB77C68), const Color(0xFF648D78)][hue];
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(15),
+          child: Row(children: [
+            Container(
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(21),
-                border: Border.all(color: _line),
-                boxShadow: const [BoxShadow(color: Color(0x07173B4B), blurRadius: 14, offset: Offset(0, 5))],
+                color: Colors.white.withOpacity(.13),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Colors.white.withOpacity(.18)),
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Container(
-                    width: 42, height: 42,
-                    decoration: BoxDecoration(color: accent.withOpacity(.11), borderRadius: BorderRadius.circular(14)),
-                    child: Icon(_iconFor(category.iconKey), color: accent, size: 22),
+              child: const Icon(Icons.psychology_alt_rounded, color: Colors.white, size: 29),
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Text(
+                'آزمون‌های اهورا',
+                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
+              ),
+            ),
+            const Icon(Icons.auto_awesome_rounded, color: Color(0xFFBDE8DF), size: 23),
+          ]),
+        ),
+        const SizedBox(height: 20),
+        Row(children: [
+          const Expanded(
+            child: Text('حوزه‌های ارزیابی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _ink)),
+          ),
+          Text('${categories.length} حوزه', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: _muted)),
+        ]),
+        const SizedBox(height: 10),
+        for (var categoryIndex = 0; categoryIndex < categories.length; categoryIndex++)
+          Container(
+            margin: const EdgeInsets.only(bottom: 9),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(19),
+              border: Border.all(color: _line),
+              boxShadow: const [
+                BoxShadow(color: Color(0x07173B4B), blurRadius: 13, offset: Offset(0, 4)),
+              ],
+            ),
+            child: Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 3),
+                childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                leading: Container(
+                  width: 39,
+                  height: 39,
+                  decoration: BoxDecoration(
+                    color: [
+                      const Color(0xFFE6F2F0),
+                      const Color(0xFFECEBFA),
+                      const Color(0xFFF9EDE7),
+                      const Color(0xFFEAF1E9),
+                    ][categoryIndex % 4],
+                    borderRadius: BorderRadius.circular(13),
                   ),
-                  const SizedBox(width: 11),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(category.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _ink)),
-                    const SizedBox(height: 3),
-                    Text(category.description, style: const TextStyle(fontSize: 9, color: _muted, height: 1.6)),
-                  ])),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                    decoration: BoxDecoration(color: const Color(0xFFF1F5F4), borderRadius: BorderRadius.circular(20)),
-                    child: const Text('۱۸+', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: _deep)),
+                  child: Icon(
+                    _iconFor(categories[categoryIndex].iconKey),
+                    color: [
+                      const Color(0xFF397E86),
+                      const Color(0xFF6975B8),
+                      const Color(0xFFB77C68),
+                      const Color(0xFF648D78),
+                    ][categoryIndex % 4],
+                    size: 21,
                   ),
-                ]),
-                const SizedBox(height: 13),
-                for (var axisIndex = 0; axisIndex < category.assessments.length; axisIndex++) ...[
-                  Builder(builder: (context) {
-                    final definition = category.assessments[axisIndex];
-                    final scale = scalesById[definition.id];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 7),
-                      child: Material(
-                        color: const Color(0xFFF8FAF9),
-                        borderRadius: BorderRadius.circular(13),
-                        child: InkWell(
+                ),
+                title: Text(
+                  categories[categoryIndex].title,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: _ink),
+                ),
+                trailing: const Icon(Icons.keyboard_arrow_down_rounded, color: _muted, size: 23),
+                children: [
+                  for (final definition in categories[categoryIndex].assessments)
+                    Builder(builder: (context) {
+                      final scale = scalesById[definition.id];
+                      return Container(
+                        margin: const EdgeInsets.only(top: 5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7FAF9),
                           borderRadius: BorderRadius.circular(13),
-                          onTap: scale == null ? null : () async {
-                            if (scale.contextGate != null) {
-                              final ok = await showDialog<bool>(
-                                context: context,
-                                builder: (ctx) => AlertDialog(
-                                  title: const Text('بررسی تناسب ارزیابی'),
-                                  content: Text('${scale.contextGate} آیا این شرایط درباره تو صدق می‌کند؟'),
-                                  actions: [
-                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('خیر')),
-                                    FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بله')),
-                                  ],
-                                ),
-                              );
-                              if (ok != true || !context.mounted) return;
-                            }
-                            final adult = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text('مناسب بزرگسالان'),
-                                content: Text('این ارزیابی برای افراد ۱۸ سال به بالا طراحی شده است. ${scale.intro ?? ''} آیا ۱۸ سال یا بیشتر داری؟'),
-                                actions: [
-                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('زیر ۱۸ سال')),
-                                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('۱۸ سال یا بیشتر')),
-                                ],
-                              ),
-                            );
-                            if (adult == true && context.mounted) {
-                              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _ScaleFlow(scale: scale)));
-                            }
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
-                            child: Row(children: [
-                              Container(
-                                width: 24, height: 24, alignment: Alignment.center,
-                                decoration: BoxDecoration(color: accent.withOpacity(.12), borderRadius: BorderRadius.circular(8)),
-                                child: Text('${axisIndex + 1}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: accent)),
-                              ),
-                              const SizedBox(width: 9),
-                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(definition.title, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _ink)),
-                                Text(scale == null ? 'در حال تدوین پرسش‌های اختصاصی' : '${scale.items.length} سؤال • اکتشافی و غیرتشخیصی',
-                                  style: const TextStyle(fontSize: 8, color: _muted)),
-                              ])),
-                              Icon(scale == null ? Icons.lock_clock_rounded : Icons.arrow_back_ios_new_rounded,
-                                size: 13, color: scale == null ? _muted : accent),
-                            ]),
-                          ),
+                          border: Border.all(color: _line),
                         ),
-                      ),
-                    );
-                  }),
+                        child: ListTile(
+                          dense: true,
+                          visualDensity: const VisualDensity(vertical: -1),
+                          title: Text(
+                            definition.title,
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _ink),
+                          ),
+                          trailing: Icon(
+                            scale == null ? Icons.lock_clock_rounded : Icons.arrow_back_ios_new_rounded,
+                            color: scale == null ? _muted : _deep,
+                            size: 14,
+                          ),
+                          onTap: scale == null ? null : () => _openScale(context, scale),
+                        ),
+                      );
+                    }),
                 ],
-                const SizedBox(height: 2),
-                const Text('هر حوزه ۹۹ پرسش در سه محور دارد؛ گزارش ترکیبی با تکمیل هر سه محور فعال می‌شود.',
-                  style: TextStyle(fontSize: 9, color: _muted)),
-              ]),
-            );
-          }),
-        ],
-        const SizedBox(height: 6),
-        const Text('ابزارهای مقدماتی غربالگری', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _ink)),
-        const SizedBox(height: 5),
-        const Text('GAD-7 و PHQ-9 ابزارهای جداگانه‌اند و جایگزین ارزیابی جامع هر حوزه نیستند.',
-          style: TextStyle(fontSize: 9, color: _muted, height: 1.8)),
+              ),
+            ),
+          ),
+        const SizedBox(height: 15),
+        const Text('غربالگری‌های استاندارد', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _ink)),
         const SizedBox(height: 8),
         for (final scale in _scales)
-          Card(
-            color: Colors.white, elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: _line)),
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: _line),
+            ),
             child: ListTile(
-              dense: true,
-              leading: CircleAvatar(backgroundColor: _mint, child: Icon(scale.safety ? Icons.favorite_outline : Icons.spa_outlined, color: _deep)),
+              leading: CircleAvatar(
+                backgroundColor: _mint,
+                child: Icon(scale.safety ? Icons.favorite_outline_rounded : Icons.spa_outlined, color: _deep),
+              ),
               title: Text(scale.title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _ink)),
-              subtitle: Text('${scale.items.length} سؤال • غربالگری مقدماتی', style: const TextStyle(fontSize: 9, color: _muted)),
               trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 13, color: _muted),
-              onTap: () async {
-                final adult = await showDialog<bool>(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: const Text('مناسب بزرگسالان'),
-                    content: const Text('این ابزار برای افراد ۱۸ سال به بالا در نظر گرفته شده است. آیا ۱۸ سال یا بیشتر داری؟'),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('زیر ۱۸ سال')),
-                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('۱۸ سال یا بیشتر')),
-                    ],
-                  ),
-                );
-                if (adult == true && context.mounted) {
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _ScaleFlow(scale: scale)));
-                }
-              },
+              onTap: () => _openScale(context, scale),
             ),
           ),
-        const SizedBox(height: 10),
-        const Text('نسخه فارسی و شیوه ارائه دیجیتال ابزارهای استاندارد باید پیش از انتشار عمومی توسط متخصص روان‌سنجی بازبینی شود.',
-          style: TextStyle(fontSize: 9, color: _muted, height: 1.8)),
       ],
     );
   }
-
-  Widget _heroMetric(String value, String label) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
-      Text(label, style: const TextStyle(fontSize: 8, color: Color(0xFFD8F3ED))),
-    ],
-  );
 }
 
-class _AssessmentHighlight {
+class _AssessmentHighlightclass _AssessmentHighlight {
   const _AssessmentHighlight({
     required this.question,
     required this.responseLevel,
@@ -813,6 +736,7 @@ class _ScaleFlowState extends State<_ScaleFlow> with WidgetsBindingObserver {
     _restoreFinished = true;
     if (mounted) setState(() {});
     if (_hasInteracted) _saveSession(complete: finished);
+    if (!finished) unawaited(_startAmbientAudio());
   }
 
   Future<void> _saveSession({bool complete = false}) {
@@ -870,11 +794,8 @@ class _ScaleFlowState extends State<_ScaleFlow> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _toggleAmbientAudio() async {
-    if (_audioEnabled) {
-      await _stopAmbientAudio();
-      return;
-    }
+  Future<void> _startAmbientAudio({bool showError = false}) async {
+    if (_audioEnabled || finished) return;
     try {
       await _assessmentAudioChannel.invokeMethod<void>('start', {'volume': _audioVolume});
       if (!mounted) {
@@ -883,11 +804,19 @@ class _ScaleFlowState extends State<_ScaleFlow> with WidgetsBindingObserver {
       }
       setState(() => _audioEnabled = true);
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || !showError) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('پخش صدای زمینه در این دستگاه در دسترس نیست.')),
       );
     }
+  }
+
+  Future<void> _toggleAmbientAudio() async {
+    if (_audioEnabled) {
+      await _stopAmbientAudio();
+      return;
+    }
+    await _startAmbientAudio(showError: true);
   }
 
   Future<void> _stopAmbientAudio() async {
@@ -1013,215 +942,496 @@ class _ScaleFlowState extends State<_ScaleFlow> with WidgetsBindingObserver {
   Widget _question() {
     return SafeArea(
       top: false,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxHeight < 650;
-          final horizontal = compact ? 14.0 : 20.0;
-          return Padding(
-            padding: EdgeInsets.fromLTRB(horizontal, 7, horizontal, 8),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Text('سؤال ${index + 1} از ${widget.scale.items.length}',
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _deep)),
-                    const Spacer(),
-                    Text('${((index + 1) / widget.scale.items.length * 100).round()}٪',
-                      style: const TextStyle(fontSize: 10, color: _muted)),
-                  ],
+      child: LayoutBuilder(builder: (context, constraints) {
+        final compact = constraints.maxHeight < 650;
+        final progress = (index + 1) / widget.scale.items.length;
+        final horizontal = compact ? 13.0 : 19.0;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(horizontal, 7, horizontal, 8),
+          child: Column(children: [
+            Container(
+              padding: EdgeInsets.fromLTRB(15, compact ? 11 : 14, 15, compact ? 11 : 14),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [_deep, Color(0xFF287C79)],
                 ),
-                const SizedBox(height: 7),
+                borderRadius: BorderRadius.circular(19),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x1C174E59), blurRadius: 15, offset: Offset(0, 6)),
+                ],
+              ),
+              child: Column(children: [
+                Row(children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: Colors.white.withOpacity(.15), borderRadius: BorderRadius.circular(11)),
+                    child: Text(
+                      '${(index + 1).toString().padLeft(2, '0')}',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('مسیر پاسخ‌گویی', style: TextStyle(color: Color(0xFFD8EEE9), fontSize: 9)),
+                    Text(
+                      'پرسش ${index + 1} از ${widget.scale.items.length}',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                    ),
+                  ])),
+                  Text('${(progress * 100).round()}٪', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
+                ]),
+                const SizedBox(height: 11),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: LinearProgressIndicator(
-                    value: (index + 1) / widget.scale.items.length,
-                    minHeight: 5, backgroundColor: _line, color: _teal,
+                    value: progress,
+                    minHeight: 6,
+                    backgroundColor: Colors.white.withOpacity(.18),
+                    color: const Color(0xFF9FE0D2),
                   ),
                 ),
-                SizedBox(height: compact ? 8 : 13),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(widget.scale.intro ?? 'در دو هفتهٔ گذشته',
-                    maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 10, color: _muted)),
-                ),
-                SizedBox(height: compact ? 7 : 12),
-                Expanded(
-                  flex: 5,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 230),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    child: Container(
-                      key: ValueKey(index),
-                      width: double.infinity,
-                      padding: EdgeInsets.all(compact ? 14 : 19),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: _line),
-                        boxShadow: const [BoxShadow(color: Color(0x0B173B4B), blurRadius: 18, offset: Offset(0, 7))],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 34, height: 4,
-                            decoration: BoxDecoration(color: _teal, borderRadius: BorderRadius.circular(8)),
-                          ),
-                          SizedBox(height: compact ? 9 : 15),
-                          Expanded(
-                            child: Center(
-                              child: SingleChildScrollView(
-                                physics: const NeverScrollableScrollPhysics(),
-                                child: Text(widget.scale.items[index],
-                                  textAlign: TextAlign.right,
-                                  style: TextStyle(
-                                    fontSize: compact ? 14 : 17,
-                                    height: 1.65,
-                                    fontWeight: FontWeight.w800,
-                                    color: _ink,
-                                  )),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: compact ? 5 : 9),
-                          const Text('کدام گزینه به تجربه تو نزدیک‌تر است؟',
-                            style: TextStyle(fontSize: 10, color: _muted)),
-                        ],
-                      ),
+              ]),
+            ),
+            SizedBox(height: compact ? 9 : 13),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                widget.scale.intro ?? 'در دو هفتهٔ گذشته',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10, color: _muted, fontWeight: FontWeight.w600),
+              ),
+            ),
+            SizedBox(height: compact ? 7 : 11),
+            Expanded(
+              flex: 5,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 260),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                child: Container(
+                  key: ValueKey(index),
+                  width: double.infinity,
+                  padding: EdgeInsets.all(compact ? 15 : 21),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [Colors.white, Color(0xFFF0F7F5)],
                     ),
+                    borderRadius: BorderRadius.circular(23),
+                    border: Border.all(color: const Color(0xFFDCEAE6)),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x0C173B4B), blurRadius: 20, offset: Offset(0, 7)),
+                    ],
                   ),
-                ),
-                SizedBox(height: compact ? 8 : 12),
-                Expanded(
-                  flex: 6,
-                  child: Column(
-                    children: [
-                      for (var option = 0; option < widget.scale.choices.length; option++)
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(bottom: option == widget.scale.choices.length - 1 ? 0 : (compact ? 5 : 7)),
-                            child: Material(
-                              color: answers[index] == option ? _mint : Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              child: InkWell(
-                                onTap: _isAdvancing ? null : () => _selectAnswer(option),
-                                borderRadius: BorderRadius.circular(14),
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 4 : 7),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: answers[index] == option ? _teal : _line,
-                                      width: answers[index] == option ? 1.5 : 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(answers[index] == option ? Icons.radio_button_checked : Icons.radio_button_off,
-                                        color: answers[index] == option ? _deep : _muted, size: 18),
-                                      const SizedBox(width: 10),
-                                      Expanded(child: Text(widget.scale.choices[option],
-                                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: _ink))),
-                                      if (answers[index] == option)
-                                        const Icon(Icons.check_circle_rounded, color: _teal, size: 17),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Container(
+                        width: 31,
+                        height: 4,
+                        decoration: BoxDecoration(color: _teal, borderRadius: BorderRadius.circular(9)),
+                      ),
+                      const Spacer(),
+                      const Icon(Icons.auto_awesome_rounded, color: Color(0xFF7DAFA5), size: 18),
+                    ]),
+                    const Spacer(),
+                    Expanded(
+                      flex: 5,
+                      child: Center(
+                        child: SingleChildScrollView(
+                          child: Text(
+                            widget.scale.items[index],
+                            textAlign: TextAlign.right,
+                            style: TextStyle(
+                              fontSize: compact ? 15 : 18,
+                              height: 1.8,
+                              fontWeight: FontWeight.w900,
+                              color: _ink,
                             ),
                           ),
                         ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: compact ? 6 : 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: index > 0
-                            ? OutlinedButton.icon(
-                                onPressed: () {
-                                  _advanceTimer?.cancel();
-                                  setState(() { index--; _isAdvancing = false; });
-                                },
-                                icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                                label: const Text('بازگشت'),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: _deep,
-                                  side: const BorderSide(color: _line),
-                                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-                                ),
-                              )
-                            : const Text(
-                                'با انتخاب پاسخ، سؤال بعدی نمایش داده می‌شود.',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 9, color: _muted),
-                              ),
                       ),
                     ),
-                    if (widget.scale.allowSkip)
-                      TextButton(
-                        onPressed: _isAdvancing ? null : () => _selectAnswer(null),
-                        style: TextButton.styleFrom(foregroundColor: _muted, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6)),
-                        child: const Text('بدون پاسخ', style: TextStyle(fontSize: 9)),
-                      ),
-                    if (_isAdvancing)
-                      const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: _teal)),
-                    const SizedBox(width: 7),
-                    const Text('ذخیره خودکار', style: TextStyle(fontSize: 9, color: _muted)),
-                  ],
+                    const Spacer(),
+                    const Text(
+                      'کدام گزینه به تجربه تو نزدیک‌تر است؟',
+                      style: TextStyle(fontSize: 10, color: _muted, fontWeight: FontWeight.w600),
+                    ),
+                  ]),
                 ),
-              ],
+              ),
             ),
-          );
-        },
-      ),
+            SizedBox(height: compact ? 8 : 11),
+            Expanded(
+              flex: 6,
+              child: Column(children: [
+                for (var option = 0; option < widget.scale.choices.length; option++)
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        bottom: option == widget.scale.choices.length - 1 ? 0 : (compact ? 5 : 7),
+                      ),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        decoration: BoxDecoration(
+                          color: answers[index] == option ? const Color(0xFFE2F3EE) : Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: answers[index] == option ? _teal : _line,
+                            width: answers[index] == option ? 1.6 : 1,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x06173B4B), blurRadius: 8, offset: Offset(0, 3)),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(15),
+                          child: InkWell(
+                            onTap: _isAdvancing ? null : () => _selectAnswer(option),
+                            borderRadius: BorderRadius.circular(15),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 13, vertical: compact ? 3 : 6),
+                              child: Row(children: [
+                                Container(
+                                  width: 27,
+                                  height: 27,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: answers[index] == option ? _deep : const Color(0xFFF0F4F3),
+                                    borderRadius: BorderRadius.circular(9),
+                                  ),
+                                  child: answers[index] == option
+                                      ? const Icon(Icons.check_rounded, color: Colors.white, size: 17)
+                                      : Text(
+                                          '${option + 1}',
+                                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: _muted),
+                                        ),
+                                ),
+                                const SizedBox(width: 11),
+                                Expanded(
+                                  child: Text(
+                                    widget.scale.choices[option],
+                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _ink),
+                                  ),
+                                ),
+                                if (answers[index] == option)
+                                  const Icon(Icons.check_circle_rounded, color: _teal, size: 18),
+                              ]),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+            SizedBox(height: compact ? 6 : 9),
+            Row(children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: index > 0
+                      ? OutlinedButton.icon(
+                          onPressed: () {
+                            _advanceTimer?.cancel();
+                            setState(() {
+                              index--;
+                              _isAdvancing = false;
+                            });
+                          },
+                          icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                          label: const Text('بازگشت'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _deep,
+                            side: const BorderSide(color: _line),
+                            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                          ),
+                        )
+                      : const Text(
+                          'با انتخاب پاسخ، پرسش بعدی نمایش داده می‌شود.',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 9, color: _muted),
+                        ),
+                ),
+              ),
+              if (widget.scale.allowSkip)
+                TextButton(
+                  onPressed: _isAdvancing ? null : () => _selectAnswer(null),
+                  style: TextButton.styleFrom(foregroundColor: _muted, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6)),
+                  child: const Text('بدون پاسخ', style: TextStyle(fontSize: 9)),
+                ),
+              if (_isAdvancing)
+                const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: _teal)),
+              const SizedBox(width: 7),
+              const Text('ذخیره خودکار', style: TextStyle(fontSize: 9, color: _muted)),
+            ]),
+          ]),
+        );
+      }),
     );
   }
 
-  Widget _result(){
-    final safety=widget.scale.safety&&(answers.last??0)>0;
-    return ListView(padding:const EdgeInsets.fromLTRB(20,18,20,30),children:[
-      Container(padding:const EdgeInsets.all(22),decoration:BoxDecoration(gradient:const LinearGradient(colors:[_deep,Color(0xFF317E7A)]),borderRadius:BorderRadius.circular(24)),child:Column(children:[
-        const Icon(Icons.insights_rounded,color:Colors.white,size:32),
-        const SizedBox(height:10),
-        const Text('نتیجهٔ ارزیابی تو',style:TextStyle(fontSize:17,fontWeight:FontWeight.w800,color:Colors.white)),
-        const SizedBox(height:10),
-        Text(score.toString(),style:const TextStyle(fontSize:42,fontWeight:FontWeight.w900,color:Colors.white)),
-        Text('از '+maximumScore.toString()+' امتیاز در پاسخ‌های ثبت‌شده',style:const TextStyle(fontSize:10,color:Color(0xFFDCEEEA))),
-      ])),
-      if (answeredCount < widget.scale.items.length) ...[
-        const SizedBox(height: 10),
-        Text('پاسخ داده‌شده: $answeredCount از ${widget.scale.items.length} سؤال. موارد بی‌پاسخ در محاسبه امتیاز وارد نشده‌اند.', style: const TextStyle(fontSize: 10, height: 1.8, color: _muted)),
+  Widget _resultPanel({required String title, required Widget child}) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: _line),
+        boxShadow: const [
+          BoxShadow(color: Color(0x07173B4B), blurRadius: 13, offset: Offset(0, 4)),
+        ],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _deep)),
+        const SizedBox(height: 9),
+        child,
+      ]),
+    );
+  }
+
+  Widget _result() {
+    final safety = widget.scale.safety && (answers.last ?? 0) > 0;
+    final exploratory = widget.scale.allowSkip;
+    final rankedItems = List<int>.generate(answers.length, (index) => index)
+        .where((index) => answers[index] != null)
+        .toList()
+      ..sort((a, b) => answers[b]!.compareTo(answers[a]!));
+    final choiceCounts = List<int>.generate(
+      widget.scale.choices.length,
+      (option) => answers.where((answer) => answer == option).length,
+    );
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(17, 16, 17, 30),
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 21),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [_deep, Color(0xFF236F70), Color(0xFF3B8F83)],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: const [
+              BoxShadow(color: Color(0x24174E59), blurRadius: 20, offset: Offset(0, 8)),
+            ],
+          ),
+          child: Column(children: [
+            Container(
+              width: 47,
+              height: 47,
+              decoration: BoxDecoration(color: Colors.white.withOpacity(.14), borderRadius: BorderRadius.circular(16)),
+              child: const Icon(Icons.insights_rounded, color: Colors.white, size: 26),
+            ),
+            const SizedBox(height: 10),
+            const Text('نتیجهٔ ارزیابی تو', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
+            const SizedBox(height: 8),
+            Text(score.toString(), style: const TextStyle(fontSize: 43, height: 1.1, fontWeight: FontWeight.w900, color: Colors.white)),
+            const SizedBox(height: 4),
+            Text(
+              exploratory ? 'شاخص توصیفی پاسخ‌ها • از $maximumScore' : 'از $maximumScore امتیاز',
+              style: const TextStyle(fontSize: 10, color: Color(0xFFDCEEEA)),
+            ),
+            const SizedBox(height: 13),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+              decoration: BoxDecoration(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(30)),
+              child: Text(
+                '$answeredCount از ${widget.scale.items.length} پرسش پاسخ داده شده',
+                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white),
+              ),
+            ),
+          ]),
+        ),
+        if (answeredCount < widget.scale.items.length) ...[
+          const SizedBox(height: 11),
+          _resultPanel(
+            title: 'پاسخ‌های ثبت‌شده',
+            child: Text(
+              'به $answeredCount پرسش از ${widget.scale.items.length} پرسش پاسخ داده‌ای. موارد بی‌پاسخ در محاسبه شاخص وارد نشده‌اند؛ بنابراین این گزارش فقط بر پایه پاسخ‌های موجود تنظیم شده است.',
+              style: const TextStyle(fontSize: 10, height: 1.9, color: _ink),
+            ),
+          ),
+        ],
+        if (exploratory) ...[
+          _resultPanel(
+            title: 'ترکیب پاسخ‌ها',
+            child: Column(children: [
+              for (var option = 0; option < widget.scale.choices.length; option++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(children: [
+                    Expanded(
+                      flex: 4,
+                      child: Text(widget.scale.choices[option], style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: _ink)),
+                    ),
+                    Expanded(
+                      flex: 5,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: LinearProgressIndicator(
+                          value: answeredCount == 0 ? 0 : choiceCounts[option] / answeredCount,
+                          minHeight: 7,
+                          backgroundColor: _line,
+                          color: _teal,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 24,
+                      child: Text(
+                        '${choiceCounts[option]}',
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: _deep),
+                      ),
+                    ),
+                  ]),
+                ),
+            ]),
+          ),
+          if (rankedItems.isNotEmpty)
+            _resultPanel(
+              title: 'پاسخ‌های پررنگ‌تر',
+              child: Column(children: [
+                for (final itemIndex in rankedItems.take(3))
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 9),
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(color: const Color(0xFFF5F9F7), borderRadius: BorderRadius.circular(13)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(
+                        widget.scale.items[itemIndex],
+                        style: const TextStyle(fontSize: 10, height: 1.8, fontWeight: FontWeight.w700, color: _ink),
+                      ),
+                      const SizedBox(height: 5),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          widget.scale.choices[answers[itemIndex]!],
+                          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: _deep),
+                        ),
+                      ),
+                    ]),
+                  ),
+              ]),
+            ),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: _line),
+            ),
+            child: Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(horizontal: 15),
+                title: const Text('مرور همه پاسخ‌ها', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: _deep)),
+                children: [
+                  for (var itemIndex = 0; itemIndex < answers.length; itemIndex++)
+                    ListTile(
+                      dense: true,
+                      title: Text(
+                        '${itemIndex + 1}. ${widget.scale.items[itemIndex]}',
+                        style: const TextStyle(fontSize: 9, height: 1.7, color: _ink),
+                      ),
+                      subtitle: Text(
+                        answers[itemIndex] == null ? 'بدون پاسخ' : widget.scale.choices[answers[itemIndex]!],
+                        style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: _deep),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _resultPanel(
+            title: 'برای تأمل بیشتر',
+            child: const Text(
+              'به پاسخ‌هایی که بیشتر با تجربه‌ات هماهنگ بودند فکر کن: این تجربه‌ها معمولاً در چه موقعیت‌هایی پررنگ می‌شوند؟ چه چیزی آن‌ها را تشدید یا آرام‌تر می‌کند؟ چه حمایت یا تغییری می‌تواند در روزهای آینده مفید باشد؟',
+              style: TextStyle(fontSize: 10, height: 1.9, color: _ink),
+            ),
+          ),
+          _resultPanel(
+            title: 'درباره این گزارش',
+            child: Text(band.note, style: const TextStyle(fontSize: 10, height: 1.9, color: _ink)),
+          ),
+        ] else
+          _resultPanel(
+            title: band.title,
+            child: Text(band.note, style: const TextStyle(fontSize: 11, height: 1.9, color: _ink)),
+          ),
+        if (safety) ...[
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF0EB),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFF2C6B6)),
+            ),
+            child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('مهم: پاسخ تو نیازمند توجه و حمایت است', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF8E3827))),
+              SizedBox(height: 7),
+              Text(
+                'این پاسخ به‌تنهایی به معنی قصد یا خطر فوری نیست؛ اما مهم است تنها با این احساس نمانی. اگر همین حالا احتمال می‌دهی به خودت آسیب بزنی یا در خطر فوری هستی، به اورژانس محل زندگی‌ات مراجعه کن یا با خدمات فوریت‌های محلی تماس بگیر و از یک فرد قابل اعتماد بخواه کنارت بماند. برای بررسی این افکار، هرچه زودتر با متخصص سلامت روان صحبت کن.',
+                style: TextStyle(fontSize: 11, height: 1.9, color: Color(0xFF71382E)),
+              ),
+            ]),
+          ),
+        ],
+        const SizedBox(height: 13),
+        Text(
+          exploratory
+              ? 'این گزارش توصیفی و مبتنی بر پاسخ‌های همین نوبت است؛ ابزار تشخیصی یا مقیاس شدت بالینی نیست. پرسش‌نامه‌های اختصاصی اهورا برای استفاده بالینی نیازمند بررسی روان‌سنجی مستقل هستند.'
+              : 'این نتیجه تشخیص پزشکی یا روان‌شناختی نیست و به‌تنهایی برای تصمیم‌گیری درمانی کافی نیست. اگر علائم ادامه دارند یا زندگی روزمره‌ات را مختل کرده‌اند، با روان‌شناس یا روان‌پزشک مشورت کن.',
+          style: const TextStyle(fontSize: 9, height: 1.9, color: _muted),
+        ),
+        const SizedBox(height: 18),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(),
+          style: FilledButton.styleFrom(
+            backgroundColor: _deep,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          child: const Text('بازگشت به آزمون‌ها'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: () {
+            setState(() {
+              answers.fillRange(0, answers.length, null);
+              index = 0;
+              finished = false;
+              _startedAt = DateTime.now();
+              _hasInteracted = true;
+            });
+            _saveSession();
+            unawaited(_startAmbientAudio());
+          },
+          style: OutlinedButton.styleFrom(
+            foregroundColor: _deep,
+            side: const BorderSide(color: _line),
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          child: const Text('انجام دوباره آزمون'),
+        ),
       ],
-      const SizedBox(height:16),
-      Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(20)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(band.title,style:const TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:_deep)),
-        const SizedBox(height:8),
-        Text(band.note,style:const TextStyle(fontSize:12,height:1.9,color:_ink)),
-      ])),
-      if(safety)...[
-        const SizedBox(height:14),
-        Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFFFFF0EB),borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFF2C6B6))),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text('مهم: پاسخ تو نیازمند توجه و حمایت است',style:TextStyle(fontSize:13,fontWeight:FontWeight.w900,color:Color(0xFF8E3827))),
-          SizedBox(height:7),
-          Text('این پاسخ به‌تنهایی به معنی قصد یا خطر فوری نیست؛ اما مهم است تنها با این احساس نمانی. اگر همین حالا احتمال می‌دهی به خودت آسیب بزنی یا در خطر فوری هستی، به اورژانس محل زندگی‌ات مراجعه کن یا با خدمات فوریت‌های محلی تماس بگیر و از یک فرد قابل اعتماد بخواه کنارت بماند. برای بررسی این افکار، هرچه زودتر با متخصص سلامت روان صحبت کن.',style:TextStyle(fontSize:11,height:1.9,color:Color(0xFF71382E))),
-        ])),
-      ],
-      const SizedBox(height:14),
-      const Text('این نتیجه تشخیص پزشکی یا روان‌شناختی نیست و به‌تنهایی برای تصمیم‌گیری درمانی کافی نیست. اگر علائم ادامه دارند یا زندگی روزمره‌ات را مختل کرده‌اند، با روان‌شناس یا روان‌پزشک مشورت کن.',style:TextStyle(fontSize:10,height:1.9,color:_muted)),
-      const SizedBox(height:20),
-      FilledButton(onPressed:()=>Navigator.of(context).pop(),style:FilledButton.styleFrom(backgroundColor:_deep,foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:14)),child:const Text('بازگشت به آزمون‌ها')),
-      const SizedBox(height:9),
-      OutlinedButton(onPressed:(){setState((){answers.fillRange(0,answers.length,null);index=0;finished=false;_startedAt=DateTime.now();_hasInteracted=true;});_saveSession();},child:const Text('انجام دوباره آزمون')),
-    ]);
+    );
   }
 
   Future<void> _showSafety() async {
