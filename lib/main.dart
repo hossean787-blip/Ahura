@@ -186,6 +186,21 @@ class _AhuraGlobalDrawer extends StatelessWidget {
               onPrivacyTap();
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.menu_book_rounded, color: AhuraColors.deep),
+            title: const Text(
+              'منابع علمی و وضعیت مجوزها',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AhuraColors.ink),
+            ),
+            onTap: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => const assessment.AssessmentResourcesPage(),
+                ),
+              );
+            },
+          ),
           const Divider(color: AhuraColors.line, indent: 16, endIndent: 16),
         ],
       ),
