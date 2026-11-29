@@ -29,8 +29,6 @@ void main() {
     expect(find.text('ارزیابی اضطراب (GAD-7)'), findsOneWidget);
     await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('۱۸ سال یا بیشتر'));
-    await tester.pumpAndSettle();
 
     expect(find.text('سؤال 1 از 7'), findsOneWidget);
     expect(find.text('سؤال بعد'), findsNothing);
@@ -72,8 +70,6 @@ void main() {
     );
     await tester.tap(find.text('ارزیابی خلق (PHQ-9)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('۱۸ سال یا بیشتر'));
-    await tester.pumpAndSettle();
 
     for (var i = 0; i < 9; i++) {
       await tester.tap(find.text(i == 8 ? 'چند روز' : 'اصلاً').last);
@@ -94,24 +90,25 @@ void main() {
     expect(find.textContaining('خدمات فوریت‌های محل زندگی‌ات'), findsOneWidget);
   });
 
-  testWidgets('assessment page shows category progress',
-      (tester) async {
+  testWidgets('assessment page shows clean category cards and related tests', (tester) async {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
-
+    expect(find.text('آزمون‌های اهورا'), findsOneWidget);
     expect(find.text('حوزه‌های ارزیابی'), findsOneWidget);
-    expect(find.text('۱۲'), findsOneWidget);
-    expect(find.text('حوزه اصلی'), findsOneWidget);
+    expect(find.text('پیشرفت من'), findsNothing);
+    expect(find.text('۱۸+'), findsNothing);
     await tester.scrollUntilVisible(
-      find.text('افسردگی و خلق'),
-      300,
+      find.text('اضطراب و ترس'),
+      350,
       scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first,
     );
-    expect(find.text('افسردگی و خلق'), findsOneWidget);
+    await tester.tap(find.text('اضطراب و ترس'));
+    await tester.pumpAndSettle();
+    expect(find.text('نگرانی پایدار'), findsOneWidget);
   });
 
-  testWidgets('under-18 users cannot open adult screening tools', (tester) async {
+  testWidgets('assessment tools open without an age confirmation gate', (tester) async {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
@@ -122,18 +119,19 @@ void main() {
     );
     await tester.tap(find.text('ارزیابی اضطراب (GAD-7)'));
     await tester.pumpAndSettle();
-    expect(find.text('مناسب بزرگسالان'), findsOneWidget);
-    await tester.tap(find.text('زیر ۱۸ سال'));
-    await tester.pumpAndSettle();
-    expect(find.text('سؤال ۱ از ۷'), findsNothing);
+    expect(find.text('مناسب بزرگسالان'), findsNothing);
+    expect(find.text('۱۸ سال یا بیشتر'), findsNothing);
+    expect(find.text('سؤال 1 از 7'), findsOneWidget);
   });
-  testWidgets('assessment sources page lists references and rights status', (tester) async {
+
+  testWidgets('assessment sources page lists references and rights status',  testWidgets('assessment sources and rights status are available in the global menu', (tester) async {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('منوی اصلی'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('منابع علمی و وضعیت مجوزها'));
     await tester.pumpAndSettle();
-
     expect(find.text('منابع علمی اهورا'), findsOneWidget);
     expect(find.text('پشتوانه علمی، با ارجاع روشن'), findsOneWidget);
     expect(find.text('اعتبارسنجی فارسی GAD-7'), findsOneWidget);
@@ -143,10 +141,11 @@ void main() {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('اضطراب و ترس'), 300, scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first);
+    await tester.tap(find.text('اضطراب و ترس'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('نگرانی پایدار'), 300, scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first);
     await tester.tap(find.text('نگرانی پایدار'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('۱۸ سال یا بیشتر'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
@@ -167,7 +166,7 @@ void main() {
 
   });
 
-  testWidgets('ambient sound is off by default and can be toggled by the user', (tester) async {
+  testWidgets('ambient sound starts by default and can be turned off', (tester) async {
     const channel = MethodChannel('ir.ahura.app/assessment_audio');
     final calls = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
@@ -175,27 +174,21 @@ void main() {
       return null;
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
-
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('اضطراب و ترس'), 300, scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first);
+    await tester.tap(find.text('اضطراب و ترس'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('نگرانی پایدار'), 300, scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first);
     await tester.tap(find.text('نگرانی پایدار'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('۱۸ سال یا بیشتر'));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
-
-    expect(calls, isEmpty);
-    await tester.tap(find.byTooltip('پخش صدای آرام'));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
     expect(calls, contains('start'));
+    expect(find.byTooltip('خاموش‌کردن صدای آرام'), findsOneWidget);
     await tester.tap(find.byTooltip('خاموش‌کردن صدای آرام'));
     await tester.pumpAndSettle();
     expect(calls, contains('stop'));
   });
-
 }
-
-
