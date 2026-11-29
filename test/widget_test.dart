@@ -124,7 +124,7 @@ void main() {
     expect(find.text('سؤال 1 از 7'), findsOneWidget);
   });
 
-  testWidgets('assessment sources page lists references and rights status',  testWidgets('assessment sources and rights status are available in the global menu', (tester) async {
+  testWidgets('assessment sources and rights status are available in the global menu', (tester) async {
     await tester.pumpWidget(const AhuraApp());
     await tester.tap(find.text('آزمون‌ها'));
     await tester.pumpAndSettle();
