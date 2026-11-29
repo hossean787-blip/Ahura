@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'assessments_page.dart' as assessment;
+import 'assessment_resources_page.dart' as assessment_resources;
 import 'assessment_session_store.dart';
 import 'profile_service.dart';
 import 'profile_page.dart' as profile;
@@ -196,7 +197,7 @@ class _AhuraGlobalDrawer extends StatelessWidget {
               Navigator.of(context).pop();
               Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
-                  builder: (_) => const assessment.AssessmentResourcesPage(),
+                  builder: (_) => const assessment_resources.AssessmentResourcesPage(),
                 ),
               );
             },
