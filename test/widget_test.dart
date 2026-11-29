@@ -183,7 +183,9 @@ void main() {
     await tester.scrollUntilVisible(find.text('نگرانی پایدار'), 300, scrollable: find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first);
     await tester.tap(find.text('نگرانی پایدار'));
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(milliseconds: 100));
+    // Secure storage may complete asynchronously (or hit its bounded
+    // restore timeout in the widget environment) before ambient audio starts.
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(calls, contains('start'));
     expect(find.byTooltip('خاموش‌کردن صدای آرام'), findsOneWidget);
