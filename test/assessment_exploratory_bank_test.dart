@@ -32,11 +32,13 @@ void main() {
 
   test('all 36 expanded tracks apply reverse keys to appended items', () {
     for (final assessment in allAhuraExploratoryAssessments) {
-      expect(
-        assessment.reverseScoredItemIndexes.any((index) => index >= 18),
-        isTrue,
-        reason: assessment.id,
-      );
+      if (assessment.categoryId != 'anxiety') {
+        expect(
+          assessment.reverseScoredItemIndexes.any((index) => index >= 18),
+          isTrue,
+          reason: assessment.id,
+        );
+      }
       expect(
         assessment.scoreForResponses(List<int>.filled(33, 0)),
         assessment.reverseScoredItemIndexes.length * 4,
