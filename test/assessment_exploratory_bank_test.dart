@@ -52,6 +52,19 @@ void main() {
     }
   });
 
+  test('every catalog track resolves to exactly one playable bank', () {
+    for (final category in completeAssessmentCatalog) {
+      for (final definition in category.assessments) {
+        final matches = allAhuraExploratoryAssessments
+            .where((assessment) => assessment.id == definition.id)
+            .toList(growable: false);
+        expect(matches, hasLength(1), reason: definition.id);
+        expect(matches.single.categoryId, category.id, reason: definition.id);
+        expect(matches.single.items, hasLength(33), reason: definition.id);
+      }
+    }
+  });
+
   test('each assessment has eighteen non-empty original prompts', () {
     for (final assessment in ahuraExploratoryAssessments) {
       expect(assessment.items, hasLength(18), reason: assessment.id);
