@@ -501,7 +501,7 @@ class AssessmentsPage extends StatelessWidget {
   }
 }
 
-class _AssessmentHighlightclass _AssessmentHighlight {
+class _AssessmentHighlight {
   const _AssessmentHighlight({
     required this.question,
     required this.responseLevel,
