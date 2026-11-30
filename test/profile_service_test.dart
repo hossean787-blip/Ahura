@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ahura/assessment_session_store.dart';
 import 'package:ahura/profile_service.dart';
@@ -187,5 +190,14 @@ void main() {
       }),
       throwsFormatException,
     );
+  });
+
+  test('shared JSON fixture matches the profile contract used by Python tooling', () {
+    final fixture = File('test/fixtures/flutter_profile_v1.json');
+    final decoded = jsonDecode(fixture.readAsStringSync()) as Map<String, dynamic>;
+    final profile = AhuraProfile.fromJson(decoded);
+    expect(profile.value('fullName'), 'کاربر آزمایشی');
+    expect(profile.moodEntries.single.note, 'یادداشت خصوصی حال روزانه');
+    expect(profile.toJson()['schemaVersion'], 1);
   });
 }
