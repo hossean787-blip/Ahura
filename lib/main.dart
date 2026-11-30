@@ -5,6 +5,7 @@ import 'assessments_page.dart' as assessment;
 import 'assessment_session_store.dart';
 import 'profile_service.dart';
 import 'profile_page.dart' as profile;
+import 'chat/chat_page.dart' as chat;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -80,7 +81,7 @@ class _MainShellState extends State<MainShell> {
 
   static const pages = <Widget>[
     HomePage(),
-    ChatPage(),
+    chat.AhuraChatPage(),
     assessment.AssessmentsPage(),
     ProfilePage(),
   ];
