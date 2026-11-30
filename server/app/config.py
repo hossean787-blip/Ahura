@@ -13,5 +13,5 @@ class Settings:
     rate_limit_per_minute: int = int(os.getenv('RATE_LIMIT_PER_MINUTE', '20'))
 
 settings = Settings()
-if settings.env == 'production' and (len(settings.session_secret) < 32 or settings.session_secret.startswith('CHANGE-ME')):
-    raise RuntimeError('AHURA_SESSION_SECRET must be a strong, unique secret in production.')
+if len(settings.session_secret.encode('utf-8')) < 32 or settings.session_secret.startswith('CHANGE-ME'):
+    raise RuntimeError('Set AHURA_SESSION_SECRET to a unique random value of at least 32 bytes before starting the API.')
