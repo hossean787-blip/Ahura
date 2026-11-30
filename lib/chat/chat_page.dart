@@ -24,8 +24,9 @@ class _AhuraChatPageState extends State<AhuraChatPage> {
   static const _apiBaseUrl = String.fromEnvironment('AHURA_API_BASE_URL');
   final _input = TextEditingController();
   final _scroll = ScrollController();
-  final _history = ChatHistoryRepository(storage: FlutterSecureKeyValueStore());
-  late final AhuraApiChatClient _client = AhuraApiChatClient(baseUrl: _apiBaseUrl);
+  final _secureStore = FlutterSecureKeyValueStore();
+  late final ChatHistoryRepository _history = ChatHistoryRepository(storage: _secureStore);
+  late final AhuraApiChatClient _client = AhuraApiChatClient(baseUrl: _apiBaseUrl, storage: _secureStore);
   List<ChatMessage> _messages = [];
   bool _loading = true;
   bool _sending = false;
