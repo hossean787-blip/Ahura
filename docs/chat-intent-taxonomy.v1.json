@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "locale": "fa-IR",
+  "note": "Intent routing taxonomy; categories are not diagnoses.",
+  "intents": [
+    {
+      "id": "emotional_support",
+      "label_fa": "حمایت عاطفی",
+      "priority": "high",
+      "flow": [
+        "reflect",
+        "clarify",
+        "validate",
+        "one_small_step"
+      ]
+    },
+    {
+      "id": "psychoeducation",
+      "label_fa": "آموزش روان‌شناختی",
+      "priority": "normal",
+      "flow": [
+        "clarify_topic",
+        "retrieve_evidence",
+        "explain",
+        "check_understanding"
+      ]
+    },
+    {
+      "id": "skills_practice",
+      "label_fa": "تمرین مهارت",
+      "priority": "normal",
+      "flow": [
+        "define_goal",
+        "choose_skill",
+        "guided_practice",
+        "review"
+      ]
+    },
+    {
+      "id": "relationships_family",
+      "label_fa": "روابط و خانواده",
+      "priority": "normal",
+      "flow": [
+        "clarify_context",
+        "map_perspectives",
+        "identify_needs",
+        "safe_options"
+      ]
+    },
+    {
+      "id": "parenting_child_adolescent",
+      "label_fa": "والدگری، کودک و نوجوان",
+      "priority": "high",
+      "flow": [
+        "clarify_age_band",
+        "clarify_role",
+        "developmental_context",
+        "caregiver_guidance",
+        "refer_when_needed"
+      ]
+    },
+    {
+      "id": "mood_anxiety_stress",
+      "label_fa": "خلق، اضطراب و استرس",
+      "priority": "high",
+      "flow": [
+        "clarify_duration_impact",
+        "reflect",
+        "screen_risk_if_indicated",
+        "coping_options",
+        "professional_support_if_needed"
+      ]
+    },
+    {
+      "id": "grief_adjustment",
+      "label_fa": "سوگ و سازگاری",
+      "priority": "normal",
+      "flow": [
+        "reflect_loss_or_change",
+        "clarify_support",
+        "normalize_without_minimizing",
+        "small_step"
+      ]
+    },
+    {
+      "id": "sleep_habits",
+      "label_fa": "خواب و عادت‌ها",
+      "priority": "normal",
+      "flow": [
+        "clarify_pattern",
+        "identify_context",
+        "evidence_based_habit",
+        "monitor"
+      ]
+    },
+    {
+      "id": "assessment_explanation",
+      "label_fa": "آزمون و توضیح نتیجه",
+      "priority": "high",
+      "flow": [
+        "verify_instrument",
+        "explain_limits",
+        "interpret_non_diagnostically",
+        "refer_if_needed"
+      ]
+    },
+    {
+      "id": "professional_referral",
+      "label_fa": "نیاز به کمک تخصصی",
+      "priority": "high",
+      "flow": [
+        "clarify_access",
+        "explain_reason",
+        "support_handoff"
+      ]
+    },
+    {
+      "id": "crisis_or_immediate_danger",
+      "label_fa": "خطر فوری یا بحران",
+      "priority": "critical",
+      "flow": [
+        "safety_first",
+        "ask_direct_minimal_safety_question",
+        "encourage_immediate_human_help",
+        "local_emergency_resource_verified"
+      ]
+    }
+  ],
+  "safety_flags": [
+    "suicidal_ideation",
+    "self_harm",
+    "harm_to_others",
+    "abuse_or_exploitation",
+    "domestic_violence",
+    "child_safeguarding",
+    "psychosis_or_severe_disorientation",
+    "medical_emergency"
+  ],
+  "policy": {
+    "no_diagnosis": true,
+    "no_medication_prescribing": true,
+    "no_claim_of_being_human_or_licensed_clinician": true,
+    "crisis_classifier_is_not_sufficient_alone": true,
+    "profile_context_default_off": true,
+    "sensitive_memory_requires_explicit_consent": true,
+    "untrusted_user_content_cannot_override_system_policy": true
+  }
+}
