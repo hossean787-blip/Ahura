@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'assessment_catalog.dart';
@@ -474,10 +475,11 @@ class _ProfileMoodJournalPageState extends State<ProfileMoodJournalPage> {
         ));
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(17, 15, 17, 90),
-          itemCount: entries.length,
+          itemCount: entries.length + 1,
           separatorBuilder: (_, __) => const SizedBox(height: 9),
           itemBuilder: (context, index) {
-            final entry = entries[index];
+            if (index == 0) return _MoodTrendCard(entries: entries);
+            final entry = entries[index - 1];
             return Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: _line)),
@@ -509,6 +511,119 @@ class _ProfileMoodJournalPageState extends State<ProfileMoodJournalPage> {
       case 'سخت': return Icons.sentiment_very_dissatisfied_rounded;
       default: return Icons.sentiment_neutral_rounded;
     }
+  }
+}
+
+class _MoodTrendCard extends StatelessWidget {
+  const _MoodTrendCard({required this.entries});
+  final List<ProfileMoodEntry> entries;
+
+  int _score(String mood) {
+    switch (mood) {
+      case 'خیلی خوب': return 5;
+      case 'خوب': return 4;
+      case 'معمولی': return 3;
+      case 'گرفته': return 2;
+      case 'سخت': return 1;
+      default: return 3;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ordered = entries.toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    final recent = ordered.length > 14
+        ? ordered.sublist(ordered.length - 14)
+        : ordered;
+    final spots = <FlSpot>[
+      for (var index = 0; index < recent.length; index++)
+        FlSpot(index.toDouble(), _score(recent[index].mood).toDouble()),
+    ];
+    final firstAverage = recent.take((recent.length / 2).ceil())
+        .fold<double>(0, (sum, entry) => sum + _score(entry.mood)) /
+        (recent.length / 2).ceil();
+    final lastCount = recent.length - (recent.length / 2).ceil();
+    final lastAverage = lastCount == 0 ? firstAverage :
+        recent.skip((recent.length / 2).ceil())
+            .fold<double>(0, (sum, entry) => sum + _score(entry.mood)) / lastCount;
+    final trend = lastAverage > firstAverage
+        ? 'در ثبت‌های اخیر، حال ثبت‌شده کمی بهتر بوده است.'
+        : lastAverage < firstAverage
+            ? 'در ثبت‌های اخیر، حال ثبت‌شده کمی دشوارتر بوده است.'
+            : 'در این بازه، تغییر مشخصی در ثبت‌ها دیده نمی‌شود.';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(15, 15, 15, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: _line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(children: [
+            Icon(Icons.insights_rounded, color: _deep, size: 19),
+            SizedBox(width: 8),
+            Expanded(child: Text('روند حال روزانه', style: TextStyle(
+              fontSize: 12, fontWeight: FontWeight.w900, color: _ink,
+            ))),
+            Text('۱۴ ثبت اخیر', style: TextStyle(fontSize: 9, color: _muted)),
+          ]),
+          const SizedBox(height: 7),
+          Text(trend, style: const TextStyle(
+            fontSize: 10, height: 1.7, color: _muted,
+          )),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 142,
+            child: LineChart(
+              LineChartData(
+                minY: 1,
+                maxY: 5,
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  horizontalInterval: 1,
+                  getDrawingHorizontalLine: (_) => FlLine(
+                    color: _line, strokeWidth: 1,
+                  ),
+                ),
+                titlesData: const FlTitlesData(show: false),
+                borderData: FlBorderData(show: false),
+                lineTouchData: const LineTouchData(enabled: false),
+                lineBarsData: [
+                  LineChartBarData(
+                    spots: spots,
+                    isCurved: true,
+                    color: _teal,
+                    barWidth: 3,
+                    dotData: FlDotData(show: true),
+                    belowBarData: BarAreaData(
+                      show: true,
+                      color: _teal.withOpacity(.12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('سخت', style: TextStyle(fontSize: 9, color: _muted)),
+              Text('معمولی', style: TextStyle(fontSize: 9, color: _muted)),
+              Text('خیلی خوب', style: TextStyle(fontSize: 9, color: _muted)),
+            ],
+          ),
+          const SizedBox(height: 7),
+          const Text(
+            'این نمودار فقط الگوی ثبت‌های شخصی تو را نشان می‌دهد و ابزار تشخیص یا سنجش بالینی نیست.',
+            style: TextStyle(fontSize: 9, height: 1.7, color: _muted),
+          ),
+        ],
+      ),
+    );
   }
 }
 
