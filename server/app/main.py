@@ -1,11 +1,11 @@
 from collections import defaultdict, deque
 from time import time
 from typing import Literal
-import secrets
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 import httpx
 
 from .config import settings
@@ -14,6 +14,7 @@ from .safety import detect_crisis, CRISIS_REPLY
 
 app = FastAPI(title='Ahura Chat API', version='1.0.0')
 _requests: dict[str, deque[float]] = defaultdict(deque)
+_sessions = URLSafeTimedSerializer(settings.session_secret, salt='ahura-chat-session-v1')
 
 class HistoryItem(BaseModel):
     role: Literal['user', 'assistant']
@@ -32,9 +33,19 @@ class ChatRequest(BaseModel):
             raise ValueError('message must not be blank')
         return value.strip()
 
+def _consume_rate_limit(key: str, limit: int) -> bool:
+    now = time()
+    bucket = _requests[key]
+    while bucket and now - bucket[0] > 60:
+        bucket.popleft()
+    if len(bucket) >= limit:
+        return False
+    bucket.append(now)
+    return True
+
 @app.middleware('http')
 async def limit_body_size(request: Request, call_next):
-    if request.url.path == '/v1/chat' and request.method == 'POST':
+    if request.url.path in ('/v1/chat', '/v1/session') and request.method == 'POST':
         length = request.headers.get('content-length')
         if length and int(length) > 160_000:
             return JSONResponse(status_code=413, content={'detail': 'درخواست بیش از اندازه بزرگ است.'})
@@ -44,18 +55,27 @@ async def limit_body_size(request: Request, call_next):
 async def health():
     return {'status': 'ok', 'service': 'ahura-chat', 'model_configured': bool(settings.model_api_key and settings.model_name)}
 
-@app.post('/v1/chat')
-async def chat(payload: ChatRequest, request: Request, x_ahura_api_key: str | None = Header(default=None)):
-    if not settings.api_key or not x_ahura_api_key or not secrets.compare_digest(settings.api_key, x_ahura_api_key):
-        raise HTTPException(status_code=401, detail='دسترسی معتبر نیست.')
+@app.post('/v1/session')
+async def create_session(request: Request):
     client_ip = request.client.host if request.client else 'unknown'
-    now = time()
-    bucket = _requests[client_ip]
-    while bucket and now - bucket[0] > 60:
-        bucket.popleft()
-    if len(bucket) >= settings.rate_limit_per_minute:
+    if not _consume_rate_limit('session:' + client_ip, 8):
+        raise HTTPException(status_code=429, detail='درخواست ایجاد نشست بیش از حد مجاز است.')
+    token = _sessions.dumps({'app': 'ahura-android', 'issued': int(time())})
+    return {'token': token, 'expires_in': 86400}
+
+@app.post('/v1/chat')
+async def chat(payload: ChatRequest, request: Request, authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.startswith('Bearer '):
+        raise HTTPException(status_code=401, detail='نشست معتبر نیست.')
+    try:
+        session = _sessions.loads(authorization[7:], max_age=86400)
+        if session.get('app') != 'ahura-android':
+            raise BadSignature('wrong app')
+    except (BadSignature, SignatureExpired, AttributeError):
+        raise HTTPException(status_code=401, detail='نشست منقضی یا نامعتبر است.')
+    client_ip = request.client.host if request.client else 'unknown'
+    if not _consume_rate_limit('chat:' + client_ip, settings.rate_limit_per_minute):
         raise HTTPException(status_code=429, detail='تعداد درخواست‌ها بیش از حد مجاز است؛ کمی بعد دوباره تلاش کن.')
-    bucket.append(now)
 
     if detect_crisis(payload.message):
         return {'reply': CRISIS_REPLY}
