@@ -13,3 +13,5 @@ class Settings:
     rate_limit_per_minute: int = int(os.getenv('RATE_LIMIT_PER_MINUTE', '20'))
 
 settings = Settings()
+if settings.env == 'production' and (len(settings.session_secret) < 32 or settings.session_secret.startswith('CHANGE-ME')):
+    raise RuntimeError('AHURA_SESSION_SECRET must be a strong, unique secret in production.')
