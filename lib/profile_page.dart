@@ -547,8 +547,10 @@ class _MoodTrendCard extends StatelessWidget {
     final lastAverage = lastCount == 0 ? firstAverage :
         recent.skip((recent.length / 2).ceil())
             .fold<double>(0, (sum, entry) => sum + _score(entry.mood)) / lastCount;
-    final trend = lastAverage > firstAverage
-        ? 'در ثبت‌های اخیر، حال ثبت‌شده کمی بهتر بوده است.'
+    final trend = recent.length < 2
+        ? 'برای مقایسه روند، به ثبت‌های بیشتری نیاز است.'
+        : lastAverage > firstAverage
+            ? 'در ثبت‌های اخیر، حال ثبت‌شده کمی بهتر بوده است.'
         : lastAverage < firstAverage
             ? 'در ثبت‌های اخیر، حال ثبت‌شده کمی دشوارتر بوده است.'
             : 'در این بازه، تغییر مشخصی در ثبت‌ها دیده نمی‌شود.';
