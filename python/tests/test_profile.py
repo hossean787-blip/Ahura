@@ -1,4 +1,6 @@
 from datetime import datetime, timezone
+import json
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -92,3 +94,11 @@ def test_rejects_boolean_schema_version():
     payload["schemaVersion"] = True
     with pytest.raises(ValidationError):
         validate_flutter_profile(payload)
+
+
+def test_shared_flutter_fixture_matches_real_profile_contract():
+    fixture_path = Path(__file__).parents[2] / "test" / "fixtures" / "flutter_profile_v1.json"
+    payload = json.loads(fixture_path.read_text(encoding="utf-8"))
+    record = validate_flutter_profile(payload)
+    assert record.values["fullName"] == "کاربر آزمایشی"
+    assert record.mood_entries[0].note == "یادداشت خصوصی حال روزانه"
