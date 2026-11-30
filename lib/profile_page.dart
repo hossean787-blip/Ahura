@@ -562,7 +562,7 @@ class _MoodTrendCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(children: [
+          Row(children: [
             Icon(Icons.insights_rounded, color: _deep, size: 19),
             SizedBox(width: 8),
             Expanded(child: Text('روند حال روزانه', style: TextStyle(
