@@ -568,7 +568,7 @@ class _MoodTrendCard extends StatelessWidget {
             Expanded(child: Text('روند حال روزانه', style: TextStyle(
               fontSize: 12, fontWeight: FontWeight.w900, color: _ink,
             ))),
-            Text('۱۴ ثبت اخیر', style: TextStyle(fontSize: 9, color: _muted)),
+            Text('${recent.length} ثبت اخیر', style: const TextStyle(fontSize: 9, color: _muted)),
           ]),
           const SizedBox(height: 7),
           Text(trend, style: const TextStyle(
