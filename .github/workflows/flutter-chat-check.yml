@@ -1,0 +1,29 @@
+name: Ahura Flutter Chat Checks
+
+on:
+  push:
+    paths:
+      - 'lib/chat/**'
+      - 'lib/assessment_session_store.dart'
+      - 'test/chat_service_test.dart'
+      - 'pubspec.yaml'
+      - '.github/workflows/flutter-chat-check.yml'
+  pull_request:
+    paths:
+      - 'lib/chat/**'
+      - 'lib/assessment_session_store.dart'
+      - 'test/chat_service_test.dart'
+      - 'pubspec.yaml'
+      - '.github/workflows/flutter-chat-check.yml'
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze lib/chat lib/assessment_session_store.dart test/chat_service_test.dart
+      - run: flutter test test/chat_service_test.dart
