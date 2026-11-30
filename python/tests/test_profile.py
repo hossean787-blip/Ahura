@@ -73,3 +73,22 @@ def test_rejects_updated_time_before_created_time():
     payload["updatedAt"] = "2025-12-31T10:00:00+00:00"
     with pytest.raises(ValidationError):
         validate_flutter_profile(payload)
+
+
+def test_requires_flutter_mood_entries_and_mood_notes():
+    payload = valid_payload()
+    del payload["moodEntries"][0]["note"]
+    with pytest.raises(ValidationError):
+        validate_flutter_profile(payload)
+
+    payload = valid_payload()
+    del payload["moodEntries"]
+    with pytest.raises(ValidationError):
+        validate_flutter_profile(payload)
+
+
+def test_rejects_boolean_schema_version():
+    payload = valid_payload()
+    payload["schemaVersion"] = True
+    with pytest.raises(ValidationError):
+        validate_flutter_profile(payload)
