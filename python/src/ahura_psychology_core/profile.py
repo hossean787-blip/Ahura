@@ -47,7 +47,7 @@ class MoodEntry(StrictModel):
     id: str = Field(min_length=1, max_length=128)
     mood: str = Field(min_length=1, max_length=80)
     created_at: datetime = Field(validation_alias="createdAt", serialization_alias="createdAt")
-    note: str = Field(default="", max_length=1000)
+    note: str = Field(max_length=1000)
 
     @field_validator("created_at")
     @classmethod
@@ -56,12 +56,11 @@ class MoodEntry(StrictModel):
 
 
 class FlutterProfileRecord(StrictModel):
-    schema_version: int = Field(validation_alias="schemaVersion", serialization_alias="schemaVersion")
+    schema_version: int = Field(strict=True, validation_alias="schemaVersion", serialization_alias="schemaVersion")
     values: dict[str, str]
     created_at: datetime = Field(validation_alias="createdAt", serialization_alias="createdAt")
     updated_at: datetime = Field(validation_alias="updatedAt", serialization_alias="updatedAt")
     mood_entries: list[MoodEntry] = Field(
-        default_factory=list,
         validation_alias="moodEntries",
         serialization_alias="moodEntries",
         max_length=1000,
@@ -70,7 +69,7 @@ class FlutterProfileRecord(StrictModel):
     @field_validator("schema_version")
     @classmethod
     def supported_schema_only(cls, value: int) -> int:
-        if value != 1:
+        if type(value) is not int or value != 1:
             raise ValueError("unsupported profile schema version")
         return value
 
