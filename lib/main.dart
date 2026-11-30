@@ -79,11 +79,11 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int index = 0;
 
-  static const pages = <Widget>[
-    HomePage(),
-    chat.AhuraChatPage(),
-    assessment.AssessmentsPage(),
-    ProfilePage(),
+  List<Widget> get pages => [
+    HomePage(onOpenChat: () => setState(() => index = 1)),
+    const chat.AhuraChatPage(),
+    const assessment.AssessmentsPage(),
+    const ProfilePage(),
   ];
 
   @override
@@ -117,7 +117,8 @@ class _MainShellState extends State<MainShell> {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, required this.onOpenChat});
+  final VoidCallback onOpenChat;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -186,7 +187,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 4),
         const Text('اینجا لازم نیست نقش بازی کنی؛ خودت باش.', style: TextStyle(fontSize: 12, color: AhuraColors.muted)),
         const SizedBox(height: 19),
-        _HeroCard(onTap: () => _notice(context, 'اتصال گفت‌وگوی هوشمند در مرحله توسعه است.')),
+        _HeroCard(onTap: widget.onOpenChat),
         const SizedBox(height: 25),
         const Row(
           children: [
@@ -246,7 +247,7 @@ class _HomePageState extends State<HomePage> {
           title: 'حرف بزن، شنیده شو',
           subtitle: 'هر چیزی که توی ذهنته، از همین‌جا شروع کن',
           tag: 'گفت‌وگوی هوشمند',
-          onTap: () => _notice(context, 'گفت‌وگوی هوشمند در حال آماده‌سازی است.'),
+          onTap: widget.onOpenChat,
         ),
         const SizedBox(height: 10),
         Row(
