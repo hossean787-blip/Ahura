@@ -1,0 +1,303 @@
+{
+  "schema_version": "1.0",
+  "project": "Ahura",
+  "purpose": "psychology research and software discovery index",
+  "usage_policy": [
+    "Verify clinical evidence and psychometric properties before use.",
+    "Verify license and redistribution rights before copying content or code.",
+    "Protect consent, privacy, and de-identification for research data.",
+    "Do not present screening as diagnosis or replace professional care."
+  ],
+  "categories": [
+    {
+      "id": "curated_lists",
+      "title": "Curated lists",
+      "items": [
+        [
+          "Awesome Psychology",
+          "https://github.com/weeeBox/awesome-psychology",
+          "curated-list"
+        ],
+        [
+          "Awesome Psychology Projects",
+          "https://github.com/jasiek-net/awesome-psychology-projects",
+          "curated-list"
+        ],
+        [
+          "Awesome Psychology & Mental Health Resources",
+          "https://github.com/rajawatneeshu/Awesome-Psychology-Mental-Health-Resources",
+          "curated-list"
+        ],
+        [
+          "Awesome Mental Health",
+          "https://github.com/theimpossibleastronaut/awesome-mentalhealth",
+          "curated-list"
+        ],
+        [
+          "Awesome Mental Health Tech",
+          "https://github.com/dreamingechoes/awesome-mental-health",
+          "curated-list"
+        ]
+      ]
+    },
+    {
+      "id": "assessment",
+      "title": "Assessment and experiments",
+      "items": [
+        [
+          "Open Psychometrics",
+          "https://openpsychometrics.org/",
+          "assessment-resource"
+        ],
+        [
+          "Big Five Web",
+          "https://github.com/rubynor/bigfive-web",
+          "open-source-app"
+        ],
+        [
+          "jsPsych",
+          "https://github.com/jspsych/jsPsych",
+          "research-library"
+        ],
+        [
+          "PsychoPy",
+          "https://github.com/psychopy/psychopy",
+          "research-software"
+        ],
+        [
+          "APA Research",
+          "https://www.apa.org/research-practice/conduct-research",
+          "professional-guidance"
+        ]
+      ]
+    },
+    {
+      "id": "evidence",
+      "title": "Evidence and interventions",
+      "items": [
+        [
+          "Metapsy",
+          "https://github.com/metapsy-project",
+          "research-project"
+        ],
+        [
+          "OSF",
+          "https://osf.io/",
+          "research-platform"
+        ],
+        [
+          "PsyArXiv",
+          "https://psyarxiv.com/",
+          "preprint"
+        ],
+        [
+          "PubMed",
+          "https://pubmed.ncbi.nlm.nih.gov/",
+          "literature-database"
+        ],
+        [
+          "APA PsycNet",
+          "https://psycnet.apa.org/",
+          "literature-database"
+        ]
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Research data",
+      "items": [
+        [
+          "PsychArchives",
+          "https://www.psycharchives.org/",
+          "repository"
+        ],
+        [
+          "ICPSR",
+          "https://www.icpsr.umich.edu/",
+          "repository"
+        ],
+        [
+          "Harvard Dataverse",
+          "https://dataverse.harvard.edu/",
+          "repository"
+        ],
+        [
+          "Zenodo",
+          "https://zenodo.org/",
+          "repository"
+        ],
+        [
+          "OpenNeuro",
+          "https://openneuro.org/",
+          "repository"
+        ],
+        [
+          "Psychology and Social Science Data Repositories",
+          "https://github.com/HomingHamster/awesome_psychology_and_social_science_data",
+          "curated-list"
+        ]
+      ]
+    },
+    {
+      "id": "child_family",
+      "title": "Child, adolescent and family",
+      "items": [
+        [
+          "NCTSN",
+          "https://www.nctsn.org/",
+          "professional-resource"
+        ],
+        [
+          "CDC Child Development",
+          "https://www.cdc.gov/child-development/",
+          "public-health-resource"
+        ],
+        [
+          "UNICEF Parenting",
+          "https://www.unicef.org/parenting",
+          "parenting-resource"
+        ],
+        [
+          "Child Mind Institute",
+          "https://childmind.org/",
+          "professional-resource"
+        ],
+        [
+          "WHO Mental Health",
+          "https://www.who.int/health-topics/mental-health",
+          "public-health-resource"
+        ]
+      ]
+    },
+    {
+      "id": "professional",
+      "title": "Professional guidance",
+      "items": [
+        [
+          "APA",
+          "https://www.apa.org/",
+          "professional-organization"
+        ],
+        [
+          "NIMH",
+          "https://www.nimh.nih.gov/",
+          "government-resource"
+        ],
+        [
+          "NICE Guidelines",
+          "https://www.nice.org.uk/guidance",
+          "clinical-guidelines"
+        ],
+        [
+          "SAMHSA",
+          "https://www.samhsa.gov/",
+          "government-resource"
+        ],
+        [
+          "Mental Health America",
+          "https://mhanational.org/",
+          "nonprofit-resource"
+        ]
+      ]
+    },
+    {
+      "id": "open_source_apps",
+      "title": "Open-source apps and discovery",
+      "items": [
+        [
+          "29k",
+          "https://github.com/29ki/29k",
+          "open-source-app"
+        ],
+        [
+          "Quirk",
+          "https://github.com/Flaque/quirk",
+          "open-source-app"
+        ],
+        [
+          "Anxiety Journal",
+          "https://github.com/F0903/AnxietyJournal",
+          "open-source-app"
+        ],
+        [
+          "Mood tracker topic",
+          "https://github.com/topics/mood-tracker",
+          "github-topic"
+        ],
+        [
+          "Mental health topic",
+          "https://github.com/topics/mental-health",
+          "github-topic"
+        ],
+        [
+          "Psychology topic",
+          "https://github.com/topics/psychology",
+          "github-topic"
+        ]
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Education and wellbeing",
+      "items": [
+        [
+          "Greater Good Science Center",
+          "https://greatergood.berkeley.edu/",
+          "education-resource"
+        ],
+        [
+          "Positive Psychology",
+          "https://positivepsychology.com/",
+          "education-resource"
+        ],
+        [
+          "Therapy in a Nutshell",
+          "https://www.youtube.com/@TherapyinaNutshell",
+          "video-channel"
+        ],
+        [
+          "SciShow Psych",
+          "https://www.youtube.com/@SciShowPsych",
+          "video-channel"
+        ]
+      ]
+    },
+    {
+      "id": "methods",
+      "title": "Statistics and research methods",
+      "items": [
+        [
+          "R",
+          "https://www.r-project.org/",
+          "statistics-software"
+        ],
+        [
+          "JASP",
+          "https://jasp-stats.org/",
+          "statistics-software"
+        ],
+        [
+          "jamovi",
+          "https://www.jamovi.org/",
+          "statistics-software"
+        ],
+        [
+          "metapsyTools",
+          "https://github.com/metapsy-project/metapsyTools",
+          "research-software"
+        ]
+      ]
+    },
+    {
+      "id": "crisis",
+      "title": "Crisis support",
+      "items": [
+        [
+          "Find A Helpline",
+          "https://findahelpline.com/",
+          "crisis-directory"
+        ]
+      ]
+    }
+  ]
+}
