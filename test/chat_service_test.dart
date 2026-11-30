@@ -12,7 +12,7 @@ class _MemoryStore implements SecureKeyValueStore {
   Future<void> write(String key, String value) async => values[key] = value;
 
   @override
-  Future<void> delete(String key) async => values.remove(key);
+  Future<void> delete(String key) async { values.remove(key); }
 
   @override
   Future<Map<String, String>> readAll() async => Map.of(values);
@@ -50,7 +50,7 @@ void main() {
         () => ChatMessage.fromJson({
           'id': 'm2',
           'role': 'user',
-          'text': 'x' * 6001,
+          'text': List.filled(6001, 'x').join(),
           'createdAt': DateTime.utc(2026).toIso8601String(),
         }),
         throwsFormatException,
