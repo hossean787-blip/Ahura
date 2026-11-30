@@ -30,6 +30,41 @@ void main() {
     }
   });
 
+  test('all expanded tracks apply reverse keys to appended items', () {
+    for (final assessment in allAhuraExploratoryAssessments) {
+      if (assessment.categoryId != 'anxiety') {
+        expect(
+          assessment.reverseScoredItemIndexes.any((index) => index >= 18),
+          isTrue,
+          reason: assessment.id,
+        );
+      }
+      expect(
+        assessment.scoreForResponses(List<int>.filled(33, 0)),
+        assessment.reverseScoredItemIndexes.length * 4,
+        reason: assessment.id,
+      );
+      expect(
+        assessment.scoreForResponses(List<int>.filled(33, 4)),
+        (33 - assessment.reverseScoredItemIndexes.length) * 4,
+        reason: assessment.id,
+      );
+    }
+  });
+
+  test('every catalog track resolves to exactly one playable bank', () {
+    for (final category in completeAssessmentCatalog) {
+      for (final definition in category.assessments) {
+        final matches = allAhuraExploratoryAssessments
+            .where((assessment) => assessment.id == definition.id)
+            .toList(growable: false);
+        expect(matches, hasLength(1), reason: definition.id);
+        expect(matches.single.categoryId, category.id, reason: definition.id);
+        expect(matches.single.items, hasLength(33), reason: definition.id);
+      }
+    }
+  });
+
   test('each assessment has eighteen non-empty original prompts', () {
     for (final assessment in ahuraExploratoryAssessments) {
       expect(assessment.items, hasLength(18), reason: assessment.id);

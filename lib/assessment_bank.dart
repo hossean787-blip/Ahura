@@ -81,7 +81,11 @@ ExploratoryAssessment _expandAssessment(ExploratoryAssessment source) {
     intro: source.intro,
     contextGate: source.contextGate,
     items: List<String>.unmodifiable([...source.items, ...additional]),
-    reverseScoredItemIndexes: source.reverseScoredItemIndexes,
+    reverseScoredItemIndexes: <int>{
+      ...source.reverseScoredItemIndexes,
+      ...(_additionalReverseIndexes[source.id] ?? const <int>{})
+          .map((index) => source.items.length + index),
+    },
   );
 }
 

@@ -74,7 +74,7 @@ jobs:
         run: timeout 120s flutter test test/profile_pdf_exporter_test.dart --reporter expanded
 
       - name: Run remaining regression suite
-        run: flutter test test/assessment_catalog_test.dart test/assessment_exploratory_bank_test.dart test/assessment_progress_service_test.dart test/assessment_report_gate_test.dart test/assessment_session_store_test.dart test/profile_service_test.dart test/widget_test.dart
+        run: flutter test test/assessment_catalog_test.dart test/assessment_exploratory_bank_test.dart test/assessment_progress_service_test.dart test/assessment_report_gate_test.dart test/assessment_session_store_test.dart test/chat_service_test.dart test/profile_service_test.dart test/widget_test.dart
 
       - name: Prepare Android signing key
         env:
