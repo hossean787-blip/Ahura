@@ -114,7 +114,7 @@ class AhuraApiChatClient implements ChatAssistantClient {
       request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       request.write(jsonEncode({
         'message': userMessage.trim(),
-        'history': history.map((item) => {'role': item.role.name, 'content': item.text}).toList(),
+        'history': history.take(20).map((item) => {'role': item.role.name, 'content': item.text}).toList(),
         'locale': 'fa-IR',
         'app': 'ahura-android',
       }));
