@@ -4,7 +4,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Settings:
     env: str = os.getenv('AHURA_ENV', 'development')
-    api_key: str = os.getenv('AHURA_API_KEY', '')
+    session_secret: str = os.getenv('AHURA_SESSION_SECRET', 'CHANGE-ME-BEFORE-DEPLOYMENT-USE-32-PLUS-RANDOM-BYTES')
     model_api_base_url: str = os.getenv('MODEL_API_BASE_URL', 'https://api.openai.com/v1').rstrip('/')
     model_api_key: str = os.getenv('MODEL_API_KEY', '')
     model_name: str = os.getenv('MODEL_NAME', '')
