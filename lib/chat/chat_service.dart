@@ -64,35 +64,71 @@ class ChatServiceNotConfigured implements Exception {
   String toString() => 'سرویس هوشمند اهورا هنوز پیکربندی نشده است.';
 }
 
-/// Connects only to Ahura's HTTPS API. Model-provider credentials stay server-side.
+/// Connects only to Ahura's HTTPS API. Model-provider credentials never enter the APK.
 class AhuraApiChatClient implements ChatAssistantClient {
-  AhuraApiChatClient({required this.baseUrl, HttpClient? httpClient})
-      : _httpClient = httpClient ?? HttpClient();
+  AhuraApiChatClient({required this.baseUrl, required SecureKeyValueStore storage, HttpClient? httpClient})
+      : _storage = storage, _httpClient = httpClient ?? HttpClient();
 
+  static const _sessionStorageKey = 'ahura.chat.v1.session';
   final String baseUrl;
+  final SecureKeyValueStore _storage;
   final HttpClient _httpClient;
 
-  @override
-  Future<String> reply({required List<ChatMessage> history, required String userMessage}) async {
+  Uri _baseUri() {
     final uri = Uri.tryParse(baseUrl);
     if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
       throw const ChatServiceNotConfigured();
     }
+    return uri;
+  }
+
+  Future<String> _sessionToken() async {
+    final saved = await _storage.read(_sessionStorageKey);
+    if (saved != null && saved.isNotEmpty) return saved;
+    final request = await _httpClient.postUrl(_baseUri().resolve('/v1/session')).timeout(const Duration(seconds: 10));
+    request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+    final response = await request.close().timeout(const Duration(seconds: 15));
+    final body = await response.transform(utf8.decoder).join();
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw HttpException('دریافت نشست گفت‌وگو ناموفق بود (' + response.statusCode.toString() + ').');
+    }
+    final decoded = jsonDecode(body);
+    if (decoded is! Map<String, dynamic> || decoded['token'] is! String || (decoded['token'] as String).isEmpty) {
+      throw const FormatException('ساختار نشست سرویس معتبر نیست.');
+    }
+    final token = decoded['token'] as String;
+    await _storage.write(_sessionStorageKey, token);
+    return token;
+  }
+
+  @override
+  Future<String> reply({required List<ChatMessage> history, required String userMessage}) async {
+    _baseUri();
     if (userMessage.trim().isEmpty || userMessage.length > 6000) {
       throw ArgumentError('پیام خالی یا بیش از اندازه طولانی است.');
     }
+    Future<HttpClientResponse> send(String token) async {
+      final request = await _httpClient.postUrl(_baseUri().resolve('/v1/chat')).timeout(const Duration(seconds: 10));
+      request.headers.contentType = ContentType.json;
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      request.write(jsonEncode({
+        'message': userMessage.trim(),
+        'history': history.map((item) => {'role': item.role.name, 'content': item.text}).toList(),
+        'locale': 'fa-IR',
+        'app': 'ahura-android',
+      }));
+      return request.close().timeout(const Duration(seconds: 35));
+    }
 
-    final request = await _httpClient.postUrl(uri.resolve('/v1/chat')).timeout(const Duration(seconds: 10));
-    request.headers.contentType = ContentType.json;
-    request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-    request.write(jsonEncode({
-      'message': userMessage.trim(),
-      'history': history.map((item) => {'role': item.role.name, 'content': item.text}).toList(),
-      'locale': 'fa-IR',
-      'app': 'ahura-android',
-    }));
-
-    final response = await request.close().timeout(const Duration(seconds: 35));
+    var token = await _sessionToken();
+    var response = await send(token);
+    if (response.statusCode == 401) {
+      await response.drain<void>();
+      await _storage.delete(_sessionStorageKey);
+      token = await _sessionToken();
+      response = await send(token);
+    }
     final body = await response.transform(utf8.decoder).join();
     if (body.length > 50000) throw const FormatException('پاسخ سرویس بیش از اندازه بزرگ است.');
     if (response.statusCode < 200 || response.statusCode >= 300) {
